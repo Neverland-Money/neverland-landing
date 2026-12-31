@@ -4,7 +4,9 @@ import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 
 import Header from '@/components/layout/Header';
+import { FEATURES_BACKGROUND } from '@/components/sections/FeaturesSection';
 import ActionButton from '@/components/ui/ActionButton';
+import { APP_URL } from '@/utils/links';
 
 export default function NotFound() {
   return (
@@ -12,13 +14,7 @@ export default function NotFound() {
       {/* Background Image with Gradients - Same as Features */}
       <div
         className='absolute inset-0 z-0'
-        style={{
-          background: `
-            linear-gradient(0deg, rgba(0, 0, 0, 0.00) 60%, #050212 100%), 
-            linear-gradient(0deg, #050212 0%, rgba(5, 2, 18, 0.00) 15%), 
-            url('/assets/images/features/background.webp') lightgray 50% / cover no-repeat
-            `,
-        }}
+        style={{ background: FEATURES_BACKGROUND }}
       />
 
       {/* Content */}
@@ -63,26 +59,23 @@ export default function NotFound() {
             <div className='flex flex-col justify-center gap-4 sm:flex-row sm:gap-6'>
               {/* Back Button */}
               <button
+                type='button'
                 onClick={() => window.history.back()}
                 className='group mx-auto flex w-60 cursor-pointer items-center justify-center gap-3 rounded-full border border-white/20 bg-white/5 px-8 py-4 font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-purple-400/50 hover:bg-purple-500/20 hover:shadow-lg hover:shadow-purple-500/20'
               >
-                <ArrowLeft className='h-5 w-5 transition-transform group-hover:-translate-x-1' />
+                <ArrowLeft className='size-5 transition-transform group-hover:-translate-x-1' />
                 <span className='font-lexend'>Go Back</span>
               </button>
 
               {/* Enter App Button with Stars and Stardust */}
-              <Link
-                href='https://app.neverland.money/'
-                target='_blank'
-                rel='noopener noreferrer'
-              >
+              <Link href={APP_URL} target='_blank' rel='noopener noreferrer'>
                 <ActionButton
                   text='Enter App'
                   className='mx-auto w-60'
                   buttonName='enter_app'
                   buttonLocation='404_page'
-                  showStars={true}
-                  showStardust={true}
+                  showStars
+                  showStardust
                 />
               </Link>
             </div>

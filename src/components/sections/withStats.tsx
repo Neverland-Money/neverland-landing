@@ -4,7 +4,7 @@ import { UserbaseContext } from '@/lib/UserbaseContext';
 
 /** Gives a story fixed stats, because UserbaseProvider loads them from the live app. */
 export const withStats: Decorator = (Story) => (
-  <UserbaseContext.Provider
+  <UserbaseContext
     value={{
       data: {
         tvl: '1234567.89',
@@ -14,9 +14,8 @@ export const withStats: Decorator = (Story) => (
       },
       loading: false,
       error: null,
-      refetch: async () => undefined,
     }}
   >
     <Story />
-  </UserbaseContext.Provider>
+  </UserbaseContext>
 );

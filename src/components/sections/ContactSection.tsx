@@ -5,23 +5,21 @@ import Link from 'next/link';
 
 import ActionButton from '@/components/ui/ActionButton';
 import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
+import { DISCORD_URL, DOCS_URL } from '@/utils/links';
 
 export default function ContactSection() {
   return (
-    <section
-      id='contact'
-      className='relative h-screen w-full overflow-hidden pb-6'
-    >
+    <section className='relative h-screen w-full overflow-hidden pb-6'>
       {/* Background gradient */}
       <div className='absolute inset-0 bg-linear-to-b from-[#0a0a1a] via-[#2a1a4a] to-[#4a2a6a]' />
       {/* Background image */}
       <div className='absolute inset-0'>
         <Image
           src='/assets/images/contact/background.webp'
-          alt='Starry mountain landscape background'
+          alt=''
           fill
           className='object-cover'
-          priority
+          preload
         />
       </div>
       {/* Main content */}
@@ -41,11 +39,7 @@ export default function ContactSection() {
 
           {/* CTA Button */}
           <FadeInWhenVisible delay={0} y={20}>
-            <Link
-              href='https://discord.com/invite/neverland'
-              target='_blank'
-              rel='noopener noreferrer'
-            >
+            <Link href={DISCORD_URL} target='_blank' rel='noopener noreferrer'>
               <ActionButton
                 text='Join us'
                 className='mx-auto w-60'
@@ -57,11 +51,11 @@ export default function ContactSection() {
         </div>
       </div>
       {/* Footer navigation */}
-      <div className='absolute bottom-6 z-10 flex h-10 w-full flex-col justify-evenly gap-6 px-4 sm:px-20 lg:h-10 lg:flex-row'>
+      <div className='absolute bottom-6 z-10 flex h-10 w-full flex-col justify-evenly gap-6 px-4 sm:px-20 lg:flex-row'>
         {/* Legal links */}
         <div className='flex items-center justify-center gap-4 sm:gap-9'>
           <Link
-            href='https://docs.neverland.money'
+            href={DOCS_URL}
             target='_blank'
             rel='noopener noreferrer'
             className='font-quicksand text-sm leading-[110%] font-normal text-white transition-opacity duration-300 hover:opacity-70 lg:text-base'
@@ -92,11 +86,10 @@ export default function ContactSection() {
           </Link>
         </div>
       </div>
-      {/* Bottom shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-64 bg-linear-to-t from-[#040211] to-transparent' />
-      {/* Top shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute top-0 right-0 left-0 h-48 bg-linear-to-b from-[#040211] to-transparent' />
-      {/* Scroll to top button */}
+      {/* Bottom shadow overlay */}
+      <div className='pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-linear-to-t from-[#040211] to-transparent' />
+      {/* Top shadow overlay */}
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-48 bg-linear-to-b from-[#040211] to-transparent' />
     </section>
   );
 }

@@ -46,16 +46,7 @@ const meta: Meta<typeof Tooltip> = {
     },
     position: {
       control: 'select',
-      options: [
-        'top',
-        'bottom',
-        'left',
-        'right',
-        'top-left',
-        'top-right',
-        'bottom-left',
-        'bottom-right',
-      ],
+      options: ['top', 'bottom', 'left', 'right'],
       description:
         'Preferred tooltip position (will adjust based on available space)',
     },

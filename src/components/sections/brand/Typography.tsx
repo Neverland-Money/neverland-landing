@@ -69,7 +69,7 @@ export function Typography() {
                       className='flex items-center gap-2 font-mono text-white transition-colors hover:text-pink-200'
                     >
                       {style.font}
-                      <ExternalLink className='h-4 w-4' />
+                      <ExternalLink className='size-4' />
                     </a>
                   </div>
                 </div>

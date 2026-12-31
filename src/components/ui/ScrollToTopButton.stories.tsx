@@ -45,6 +45,7 @@ const ScrollableDecorator = (Story: React.ComponentType) => {
           <h2 className='mb-4 text-3xl font-bold'>Bottom Section</h2>
           <p className='mb-8 text-lg'>The button should be visible now</p>
           <button
+            type='button'
             className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
@@ -102,6 +103,7 @@ export const WithScrollSimulation = () => {
           </p>
           <div className='flex justify-center space-x-4'>
             <button
+              type='button'
               className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
               onClick={() => {
                 window.scrollTo({
@@ -113,6 +115,7 @@ export const WithScrollSimulation = () => {
               Scroll Down
             </button>
             <button
+              type='button'
               className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
               onClick={() => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });

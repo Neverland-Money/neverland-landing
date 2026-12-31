@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  AnimationPlaybackControls,
+  type AnimationPlaybackControls,
   animate,
   motion,
   useMotionValue,
@@ -13,132 +13,58 @@ import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
 import PartnerCard from '@/components/ui/PartnerCard';
 import { StarIcon } from '@/components/ui/StarIcon';
 
-// Partner logo SVG components
-const PartnerLogos = {
-  // Aave
-  AaveLogo: () => (
-    <div className='flex h-16 w-16 items-center justify-center text-3xl font-bold text-white lg:h-24 lg:w-24'>
+// Partner logo components
+function PartnerLogo({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className='flex size-16 items-center justify-center lg:size-24'>
       <Image
-        src='/assets/images/partners/aave.svg'
-        alt='Aave'
+        src={src}
+        alt={alt}
         width={120}
         height={120}
         className='object-cover'
-        priority
+        preload
       />
     </div>
-  ),
-  // Chainlink
-  ChainlinkLogo: () => (
-    <div className='flex h-16 w-16 items-center justify-center text-3xl font-bold text-white lg:h-24 lg:w-24'>
-      <Image
+  );
+}
+
+const basePartners = [
+  {
+    name: 'Monad',
+    logo: <PartnerLogo src='/assets/images/partners/monad.svg' alt='Monad' />,
+    href: 'https://monad.xyz',
+  },
+  {
+    name: 'Aave',
+    logo: <PartnerLogo src='/assets/images/partners/aave.svg' alt='Aave' />,
+    href: 'https://aave.com',
+  },
+  {
+    name: 'Chainlink',
+    logo: (
+      <PartnerLogo
         src='/assets/images/partners/chainlink.svg'
         alt='Chainlink'
-        width={120}
-        height={120}
-        className='object-cover'
-        priority
       />
-    </div>
-  ),
-  // Monad
-  MonadLogo: () => (
-    <div className='flex h-16 w-16 items-center justify-center text-3xl font-bold text-white lg:h-24 lg:w-24'>
-      <Image
-        src='/assets/images/partners/monad.svg'
-        alt='Monad'
-        width={120}
-        height={120}
-        className='object-cover'
-        priority
-      />
-    </div>
-  ),
-  // Aerodrome
-  VelodromeLogo: () => (
-    <div className='flex h-16 w-16 items-center justify-center text-3xl font-bold text-white lg:h-24 lg:w-24'>
-      <Image
+    ),
+    href: 'https://chain.link',
+  },
+  {
+    name: 'Velodrome',
+    logo: (
+      <PartnerLogo
         src='/assets/images/partners/velodrome.svg'
         alt='Velodrome'
-        width={120}
-        height={120}
-        className='object-cover'
-        priority
       />
-    </div>
-  ),
-};
+    ),
+    href: 'https://velodrome.finance/',
+  },
+];
+
+const partners = Array.from({ length: 4 }, () => basePartners).flat();
 
 export default function PartnersSection() {
-  const partners = [
-    {
-      name: 'Monad',
-      logo: <PartnerLogos.MonadLogo />,
-      href: 'https://monad.xyz',
-    },
-    { name: 'Aave', logo: <PartnerLogos.AaveLogo />, href: 'https://aave.com' },
-    {
-      name: 'Chainlink',
-      logo: <PartnerLogos.ChainlinkLogo />,
-      href: 'https://chain.link',
-    },
-    {
-      name: 'Velodrome',
-      logo: <PartnerLogos.VelodromeLogo />,
-      href: 'https://velodrome.finance/',
-    },
-
-    {
-      name: 'Monad',
-      logo: <PartnerLogos.MonadLogo />,
-      href: 'https://monad.xyz',
-    },
-    { name: 'Aave', logo: <PartnerLogos.AaveLogo />, href: 'https://aave.com' },
-    {
-      name: 'Chainlink',
-      logo: <PartnerLogos.ChainlinkLogo />,
-      href: 'https://chain.link',
-    },
-    {
-      name: 'Velodrome',
-      logo: <PartnerLogos.VelodromeLogo />,
-      href: 'https://velodrome.finance/',
-    },
-    {
-      name: 'Monad',
-      logo: <PartnerLogos.MonadLogo />,
-      href: 'https://monad.xyz',
-    },
-    { name: 'Aave', logo: <PartnerLogos.AaveLogo />, href: 'https://aave.com' },
-    {
-      name: 'Chainlink',
-      logo: <PartnerLogos.ChainlinkLogo />,
-      href: 'https://chain.link',
-    },
-    {
-      name: 'Velodrome',
-      logo: <PartnerLogos.VelodromeLogo />,
-      href: 'https://velodrome.finance/',
-    },
-
-    {
-      name: 'Monad',
-      logo: <PartnerLogos.MonadLogo />,
-      href: 'https://monad.xyz',
-    },
-    { name: 'Aave', logo: <PartnerLogos.AaveLogo />, href: 'https://aave.com' },
-    {
-      name: 'Chainlink',
-      logo: <PartnerLogos.ChainlinkLogo />,
-      href: 'https://chain.link',
-    },
-    {
-      name: 'Velodrome',
-      logo: <PartnerLogos.VelodromeLogo />,
-      href: 'https://velodrome.finance/',
-    },
-  ];
-
   const [movementDistance, setMovementDistance] = useState('-400px');
   const x = useMotionValue(0);
   const animationRef = useRef<AnimationPlaybackControls | null>(null);
@@ -153,9 +79,8 @@ export default function PartnersSection() {
       const gapSize = mobile ? 80 : 20; // gap-20 on mobile, gap-5 on desktop
       const partnersCount = partners.length;
 
-      // Exact width of one complete set (includes all cards + gaps between them)
-      const oneSetWidth =
-        partnersCount * cardWidth + (partnersCount - 1) * gapSize;
+      // Loop distance of one complete set (each card plus its trailing gap)
+      const oneSetWidth = partnersCount * (cardWidth + gapSize);
 
       setMovementDistance(`-${oneSetWidth}px`);
     };
@@ -164,17 +89,21 @@ export default function PartnersSection() {
     window.addEventListener('resize', checkScreenSize);
 
     return () => window.removeEventListener('resize', checkScreenSize);
-  }, [partners.length]);
+  }, []);
 
   // Start initial animation
   useEffect(() => {
     if (movementDistance !== '-400px') {
-      animationRef.current = animate(x, parseFloat(movementDistance), {
-        duration: 120,
-        repeat: Infinity,
-        repeatType: 'loop',
-        ease: 'linear',
-      });
+      animationRef.current = animate(
+        x,
+        [0, Number.parseFloat(movementDistance)],
+        {
+          duration: 120,
+          repeat: Number.POSITIVE_INFINITY,
+          repeatType: 'loop',
+          ease: 'linear',
+        },
+      );
     }
 
     return () => {
@@ -184,6 +113,14 @@ export default function PartnersSection() {
     };
   }, [movementDistance, x]);
 
+  // Clear any pending resume timeout on unmount
+  useEffect(
+    () => () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    },
+    [],
+  );
+
   const handleInteractionStart = () => {
     // Clear any pending resume timeout
     if (timeoutRef.current) {
@@ -191,12 +128,7 @@ export default function PartnersSection() {
       timeoutRef.current = null;
     }
 
-    // Immediately capture position and stop animation
-    const currentPosition = x.get();
-    if (animationRef.current) {
-      animationRef.current.stop();
-    }
-    x.set(currentPosition);
+    animationRef.current?.pause();
   };
 
   const handleInteractionEnd = () => {
@@ -205,28 +137,15 @@ export default function PartnersSection() {
       clearTimeout(timeoutRef.current);
     }
 
-    // Resume animation after 2 seconds
+    // Resume after 500ms. Playing the paused animation keeps its loop whole;
+    // starting a new one from here would repeat only the rest of the strip.
     timeoutRef.current = setTimeout(() => {
-      if (movementDistance !== '-400px') {
-        const currentX = x.get();
-        const targetX = parseFloat(movementDistance);
-        const remainingDistance = targetX - currentX;
-        const fullDistance = Math.abs(targetX);
-        const remainingProgress = Math.abs(remainingDistance) / fullDistance;
-        const remainingDuration = remainingProgress * 120;
-
-        animationRef.current = animate(x, targetX, {
-          duration: remainingDuration,
-          repeat: Infinity,
-          repeatType: 'loop',
-          ease: 'linear',
-        });
-      }
+      animationRef.current?.play();
     }, 500);
   };
 
   return (
-    <section id='partners' className='w-full py-25'>
+    <section className='w-full py-25'>
       <div className='mx-auto flex max-w-[1540px] flex-col items-center gap-4 px-12.5 md:gap-24'>
         {/* Header Section */}
         <FadeInWhenVisible delay={0} y={20}>
@@ -234,9 +153,9 @@ export default function PartnersSection() {
             <h2 className='font-cinzel text-center text-[44px] leading-[110%] font-normal text-white uppercase'>
               <span className='relative inline-block'>
                 O
-                <div className='absolute top-[47%] left-[51%] -translate-x-1/2 -translate-y-1/2 transform'>
+                <span className='absolute top-[47%] left-[51%] -translate-1/2 transform'>
                   <StarIcon />
-                </div>
+                </span>
               </span>
               ur Foundations
             </h2>
@@ -256,60 +175,17 @@ export default function PartnersSection() {
             onTouchStart={handleInteractionStart}
             onTouchEnd={handleInteractionEnd}
           >
-            {/* First set of partners */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={index}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
-            {/* Duplicate set for seamless loop */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={`duplicate-${index}`}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
-            {/* Duplicate set for seamless loop */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={`duplicate-2-${index}`}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
-            {/* Duplicate set for seamless loop */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={`duplicate-3-${index}`}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
-            {/* Duplicate set for seamless loop */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={`duplicate-4-${index}`}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
-            {/* Duplicate set for seamless loop */}
-            {partners.map((partner, index) => (
-              <PartnerCard
-                key={`duplicate-5-${index}`}
-                icon={partner.logo}
-                name={partner.name}
-                href={partner.href}
-              />
-            ))}
+            {/* Six copies for a seamless loop */}
+            {Array.from({ length: 6 }, (_, copy) =>
+              partners.map((partner, index) => (
+                <PartnerCard
+                  key={`${copy}-${index}`}
+                  icon={partner.logo}
+                  name={partner.name}
+                  href={partner.href}
+                />
+              )),
+            )}
           </motion.div>
           {/* Left gradient fade */}
           <div className='pointer-events-none absolute top-0 left-0 z-10 h-full w-32 bg-linear-to-r from-[#040211] to-transparent md:w-96' />

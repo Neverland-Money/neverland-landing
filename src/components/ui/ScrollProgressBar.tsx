@@ -5,14 +5,12 @@ import { useEffect, useRef } from 'react';
 interface ScrollProgressBarProps {
   progress: number;
   height?: number;
-  gradient?: boolean;
   className?: string;
 }
 
 export function ScrollProgressBar({
   progress,
   height = 4,
-  gradient = true,
   className = '',
 }: ScrollProgressBarProps) {
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -28,10 +26,7 @@ export function ScrollProgressBar({
       className={`scroll-progress-container ${className}`}
       style={{ height: `${height}px` }}
     >
-      <div
-        ref={progressBarRef}
-        className={`scroll-progress-bar ${!gradient ? 'bg-primary-dark' : ''}`}
-      />
+      <div ref={progressBarRef} className='scroll-progress-bar' />
     </div>
   );
 }

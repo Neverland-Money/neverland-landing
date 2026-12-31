@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import SecuritySection from './SecuritySection';
+import { containerDecorator } from './storyDecorators';
 
 const meta: Meta<typeof SecuritySection> = {
   title: 'Sections/SecuritySection',
@@ -31,13 +32,7 @@ export const WithCustomBackground: Story = {
 };
 
 export const InContainer: Story = {
-  decorators: [
-    (Story) => (
-      <div className='mx-auto max-w-7xl px-4'>
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [containerDecorator],
 };
 
 export const MobileView: Story = {

@@ -9,25 +9,6 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
-
-  // Image optimization configuration
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'avatars.githubusercontent.com',
-      },
-    ],
-  },
-
-  // Environment variable configuration
-  env: {
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-  },
 };
 
 export default nextConfig;

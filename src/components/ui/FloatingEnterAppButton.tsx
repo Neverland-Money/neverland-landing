@@ -3,8 +3,15 @@
 import { motion } from 'motion/react';
 import Link from 'next/link';
 
+import {
+  BUTTON_GRADIENT,
+  BUTTON_SHADOW,
+  BUTTON_SHADOW_ACTIVE,
+  BUTTON_SPRING,
+} from '@/components/ui/buttonStyles';
 import { StarIcon } from '@/components/ui/StarIcon';
 import { EventNames, trackEvent } from '@/utils/analytics';
+import { APP_URL } from '@/utils/links';
 
 export function FloatingEnterAppButton() {
   const handleClick = () => {
@@ -17,7 +24,7 @@ export function FloatingEnterAppButton() {
 
   return (
     <Link
-      href='https://app.neverland.money/'
+      href={APP_URL}
       target='_blank'
       rel='noopener noreferrer'
       aria-label='Enter Neverland App'
@@ -28,20 +35,16 @@ export function FloatingEnterAppButton() {
         className='flex h-10 items-center gap-2 rounded-full px-3.5 text-white'
         whileHover={{
           scale: 1.05,
-          boxShadow: '0px 0px 18px #7200d6',
+          boxShadow: BUTTON_SHADOW_ACTIVE,
         }}
         whileTap={{
           scale: 0.95,
-          boxShadow: '0px 0px 18px #7200d6',
+          boxShadow: BUTTON_SHADOW_ACTIVE,
         }}
-        transition={{
-          type: 'spring',
-          stiffness: 500,
-          damping: 15,
-        }}
+        transition={BUTTON_SPRING}
         style={{
-          background: 'linear-gradient(0deg, #d132e0 -31%, #530ee3 111.63%)',
-          boxShadow: '0px 0px 36px #7200d6',
+          background: BUTTON_GRADIENT,
+          boxShadow: BUTTON_SHADOW,
         }}
       >
         <StarIcon width={18} height={18} />

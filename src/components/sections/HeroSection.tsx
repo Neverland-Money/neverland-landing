@@ -7,6 +7,7 @@ import StarrySky from '@/components/ui/StarrySky';
 import StatsCard from '@/components/ui/StatsCard';
 import { formatTvl } from '@/lib/TvlContext';
 import { hasStatValue, useUserbaseContext } from '@/lib/UserbaseContext';
+import { APP_URL } from '@/utils/links';
 
 export default function HeroSection() {
   const { data, loading } = useUserbaseContext();
@@ -29,7 +30,7 @@ export default function HeroSection() {
       {/* Starry sky background */}
       <div className='absolute top-0 left-0 z-4 h-screen w-full'>
         <div
-          className='absolute inset-0 h-full w-full md:hidden'
+          className='absolute inset-0 size-full md:hidden'
           style={{
             backgroundImage:
               "url('/assets/images/hero/background-gradient.webp')",
@@ -41,14 +42,14 @@ export default function HeroSection() {
         />
         <StarrySky />
         <div
-          className='absolute inset-0 hidden h-full w-full md:block'
+          className='absolute inset-0 hidden size-full md:block'
           style={{
             background:
               "url('/assets/images/hero/background-gradient.webp') center bottom / cover no-repeat",
           }}
         />
         <div
-          className='absolute inset-0 z-8 h-full w-full md:hidden'
+          className='absolute inset-0 z-8 size-full md:hidden'
           style={{
             backgroundImage: "url('/assets/images/hero/background.webp')",
             backgroundRepeat: 'no-repeat',
@@ -58,7 +59,7 @@ export default function HeroSection() {
           }}
         />
         <div
-          className='absolute inset-0 z-9 hidden h-full w-full md:block'
+          className='absolute inset-0 z-9 hidden size-full md:block'
           style={{
             background:
               "url('/assets/images/hero/background.webp') center bottom / cover no-repeat",
@@ -67,7 +68,7 @@ export default function HeroSection() {
       </div>
       {/* Shadow bottom gradient */}
       <div
-        className='absolute bottom-0 left-0 z-4 h-full w-full'
+        className='absolute bottom-0 left-0 z-4 size-full'
         style={{
           background:
             'linear-gradient(0deg, #050212 0.96%, rgba(5, 2, 18, 0.00) 8.65%)',
@@ -75,13 +76,13 @@ export default function HeroSection() {
       />
       {/* Shadow top gradient */}
       <div
-        className='absolute top-0 left-0 z-4 h-full w-full'
+        className='absolute top-0 left-0 z-4 size-full'
         style={{
           background:
             'linear-gradient(0deg, rgba(5, 2, 18, 0.00) 48.56%, rgba(5, 2, 18, 0.60) 100%)',
         }}
       />
-      {/* Main content container - exactly 248px from the bottom of header on desktop, less on mobile */}
+      {/* Main content container - 248px from the top of the hero on desktop, less on mobile */}
       <div className='relative z-6 mt-30 flex flex-col items-center md:mt-62 md:items-start'>
         {/* Content wrapper with max width */}
         <div className='mx-auto w-full max-w-7xl px-4 2xl:px-0'>
@@ -159,7 +160,7 @@ export default function HeroSection() {
               </div>
 
               {/* Unified Description text with responsive styles */}
-              <div className='mx-auto mr-auto w-full max-w-113.75 md:mx-0 md:mr-auto'>
+              <div className='mx-auto w-full max-w-113.75 md:mx-0 md:mr-auto'>
                 <p
                   className='font-quicksand relative -right-1.5 text-center text-[21px] leading-[140%] text-white md:text-left md:text-lg'
                   style={{ textShadow: '2px 2px 4px #070321' }}
@@ -173,7 +174,7 @@ export default function HeroSection() {
 
             {/* CTA Button */}
             <Link
-              href='https://app.neverland.money/'
+              href={APP_URL}
               target='_blank'
               rel='noopener noreferrer'
               className='w-60 md:mx-0 md:mr-auto'
@@ -209,13 +210,13 @@ export default function HeroSection() {
         />
 
         {/* Mobile Stats Layout - Fixed to bottom of viewport */}
-        <div className='absolute right-0 bottom-13.75 left-0 z-5 flex w-full flex-row justify-center gap-16 md:hidden'>
+        <div className='absolute inset-x-0 bottom-13.75 z-5 flex w-full flex-row justify-center gap-16 md:hidden'>
           {/* Total Deposits */}
           <StatsCard
             title='Total Deposits'
             value={tvlValue}
             tooltipContent='Total value of deposited assets in the protocol.'
-            isMobile={true}
+            isMobile
             isLoading={loading || !hasTvl}
           />
 
@@ -224,7 +225,7 @@ export default function HeroSection() {
             title='TOTAL REVENUE'
             value={totalRevenueValue}
             tooltipContent='Total protocol revenue generated from fees.'
-            isMobile={true}
+            isMobile
             isLoading={loading || !hasTotalRevenue}
           />
         </div>

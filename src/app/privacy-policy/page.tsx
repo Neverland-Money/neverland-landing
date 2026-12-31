@@ -3,13 +3,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import Header from '@/components/layout/Header';
+import PageBackground from '@/components/PageBackground';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
-import StarrySky from '@/components/ui/StarrySky';
+import { SITE_URL } from '@/utils/links';
+
+const title = 'Privacy Policy | Neverland Money';
+const description =
+  'Neverland Money Privacy Policy - Last updated: June 30, 2025';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Neverland Money',
-  description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-  metadataBase: new URL('https://neverland.money'),
+  title,
+  description,
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/privacy-policy',
   },
@@ -18,13 +23,13 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Privacy Policy | Neverland Money',
-    description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-    url: 'https://neverland.money/privacy-policy',
+    title,
+    description,
+    url: `${SITE_URL}/privacy-policy`,
     siteName: 'Neverland Money',
     images: [
       {
-        url: '/assets/images/pp-page.webp',
+        url: '/assets/images/pp-pages.webp',
         width: 1200,
         height: 675,
         alt: 'Privacy Policy | Neverland Money',
@@ -35,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Privacy Policy | Neverland Money',
-    description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-    images: ['/assets/images/pp-page.webp'],
+    title,
+    description,
+    images: ['/assets/images/pp-pages.webp'],
   },
   keywords: [
     'decentralized finance',
@@ -53,20 +58,7 @@ export default function PrivacyPolicy() {
 
   return (
     <main className='min-h-screen bg-[#01020D] py-16'>
-      <StarrySky
-        starCount={300}
-        shootingStarCount={0}
-        glowPercentage={0}
-        fullPage={true}
-        zIndex={1}
-      />
-      {/* Unified Background Layer */}
-      <div className='fixed inset-0 z-0'>
-        {/* Base gradient */}
-        <div className='absolute inset-0 bg-linear-to-br from-[#0b0414] via-[#2d1b69]/30 to-[#090016]' />
-        {/* Subtle radial overlay */}
-        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent' />
-      </div>
+      <PageBackground />
 
       {/* Content */}
       <div className='relative z-10'>
@@ -84,7 +76,7 @@ export default function PrivacyPolicy() {
               >
                 Home
               </Link>
-              <ChevronRight className='h-4 w-4' />
+              <ChevronRight className='size-4' />
               <span className='text-white'>Privacy Policy</span>
             </nav>
 

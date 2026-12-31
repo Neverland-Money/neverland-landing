@@ -9,18 +9,9 @@ interface LogoAssetCardProps {
   title: string;
   description: string;
   className?: string;
-  height?: string;
 }
 
-function LogoAssetCard({
-  src,
-  alt,
-  title,
-  description,
-  className = '',
-  height = 'h-48',
-}: LogoAssetCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
+function useCopySvg(src: string) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -40,21 +31,56 @@ function LogoAssetCard({
     }
   };
 
+  return { copied, handleCopy };
+}
+
+function CopyStateIcon({ copied }: { copied: boolean }) {
+  return (
+    <svg
+      className='size-4'
+      fill='none'
+      stroke='currentColor'
+      viewBox='0 0 24 24'
+    >
+      <path
+        strokeLinecap='round'
+        strokeLinejoin='round'
+        strokeWidth={2}
+        d={
+          copied
+            ? 'M5 13l4 4L19 7'
+            : 'M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'
+        }
+      />
+    </svg>
+  );
+}
+
+function LogoAssetCard({
+  src,
+  alt,
+  title,
+  description,
+  className = '',
+}: LogoAssetCardProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const { copied, handleCopy } = useCopySvg(src);
+
   return (
     <div className={`space-y-4 ${className}`}>
       <div
-        className={`relative flex ${height} items-center justify-center rounded-3xl bg-black/30 p-12`}
+        className='relative flex h-48 items-center justify-center rounded-3xl bg-black/30 p-12'
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <div className='text-lg font-bold text-white'>
+        <div>
           <Image
             src={src}
             alt={alt}
             width={0}
             height={0}
-            className='h-16 w-auto text-white'
-            priority
+            className='h-16 w-auto'
+            preload
           />
         </div>
 
@@ -62,45 +88,16 @@ function LogoAssetCard({
         {isHovered && (
           <div className='absolute right-4 bottom-4 flex items-center gap-2'>
             {/* Hover text */}
-            <div
-              className={`px-2 py-1 text-xs text-white transition-all duration-300 ease-in-out ${copied ? 'opacity-100' : 'opacity-100'}`}
-            >
+            <div className='px-2 py-1 text-xs text-white opacity-100 transition-all duration-300 ease-in-out'>
               {copied ? 'Copied!' : 'Copy SVG'}
             </div>
 
             <button
+              type='button'
               onClick={handleCopy}
               className='cursor-pointer rounded-full bg-white p-2 text-black transition-all duration-200 active:scale-90'
             >
-              {copied ? (
-                <svg
-                  className='h-4 w-4'
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M5 13l4 4L19 7'
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className='h-4 w-4'
-                  fill='none'
-                  stroke='currentColor'
-                  viewBox='0 0 24 24'
-                >
-                  <path
-                    strokeLinecap='round'
-                    strokeLinejoin='round'
-                    strokeWidth={2}
-                    d='M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'
-                  />
-                </svg>
-              )}
+              <CopyStateIcon copied={copied} />
             </button>
           </div>
         )}
@@ -115,24 +112,9 @@ function LogoAssetCard({
 
 export function LogoAssets() {
   const [isMainLogoHovered, setIsMainLogoHovered] = useState(false);
-  const [mainLogoCopied, setMainLogoCopied] = useState(false);
-
-  const handleMainLogoCopy = async () => {
-    try {
-      // Fetch the SVG content
-      const response = await fetch('/assets/brand/full.svg');
-      const svgContent = await response.text();
-
-      // Copy to clipboard
-      await navigator.clipboard.writeText(svgContent);
-      setMainLogoCopied(true);
-
-      // Reset copied state after 2 seconds
-      setTimeout(() => setMainLogoCopied(false), 2000);
-    } catch (error) {
-      console.error('Failed to copy SVG:', error);
-    }
-  };
+  const { copied: mainLogoCopied, handleCopy: handleMainLogoCopy } = useCopySvg(
+    '/assets/brand/full.svg',
+  );
 
   return (
     <section className='border-t border-gray-700 pb-16'>
@@ -156,15 +138,14 @@ export function LogoAssets() {
               onMouseEnter={() => setIsMainLogoHovered(true)}
               onMouseLeave={() => setIsMainLogoHovered(false)}
             >
-              <div className='text-3xl font-bold text-white'>
-                {/* Placeholder for actual logo */}
+              <div>
                 <Image
                   src='/assets/brand/full.svg'
                   alt='Logo'
                   width={0}
                   height={0}
-                  className='h-16 w-auto text-white'
-                  priority
+                  className='h-16 w-auto'
+                  preload
                 />
               </div>
 
@@ -172,45 +153,16 @@ export function LogoAssets() {
               {isMainLogoHovered && (
                 <div className='absolute right-4 bottom-4 flex items-center gap-2'>
                   {/* Hover text */}
-                  <div
-                    className={`rounded px-2 py-1 text-xs text-white transition-all duration-300 ease-in-out ${mainLogoCopied ? 'opacity-100' : 'opacity-100'}`}
-                  >
+                  <div className='rounded px-2 py-1 text-xs text-white opacity-100 transition-all duration-300 ease-in-out'>
                     {mainLogoCopied ? 'Copied!' : 'Copy SVG'}
                   </div>
 
                   <button
+                    type='button'
                     onClick={handleMainLogoCopy}
                     className='cursor-pointer rounded-full bg-white p-2 text-black transition-all duration-100 active:scale-90'
                   >
-                    {mainLogoCopied ? (
-                      <svg
-                        className='h-4 w-4'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M5 13l4 4L19 7'
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        className='h-4 w-4'
-                        fill='none'
-                        stroke='currentColor'
-                        viewBox='0 0 24 24'
-                      >
-                        <path
-                          strokeLinecap='round'
-                          strokeLinejoin='round'
-                          strokeWidth={2}
-                          d='M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z'
-                        />
-                      </svg>
-                    )}
+                    <CopyStateIcon copied={mainLogoCopied} />
                   </button>
                 </div>
               )}
@@ -276,15 +228,14 @@ export function LogoAssets() {
             </p>
             <div className='rounded-lg bg-black/30 p-2 lg:p-18'>
               <div className='flex items-center justify-center'>
-                <div className='text-2xl font-bold text-white'>
-                  {/* Placeholder for clearspace example image */}
+                <div>
                   <Image
                     src='/assets/brand/clearspace.svg'
                     alt='Logo'
                     width={0}
                     height={0}
-                    className='w-auto text-white lg:h-125'
-                    priority
+                    className='w-auto lg:h-125'
+                    preload
                   />
                 </div>
               </div>

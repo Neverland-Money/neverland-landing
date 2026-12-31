@@ -2,6 +2,8 @@
 
 import { Download, FileText, Package } from 'lucide-react';
 
+import { BrandMailLink } from '@/components/sections/brand/BrandMailLink';
+
 export function DownloadSection() {
   const downloadPackages = [
     {
@@ -46,12 +48,12 @@ export function DownloadSection() {
               >
                 <div className='mb-4 flex items-center justify-between'>
                   <div className='flex items-center gap-3'>
-                    <Icon className='h-6 w-6 text-pink-200' />
+                    <Icon className='size-6 text-pink-200' />
                     <h4 className='text-lg font-semibold text-white group-hover:text-pink-200'>
                       {pkg.title}
                     </h4>
                   </div>
-                  <Download className='h-5 w-5 text-gray-400 transition-colors group-hover:text-pink-200' />
+                  <Download className='size-5 text-gray-400 transition-colors group-hover:text-pink-200' />
                 </div>
 
                 <p className='mb-4 flex-1 text-sm text-gray-300 group-hover:text-gray-200'>
@@ -76,13 +78,8 @@ export function DownloadSection() {
             <div>
               <h5 className='mb-3 font-semibold text-white'>Need Help?</h5>
               <p className='text-sm text-gray-300'>
-                <a
-                  href='mailto:brand@neverland.money'
-                  className='text-pink-200 transition-colors hover:text-pink-300'
-                >
-                  Contact our team
-                </a>{' '}
-                for questions about usage or custom assets
+                <BrandMailLink>Contact our team</BrandMailLink> for questions
+                about usage or custom assets
               </p>
             </div>
             <div>

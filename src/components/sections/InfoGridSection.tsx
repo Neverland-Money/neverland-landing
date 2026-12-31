@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import type React from 'react';
 import Tilt from 'react-parallax-tilt';
 
 import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
@@ -24,14 +24,12 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
       scale={1}
       tiltMaxAngleX={15}
       tiltMaxAngleY={15}
-      glareEnable={true}
+      glareEnable
       glareMaxOpacity={0.2}
       glareColor='#be7af6'
       glarePosition='all'
       glareBorderRadius='12px'
       transitionSpeed={1500}
-      tiltReverse={false}
-      // gyroscope={true}
     >
       <div
         className='relative flex h-60 flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-black bg-cover bg-center bg-no-repeat p-5'

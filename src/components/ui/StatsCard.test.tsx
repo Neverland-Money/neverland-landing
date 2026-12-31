@@ -61,7 +61,7 @@ describe('StatsCard Component', () => {
         title='Total Deposits'
         value='100M'
         tooltipContent='Total value of deposited assets'
-        isMobile={true}
+        isMobile
       />,
     );
 

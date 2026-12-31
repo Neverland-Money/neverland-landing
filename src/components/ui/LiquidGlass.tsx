@@ -1,10 +1,8 @@
-import { ReactNode, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 interface LiquidGlassProps {
   children: ReactNode;
   className?: string;
-  width?: string;
-  height?: string;
   padding?: string;
   borderRadius?: string;
   blur?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
@@ -133,7 +131,7 @@ export default function LiquidGlass({
       >
         {/* Ultra-subtle top-left edge highlight */}
         <div
-          className='absolute top-0 left-0 h-full w-full'
+          className='absolute top-0 left-0 size-full'
           style={{
             boxShadow: 'inset 1px 1px 0 0 rgba(255, 255, 255, 0.15)',
             background:
@@ -143,7 +141,7 @@ export default function LiquidGlass({
 
         {/* Subtle bottom-right edge */}
         <div
-          className='absolute right-0 bottom-0 h-full w-full'
+          className='absolute right-0 bottom-0 size-full'
           style={{
             background:
               'linear-gradient(315deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 40%)',

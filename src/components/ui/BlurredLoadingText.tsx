@@ -32,7 +32,7 @@ export const BlurredLoadingText = ({
       }}
       transition={{
         duration: duration,
-        repeat: Infinity,
+        repeat: Number.POSITIVE_INFINITY,
         ease: 'easeInOut',
       }}
     >

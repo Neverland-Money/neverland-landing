@@ -29,11 +29,11 @@ const meta: Meta<typeof FadeInWhenVisible> = {
           </p>
         </div>
 
-        <div style={{ height: '50vh' }}></div>
+        <div style={{ height: '50vh' }} />
 
         <Story />
 
-        <div style={{ height: '50vh' }}></div>
+        <div style={{ height: '50vh' }} />
       </div>
     ),
   ],

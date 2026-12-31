@@ -156,25 +156,25 @@ export const MobileLayout: Story = {
         title='Total Users'
         value='1.2M'
         tooltipContent='Total registered users'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Daily Volume'
         value='$45.6M'
         tooltipContent='24h trading volume'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Active Traders'
         value='12.3K'
         tooltipContent='Currently active traders'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Success Rate'
         value='99.8%'
         tooltipContent='Transaction success rate'
-        isMobile={true}
+        isMobile
       />
     </div>
   ),

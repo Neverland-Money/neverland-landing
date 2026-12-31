@@ -21,8 +21,6 @@ const meta: Meta<typeof LiquidGlass> = {
   tags: ['autodocs'],
   argTypes: {
     className: { control: 'text' },
-    width: { control: 'text' },
-    height: { control: 'text' },
     padding: {
       control: 'select',
       options: ['p-2', 'p-4', 'p-6', 'p-8', 'p-10', 'p-12'],
@@ -67,7 +65,10 @@ export const Default: Story = {
           This is a beautiful liquid glass effect component that creates a
           frosted glass appearance with backdrop blur and subtle borders.
         </p>
-        <button className='rounded-lg bg-white/20 px-4 py-2 text-white transition-colors hover:bg-white/30'>
+        <button
+          type='button'
+          className='rounded-lg bg-white/20 px-4 py-2 text-white transition-colors hover:bg-white/30'
+        >
           Learn More
         </button>
       </div>
@@ -141,7 +142,7 @@ export const RoundedFull: Story = {
   render: (args) => (
     <LiquidGlass {...args}>
       <div className='text-center'>
-        <div className='mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20'>
+        <div className='mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-white/20'>
           <span className='text-2xl'>🌟</span>
         </div>
         <h3 className='mb-2 text-lg font-semibold text-white'>
@@ -183,22 +184,5 @@ export const LargePadding: Story = {
   ),
   args: {
     padding: 'p-12',
-  },
-};
-
-export const CustomDimensions: Story = {
-  render: (args) => (
-    <LiquidGlass {...args}>
-      <div>
-        <h3 className='mb-4 text-xl font-semibold text-white'>Custom Size</h3>
-        <p className='text-gray-200'>
-          This glass container has custom width and height dimensions.
-        </p>
-      </div>
-    </LiquidGlass>
-  ),
-  args: {
-    width: '400px',
-    height: '200px',
   },
 };

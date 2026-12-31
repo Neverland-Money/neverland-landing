@@ -53,7 +53,7 @@ export default function StatsCard({
       <div className='absolute inset-0 overflow-hidden rounded-3xl border border-white/20'>
         {/* Ultra-subtle top-left edge highlight */}
         <div
-          className='absolute top-0 left-0 h-full w-full'
+          className='absolute top-0 left-0 size-full'
           style={{
             background:
               'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 40%)',
@@ -62,7 +62,7 @@ export default function StatsCard({
 
         {/* Almost imperceptible bottom-right edge */}
         <div
-          className='absolute right-0 bottom-0 h-full w-full'
+          className='absolute right-0 bottom-0 size-full'
           style={{
             boxShadow: 'inset -1px -1px 0 0 rgba(255, 255, 255, 0.08)',
             background:

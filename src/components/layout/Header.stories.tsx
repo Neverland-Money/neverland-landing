@@ -160,12 +160,12 @@ export const ComponentBreakdown: Story = {
             <div className='rounded-lg border bg-white p-4'>
               <h3 className='mb-3 font-semibold'>Navigation Links</h3>
               <ul className='space-y-2 text-sm'>
-                <li>• Home / Hero section</li>
-                <li>• Features overview</li>
-                <li>• How It Works process</li>
-                <li>• Partners showcase</li>
-                <li>• FAQ section</li>
-                <li>• Contact information</li>
+                <li>• About</li>
+                <li>• Features</li>
+                <li>• Explore</li>
+                <li>• Stats</li>
+                <li>• FAQ</li>
+                <li>• Contact</li>
               </ul>
             </div>
           </div>
@@ -211,10 +211,8 @@ export const ComponentBreakdown: Story = {
           </p>
           <ul className='space-y-1 text-sm text-gray-700'>
             <li>
-              • <strong>Desktop:</strong> Full navigation menu with logo
-            </li>
-            <li>
-              • <strong>Tablet:</strong> Condensed menu with hamburger toggle
+              • <strong>Desktop and tablet (768px and up):</strong> Desktop menu
+              with logo
             </li>
             <li>
               • <strong>Mobile:</strong> Collapsible menu with mobile-optimized

@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
-import React from 'react';
+import type React from 'react';
 
 import { EventNames, trackEvent } from '@/utils/analytics';
 
@@ -18,7 +18,7 @@ const StarIcon = ({ isOpen }: { isOpen: boolean }) => (
     viewBox='0 0 34 34'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
-    className='h-6.25 w-6.25 shrink-0 md:h-8.5 md:w-8.5'
+    className='size-6.25 shrink-0 md:size-8.5'
     animate={{ rotate: isOpen ? 45 : 0 }}
     transition={{ duration: 0.3, ease: 'easeInOut' }}
   >
@@ -146,6 +146,7 @@ export default function AccordionItem({
       }}
     >
       <button
+        type='button'
         onClick={() => {
           onToggle();
           trackEvent(EventNames.BUTTON_CLICK, {
@@ -161,9 +162,9 @@ export default function AccordionItem({
         aria-expanded={isOpen}
         aria-controls={`faq-answer-${item.id}`}
       >
-        <div className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+        <span className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
           {item.id}
-        </div>
+        </span>
         <h3 className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
           {item.question}
         </h3>

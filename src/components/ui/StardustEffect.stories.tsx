@@ -22,6 +22,21 @@ const meta: Meta<typeof StardustEffect> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// The event is document-wide, so one click fires every mounted effect
+const triggerStardust = () => {
+  document.dispatchEvent(new CustomEvent('triggerStardust'));
+};
+
+const TriggerButton = () => (
+  <button
+    type='button'
+    className='mt-6 rounded-lg bg-linear-to-r from-purple-600 to-blue-600 px-6 py-3 font-semibold text-white'
+    onClick={triggerStardust}
+  >
+    Trigger Stardust
+  </button>
+);
+
 export const Default: Story = {
   render: () => (
     <div className='relative'>
@@ -30,11 +45,15 @@ export const Default: Story = {
           Stardust Effect Demo
         </h3>
         <p className='mb-6 text-gray-300'>
-          The stardust effect automatically triggers particles when rendered.
-          Watch for the magical particle explosion!
+          Particles appear when the triggerStardust event fires. Click the
+          button to fire it.
         </p>
         <div className='relative inline-block'>
-          <button className='rounded-lg bg-linear-to-r from-purple-600 to-blue-600 px-6 py-3 font-semibold text-white'>
+          <button
+            type='button'
+            className='rounded-lg bg-linear-to-r from-purple-600 to-blue-600 px-6 py-3 font-semibold text-white'
+            onClick={triggerStardust}
+          >
             Magic Button
           </button>
           <StardustEffect />
@@ -59,13 +78,16 @@ const WithButtonComponent = () => {
         </p>
         <div className='relative inline-block'>
           <button
+            type='button'
             className='rounded-lg bg-linear-to-r from-purple-600 to-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:from-purple-700 hover:to-blue-700'
-            onClick={() => setTriggerCount((prev) => prev + 1)}
+            onClick={() => {
+              setTriggerCount((prev) => prev + 1);
+              triggerStardust();
+            }}
           >
             ✨ Trigger Stardust ✨
           </button>
-          {/* Re-render StardustEffect with key to trigger new animation */}
-          <StardustEffect key={triggerCount} />
+          <StardustEffect />
         </div>
       </div>
     </div>
@@ -105,6 +127,7 @@ export const MultipleEffects: Story = {
             <StardustEffect />
           </div>
         </div>
+        <TriggerButton />
       </div>
     </div>
   ),
@@ -125,13 +148,14 @@ export const WithCard: Story = {
               particles around it.
             </p>
             <div className='flex items-center justify-center'>
-              <div className='flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-r from-purple-500 to-pink-500'>
+              <div className='flex size-12 items-center justify-center rounded-full bg-linear-to-r from-purple-500 to-pink-500'>
                 <span className='text-xl'>✨</span>
               </div>
             </div>
           </div>
           <StardustEffect />
         </div>
+        <TriggerButton />
       </div>
     </div>
   ),
@@ -155,6 +179,7 @@ export const LargeScale: Story = {
           </div>
           <StardustEffect />
         </div>
+        <TriggerButton />
       </div>
     </div>
   ),

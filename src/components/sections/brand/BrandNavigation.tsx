@@ -7,7 +7,6 @@ import { useScrollContext } from '@/components/SmoothScroll';
 interface NavigationItem {
   id: string;
   label: string;
-  icon?: string;
 }
 
 const navigationItems: NavigationItem[] = [
@@ -61,9 +60,10 @@ export function BrandNavigation() {
     <nav className='w-full'>
       {/* Mobile: Horizontal scrollable layout */}
       <div className='lg:hidden'>
-        <div className='scrollbar-hide flex gap-2 overflow-x-auto pb-2'>
+        <div className='flex scrollbar-none gap-2 overflow-x-auto pb-2'>
           {navigationItems.map((item) => (
             <button
+              type='button'
               key={item.id}
               onClick={() => scrollToSection(item.id)}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${

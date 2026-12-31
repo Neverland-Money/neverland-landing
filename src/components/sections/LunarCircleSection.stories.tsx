@@ -84,7 +84,7 @@ export const FullHeightDemo: Story = {
         >
           <p className='text-gray-300'>
             The section includes blurred loading text animations and responsive
-            layouts that showcase platform statistics in an visually appealing
+            layouts that showcase platform statistics in a visually appealing
             way.
           </p>
         </div>

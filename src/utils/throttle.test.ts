@@ -4,7 +4,7 @@ import { throttle } from './throttle';
 
 describe('throttle utility', () => {
   beforeEach(() => {
-    // Setup fake timers
+    // Set up fake timers
     vi.useFakeTimers();
   });
 

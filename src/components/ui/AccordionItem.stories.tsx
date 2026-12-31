@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 
-import AccordionItem, { FAQItem } from './AccordionItem';
+import AccordionItem, { type FAQItem } from './AccordionItem';
 
 const meta: Meta<typeof AccordionItem> = {
   title: 'UI/AccordionItem',

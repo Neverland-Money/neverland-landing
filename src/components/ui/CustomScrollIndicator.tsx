@@ -84,21 +84,10 @@ export function CustomScrollIndicator({
     const targetScrollPosition =
       targetScrollPercentage * (documentHeight - viewportHeight);
 
-    // Use the custom window.lenis if available for smooth scrolling
-    const customWindow = window as unknown as {
-      lenis?: { scrollTo: (position: number) => void };
-    };
-    if (
-      customWindow.lenis &&
-      typeof customWindow.lenis.scrollTo === 'function'
-    ) {
-      customWindow.lenis.scrollTo(targetScrollPosition);
-    } else {
-      window.scrollTo({
-        top: targetScrollPosition,
-        behavior: 'smooth',
-      });
-    }
+    window.scrollTo({
+      top: targetScrollPosition,
+      behavior: 'smooth',
+    });
   };
 
   // Scroll to position when clicking on the scrollbar track
@@ -121,7 +110,7 @@ export function CustomScrollIndicator({
     const currentThumbPosition =
       scrollProgress * (viewportHeight - thumbHeight);
 
-    let newPosition = currentThumbPosition;
+    let newPosition: number;
     const step = 50; // Pixels to move per key press
 
     switch (e.key) {

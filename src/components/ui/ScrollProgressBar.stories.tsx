@@ -13,7 +13,6 @@ const meta: Meta<typeof ScrollProgressBar> = {
   argTypes: {
     progress: { control: { type: 'range', min: 0, max: 1, step: 0.01 } },
     height: { control: { type: 'range', min: 1, max: 20, step: 1 } },
-    gradient: { control: 'boolean' },
     className: { control: 'text' },
   },
 };
@@ -41,13 +40,6 @@ export const ThinBar: Story = {
   },
 };
 
-export const NoGradient: Story = {
-  args: {
-    progress: 0.6,
-    gradient: false,
-  },
-};
-
 export const WithCustomClass: Story = {
   args: {
     progress: 0.8,
@@ -58,7 +50,6 @@ export const WithCustomClass: Story = {
 const InteractiveDemoComponent = (args: {
   progress: number;
   height?: number;
-  gradient?: boolean;
   className?: string;
 }) => {
   const [progress, setProgress] = useState(0);
