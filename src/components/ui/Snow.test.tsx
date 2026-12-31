@@ -1,13 +1,35 @@
 import { act, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import '@/app/globals.css';
+
+import { toggleWinter } from '@/lib/winter';
+
 import { Snow } from './Snow';
 
 const LEFT = 40;
 const TOP = 200;
 
 /** The snowballs in the last frame, which are drawn with a gradient each */
-let balls: { x: number; y: number; r: number }[] = [];
+let balls: {
+  canvas: HTMLCanvasElement;
+  x: number;
+  y: number;
+  r: number;
+}[] = [];
+
+/** The last pile of snow drawn: where, how opaque, and its share of the ledge */
+let pile: {
+  canvas: HTMLCanvasElement;
+  top: number;
+  opacity: number;
+  covered: number;
+};
+/** The heights of the curve being drawn, which only piles have */
+let curve: number[] = [];
+
+/** How many grains of powder were drawn, which only they are in pure white */
+let grains = 0;
 
 const nextFrames = async (count = 3) => {
   for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
@@ -48,12 +70,39 @@ const stroke = (from: number, to: number, options?: PointerEventInit) => {
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 7, 12, 0) });
+  localStorage.clear();
   balls = [];
-  const { clearRect, createRadialGradient } =
-    CanvasRenderingContext2D.prototype;
+  grains = 0;
+  const {
+    arc,
+    beginPath,
+    clearRect,
+    createLinearGradient,
+    createRadialGradient,
+    quadraticCurveTo,
+  } = CanvasRenderingContext2D.prototype;
+  vi.spyOn(CanvasRenderingContext2D.prototype, 'arc').mockImplementation(
+    function (this: CanvasRenderingContext2D, ...circle) {
+      if (this.fillStyle === '#ffffff') grains++;
+      arc.apply(this, circle);
+    },
+  );
+  vi.spyOn(CanvasRenderingContext2D.prototype, 'beginPath').mockImplementation(
+    function (this: CanvasRenderingContext2D) {
+      curve = [];
+      beginPath.apply(this);
+    },
+  );
+  vi.spyOn(
+    CanvasRenderingContext2D.prototype,
+    'quadraticCurveTo',
+  ).mockImplementation(function (this: CanvasRenderingContext2D, ...points) {
+    curve.push(points[1]);
+    quadraticCurveTo.apply(this, points);
+  });
   vi.spyOn(CanvasRenderingContext2D.prototype, 'clearRect').mockImplementation(
     function (this: CanvasRenderingContext2D, ...box) {
-      balls = [];
+      balls = balls.filter(({ canvas }) => canvas !== this.canvas);
       clearRect.apply(this, box);
     },
   );
@@ -61,8 +110,27 @@ beforeEach(() => {
     CanvasRenderingContext2D.prototype,
     'createRadialGradient',
   ).mockImplementation(function (this: CanvasRenderingContext2D, ...circles) {
-    balls.push({ x: circles[3], y: circles[4], r: circles[5] });
+    balls.push({
+      canvas: this.canvas,
+      x: circles[3],
+      y: circles[4],
+      r: circles[5],
+    });
     return createRadialGradient.apply(this, circles);
+  });
+  vi.spyOn(
+    CanvasRenderingContext2D.prototype,
+    'createLinearGradient',
+  ).mockImplementation(function (this: CanvasRenderingContext2D, ...line) {
+    // The gradient of a pile ends at the top of the element under it
+    const { y } = this.getTransform().transformPoint({ x: 0, y: line[3] });
+    pile = {
+      canvas: this.canvas,
+      top: (y * this.canvas.clientHeight) / this.canvas.height,
+      opacity: this.globalAlpha,
+      covered: curve.filter((top) => line[3] - top > 0.1).length / curve.length,
+    };
+    return createLinearGradient.apply(this, line);
   });
 });
 
@@ -100,6 +168,40 @@ it('rolls a ball that moves along with a ledge on the page', async () => {
   expect(balls[0].y).toBeCloseTo(before.y - 60, 0);
 });
 
+it.each(['absolute', 'fixed'] as const)(
+  'keeps snow on its %s ledge while the page scrolls',
+  async (position) => {
+    await startSnow(position);
+    const ledge = document.querySelector('[data-snow-ledge]');
+    const gap = () =>
+      pile.canvas.getBoundingClientRect().top +
+      pile.top -
+      (ledge?.getBoundingClientRect().top ?? 0);
+    expect(gap()).toBeCloseTo(0, 0);
+
+    // Browsers scroll first and draw later, so no frame may be needed
+    window.scrollTo(0, 60);
+    expect(gap()).toBeCloseTo(0, 0);
+
+    window.scrollTo(0, 2500); // Far past the canvas
+    await nextFrames();
+    window.scrollTo(0, 30);
+    await nextFrames();
+    expect(gap()).toBeCloseTo(0, 0);
+  },
+);
+
+it('fades the snow with the button that it lies on', async () => {
+  await startSnow('fixed');
+  await vi.waitFor(() => expect(pile.opacity).toBeGreaterThan(0.5));
+
+  const ledge = document.querySelector<HTMLElement>('[data-snow-ledge]');
+  if (ledge) ledge.style.opacity = '0.25';
+  await nextFrames();
+  expect(pile.opacity).toBeGreaterThan(0);
+  expect(pile.opacity).toBeLessThanOrEqual(0.25);
+});
+
 it('leaves the ball with the first of two fingers', async () => {
   await startSnow();
   stroke(40, 120);
@@ -121,6 +223,73 @@ it('does not join two touches into one stroke', async () => {
   for (const { r } of balls) expect(r).toBeLessThan(10);
 });
 
+it('sheds its snow once it is no longer a ledge', async () => {
+  await startSnow();
+  await nextFrames();
+  expect(balls).toHaveLength(0);
+
+  document
+    .querySelector('[data-snow-ledge]')
+    ?.removeAttribute('data-snow-ledge');
+  await nextFrames();
+  expect(balls.length).toBeGreaterThan(3);
+
+  // Nothing is left on it to brush
+  balls = [];
+  await new Promise((done) => setTimeout(done, 1200));
+  stroke(40, 160);
+  await nextFrames(1);
+  expect(balls).toHaveLength(0);
+});
+
+it('sheds it even in a frame that also looks for new ledges', async () => {
+  await startSnow();
+  document
+    .querySelector('[data-snow-ledge]')
+    ?.removeAttribute('data-snow-ledge');
+  // Longer than the pause between two searches, so the next frame has one
+  const end = performance.now() + 450;
+  while (performance.now() < end) {
+    // Hold up the next frame
+  }
+  await nextFrames();
+  expect(balls.length).toBeGreaterThan(3);
+});
+
+it('sheds the snow on a pressed button, not on the card around it', async () => {
+  await startSnow();
+  const ledge = document.querySelector<HTMLElement>('[data-snow-ledge]');
+  const inner = document.createElement('button');
+  ledge?.append(inner);
+  inner.click();
+  await nextFrames();
+  expect(balls).toHaveLength(0);
+  expect(pile.covered).toBeGreaterThan(0.9);
+
+  // The ledge may be the button itself or, as here, a part of it
+  const outer = document.createElement('button');
+  ledge?.replaceWith(outer);
+  if (ledge) outer.append(ledge);
+  // It falls on the way down, before the release makes it a click
+  outer.dispatchEvent(
+    new PointerEvent('pointerdown', { isPrimary: true, bubbles: true }),
+  );
+  await nextFrames();
+  expect(balls.length).toBeGreaterThan(3);
+  expect(pile.covered).toBeLessThan(0.4); // Only what has landed since
+});
+
+it('sheds the snow on a button that the keyboard clicks', async () => {
+  await startSnow();
+  const ledge = document.querySelector<HTMLElement>('[data-snow-ledge]');
+  const button = document.createElement('button');
+  ledge?.replaceWith(button);
+  if (ledge) button.append(ledge);
+  button.click();
+  await nextFrames();
+  expect(balls.length).toBeGreaterThan(3);
+});
+
 it('marks the page for brushing only while snow falls', async () => {
   const canvas = await startSnow();
   expect(canvas?.dataset.snowing).toBe('');
@@ -132,6 +301,47 @@ it('marks the page for brushing only while snow falls', async () => {
   await waitFor(() =>
     expect(document.querySelector('[data-snowing]')).toBeNull(),
   );
+});
+
+it('lets all snow fall when winter is turned off, and then rests', async () => {
+  const canvas = await startSnow();
+  act(toggleWinter);
+  expect(canvas?.dataset.snowing).toBeUndefined();
+  await nextFrames();
+  expect(balls.length).toBeGreaterThan(3);
+  expect(grains).toBeGreaterThan(20);
+
+  // Once all has landed, nothing is drawn and the canvases take no memory
+  await waitFor(() => expect(canvas?.width).toBe(0), { timeout: 5000 });
+  vi.mocked(CanvasRenderingContext2D.prototype.clearRect).mockClear();
+  await nextFrames();
+  expect(CanvasRenderingContext2D.prototype.clearRect).not.toHaveBeenCalled();
+
+  act(toggleWinter);
+  expect(canvas?.dataset.snowing).toBe('');
+  expect(canvas?.width).toBeGreaterThan(0);
+});
+
+it('snows on when winter comes back while its snow still falls', async () => {
+  const canvas = await startSnow();
+  act(toggleWinter);
+  await nextFrames();
+  act(toggleWinter);
+  await new Promise((done) => setTimeout(done, 2500));
+  expect(canvas?.dataset.snowing).toBe('');
+  expect(canvas?.width).toBeGreaterThan(0);
+  expect(pile.covered).toBeGreaterThan(0.9);
+});
+
+it('shows nothing of the snow that falls below the screen', async () => {
+  await startSnow();
+  const ledge = document.querySelector<HTMLElement>('[data-snow-ledge]');
+  if (ledge) ledge.style.top = `${window.innerHeight + 30}px`;
+  await nextFrames();
+  act(toggleWinter);
+  await nextFrames(10);
+  expect(balls).toHaveLength(0);
+  expect(grains).toBe(0);
 });
 
 it.each(['reduced motion', 'no canvas'])(
