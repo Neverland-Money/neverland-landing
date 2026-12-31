@@ -7,10 +7,12 @@ import StarrySky from '@/components/ui/StarrySky';
 import StatsCard from '@/components/ui/StatsCard';
 import { formatTvl } from '@/lib/TvlContext';
 import { hasStatValue, useUserbaseContext } from '@/lib/UserbaseContext';
+import { useWrappedPhase } from '@/lib/wrapped';
 import { APP_URL } from '@/utils/links';
 
 export default function HeroSection() {
   const { data, loading } = useUserbaseContext();
+  const isSnowy = useWrappedPhase() !== 'off';
 
   // A stat only leaves the blur once the backend hands us a real figure; a
   // missing or zero value stays blurred forever rather than showing its
@@ -65,6 +67,29 @@ export default function HeroSection() {
               "url('/assets/images/hero/background.webp') center bottom / cover no-repeat",
           }}
         />
+        {/* Snow on the mountain, drawn to line up with the picture above */}
+        {isSnowy && (
+          <>
+            <div
+              className='absolute inset-0 z-9 size-full transition-opacity duration-1000 md:hidden starting:opacity-0'
+              style={{
+                backgroundImage:
+                  "url('/assets/images/hero/mountain-snow.webp')",
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: '-860px bottom',
+                backgroundSize: '350% auto',
+                transform: 'scaleX(-1)',
+              }}
+            />
+            <div
+              className='absolute inset-0 z-9 hidden size-full transition-opacity duration-1000 md:block starting:opacity-0'
+              style={{
+                background:
+                  "url('/assets/images/hero/mountain-snow.webp') center bottom / cover no-repeat",
+              }}
+            />
+          </>
+        )}
       </div>
       {/* Shadow bottom gradient */}
       <div

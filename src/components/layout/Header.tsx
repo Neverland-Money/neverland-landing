@@ -6,12 +6,14 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useScrollContext } from '@/components/SmoothScroll';
+import { useWrappedPhase } from '@/lib/wrapped';
 import { EventNames, trackEvent } from '@/utils/analytics';
 import {
   DISCORD_URL,
   DOCS_URL,
   NEWS_URL,
   TELEGRAM_URL,
+  WRAPPED_URL,
   X_URL,
 } from '@/utils/links';
 import { scrollToEasing } from '@/utils/scrollEasing';
@@ -25,13 +27,15 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
-const EXTERNAL_LINKS: {
+type ExternalLink = {
   label: string;
   href: string;
   icon: string;
   linkName?: string; // Set only where desktop clicks are tracked
   invert?: boolean;
-}[] = [
+};
+
+const EXTERNAL_LINKS: ExternalLink[] = [
   { label: 'X', href: X_URL, icon: 'x', linkName: 'x' },
   { label: 'Discord', href: DISCORD_URL, icon: 'discord', linkName: 'discord' },
   {
@@ -44,12 +48,24 @@ const EXTERNAL_LINKS: {
   { label: 'Docs', href: DOCS_URL, icon: 'docs', invert: true },
 ];
 
+// The way back to Wrapped, once the visitor has answered its card
+const WRAPPED_LINK: ExternalLink = {
+  label: 'Neverland Wrapped 2026',
+  href: WRAPPED_URL,
+  icon: 'wrapped',
+  linkName: 'wrapped',
+};
+
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
   const isMainPage = pathname === '/';
   const { lenis } = useScrollContext();
+  const hasWrappedLink = useWrappedPhase() === 'answered';
+  const externalLinks = hasWrappedLink
+    ? [...EXTERNAL_LINKS, WRAPPED_LINK]
+    : EXTERNAL_LINKS;
 
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
@@ -189,8 +205,10 @@ export default function Header() {
           )}
 
           {/* Social Icons - Right (Desktop) */}
-          <div className='hidden items-center gap-3 md:flex'>
-            {EXTERNAL_LINKS.map(({ label, href, icon, linkName, invert }) => (
+          <div
+            className={`hidden items-center md:flex ${hasWrappedLink ? 'gap-1.5 lg:gap-3' : 'gap-3'}`}
+          >
+            {externalLinks.map(({ label, href, icon, linkName, invert }) => (
               <Link
                 key={label}
                 href={href}
@@ -296,14 +314,16 @@ export default function Header() {
             )}
 
             {/* Mobile Social Links - positioned at the bottom and centered */}
-            <div className='absolute inset-x-0 bottom-12 flex justify-center gap-5'>
-              {EXTERNAL_LINKS.map(({ label, href, icon, invert }) => (
+            <div
+              className={`absolute inset-x-0 bottom-12 flex justify-center ${hasWrappedLink ? 'gap-3 px-4' : 'gap-5'}`}
+            >
+              {externalLinks.map(({ label, href, icon, invert }) => (
                 <Link
                   key={label}
                   href={href}
                   target='_blank'
                   rel='noopener noreferrer'
-                  className='flex aspect-square size-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                  className={`flex aspect-square items-center justify-center rounded-full border-[1.818px] border-[#942ffe] ${hasWrappedLink ? 'max-w-15 flex-1' : 'size-15 shrink-0'}`}
                 >
                   <Image
                     loading='eager'

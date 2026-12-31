@@ -45,6 +45,8 @@ Rules for displaying a figure:
 - One failed request must not hide the figures from the other. When both fail, `loading` stays `true` on purpose.
 - The deposits endpoint can answer 200 with `null` totals, and GraphQL numbers can arrive as strings.
 
+**Neverland Wrapped 2026.** `WrappedNotice` invites home page visitors to `WRAPPED_URL` until they open or close it, once per browser. `src/lib/wrapped.ts` holds its phase, which also puts a star in the header after an answer. `Snow` draws the snow on one canvas above the page; it gathers on every element with `data-snow-ledge` (one that tilts also marks its top corners with `data-snow-corner`) and is off under reduced motion. `HeroSection` lays `mountain-snow.webp` over the mountain for the same season; it must keep the size and framing of `background.webp`. Everything stops by itself after January 7, 2027, and can then be deleted.
+
 **Styling.** Tailwind v4: the theme is the `@theme inline` block in `src/app/globals.css`. Fonts are declared with `next/font` in `src/app/fonts.ts`, which the layout and Storybook share, and mapped to utilities in `@theme`; a new font needs both.
 
 **Analytics.** Send events through `trackEvent` and `EventNames` in `src/utils/analytics.ts` (Vercel Analytics).

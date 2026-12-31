@@ -32,6 +32,7 @@ export function FloatingEnterAppButton() {
       onClick={handleClick}
     >
       <motion.div
+        data-snow-ledge
         className='flex h-10 items-center gap-2 rounded-full px-3.5 text-white'
         whileHover={{
           scale: 1.05,
