@@ -23,7 +23,7 @@ reviews:
     code_guidelines:
       enabled: true
       filePatterns:
-        # Names both stats sources and how missing figures behave.
+        # Names the stats sources and how missing figures behave.
         - files: README.md
           applyTo: 'src/lib/**,.env.example,package.json,.github/workflows/**'
     # Automatic linking stays off: this repository is public, so its reviews
@@ -33,9 +33,11 @@ reviews:
       linked_repositories:
         - repository: Neverland-Money/neverland-hyperindex
           instructions: >-
-            src/lib/UserbaseContext.tsx reads the ProtocolStats entity with id
-            "1" as the public role and needs totalRevenueUsd, totalTransactions
-            and uniqueUsers. Compare names and types with schema.graphql.
+            As the public role, src/lib/UserbaseContext.tsx reads the
+            ProtocolStats entity with id "1" and needs totalRevenueUsd,
+            totalTransactions, uniqueUsers and totalSelfRepayCount, and
+            src/lib/tides.ts reads epochNumber, endTime and scheduledEndTime of
+            LeaderboardEpoch. Compare names and types with schema.graphql.
     merge_risk_instructions: >-
       Rate merge risk higher for changes to the stats sources or their guards in
       src/lib, the legal pages, LICENSE, vercel.json and the workflows. Rate it
@@ -65,7 +67,7 @@ reviews:
           - label: ui
             instructions: Components, layout, styling, animation, responsive behavior or accessibility.
           - label: content
-            instructions: User-facing copy, including page text, FAQ answers, partners and the legal pages.
+            instructions: User-facing copy, including page text, FAQ answers and the legal pages.
           - label: brand
             instructions: The brand kit page, logos, colors, typography or downloadable brand assets.
           - label: data
