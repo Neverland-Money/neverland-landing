@@ -20,7 +20,7 @@ export function Typography() {
       name: 'Subtitles & Body Text',
       font: 'Merriweather',
       fontUrl: 'https://fonts.google.com/specimen/Merriweather',
-      className: 'text-xl md:text-2xl font-quicksand',
+      className: 'text-xl md:text-2xl font-merriweather',
       example: 'Powered by Monad',
     },
     {
@@ -43,7 +43,7 @@ export function Typography() {
     <section className='py-16'>
       <div className='w-full lg:max-w-4xl'>
         <div className='mb-12'>
-          <h3 className='mb-6 text-2xl font-semibold text-white'>Typography</h3>
+          <h2 className='mb-6 text-2xl font-semibold text-white'>Typography</h2>
           <p className='mb-6 leading-relaxed text-gray-300'>
             Our typography system creates hierarchy and ensures readability
             across all platforms.
@@ -56,9 +56,9 @@ export function Typography() {
               <div className='grid grid-cols-1 items-center gap-8 lg:grid-cols-2'>
                 <div>
                   <div className='mb-4'>
-                    <h4 className='mb-2 text-xl font-semibold text-white'>
+                    <h3 className='mb-2 text-xl font-semibold text-white'>
                       {style.name}
-                    </h4>
+                    </h3>
                   </div>
 
                   <div className='text-sm text-gray-300'>

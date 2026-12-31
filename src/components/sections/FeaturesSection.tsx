@@ -144,7 +144,7 @@ export default function FeaturesSection() {
     // Initialize window width
     setWindowWidth(window.innerWidth);
 
-    // Measure the section position only once on mount
+    // Measure the section position
     if (sectionRef.current) {
       const rect = sectionRef.current.getBoundingClientRect();
       setSectionTop(rect.top + window.scrollY);
@@ -192,7 +192,7 @@ export default function FeaturesSection() {
       {/* Content */}
       <div className='relative z-10 flex min-h-screen w-full flex-col items-center px-4 pt-28 pb-16 sm:px-6 lg:px-8 lg:pt-36'>
         {/* Header Section */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='mb-16 flex w-82.25 max-w-sm flex-col items-center gap-3 text-center lg:mb-25'>
             <h2 className='font-cinzel text-4xl leading-[110%] font-normal text-white uppercase sm:text-5xl lg:text-6xl'>
               Key Features
@@ -205,7 +205,7 @@ export default function FeaturesSection() {
         </FadeInWhenVisible>
 
         {/* Feature Cards */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='flex w-full max-w-6xl flex-col items-center gap-5 lg:flex-row lg:justify-center'>
             {/* Capital Efficiency Card with dynamic glare */}
             <FeatureCard

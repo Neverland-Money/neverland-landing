@@ -90,7 +90,7 @@ export default function HeroSection() {
             {/* Title and description section */}
             <div className='flex w-full flex-col items-center justify-center gap-2 md:items-start'>
               {/* Main title SVG - hidden on mobile, shown on md screens and above */}
-              <div className='hidden w-full max-w-237.5 md:block'>
+              <h1 className='hidden w-full max-w-237.5 md:block'>
                 <svg
                   width='950'
                   height='160'
@@ -143,7 +143,7 @@ export default function HeroSection() {
                     fill='white'
                   />
                 </svg>
-              </div>
+              </h1>
 
               {/* Mobile title - shown on mobile, hidden on md screens and above */}
               <div className='block w-full text-center md:hidden'>

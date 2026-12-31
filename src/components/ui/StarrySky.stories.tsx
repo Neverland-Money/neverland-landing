@@ -3,6 +3,22 @@ import type { ComponentType } from 'react';
 
 import StarrySky, { type StarrySkyProps } from './StarrySky';
 
+// Set per story: a decorator on `meta` would also wrap the stories below that
+// bring a page of their own
+const withTitle = (Story: ComponentType) => (
+  <div className='relative h-screen w-full bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
+    <Story />
+    <div className='relative z-10 flex h-full items-center justify-center text-white'>
+      <div className='text-center'>
+        <h1 className='mb-4 text-4xl font-bold'>Starry Sky Effect</h1>
+        <p className='text-lg opacity-75'>
+          Interactive starfield background with shooting stars
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
 const meta: Meta<StarrySkyProps> = {
   title: 'UI/StarrySky',
   component: StarrySky,
@@ -32,31 +48,18 @@ const meta: Meta<StarrySkyProps> = {
       description: 'Percentage of stars that should have glow effect',
     },
   },
-  decorators: [
-    (Story: ComponentType) => (
-      <div className='relative h-screen w-full bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
-        <Story />
-        <div className='relative z-10 flex h-full items-center justify-center text-white'>
-          <div className='text-center'>
-            <h1 className='mb-4 text-4xl font-bold'>Starry Sky Effect</h1>
-            <p className='text-lg opacity-75'>
-              Interactive starfield background with shooting stars
-            </p>
-          </div>
-        </div>
-      </div>
-    ),
-  ],
 };
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
+  decorators: [withTitle],
   args: {},
 };
 
 export const MinimalStars: Story = {
+  decorators: [withTitle],
   args: {
     starCount: 50,
     shootingStarCount: 2,
@@ -65,6 +68,7 @@ export const MinimalStars: Story = {
 };
 
 export const ManyStars: Story = {
+  decorators: [withTitle],
   args: {
     starCount: 800,
     shootingStarCount: 8,
@@ -73,6 +77,7 @@ export const ManyStars: Story = {
 };
 
 export const NoShootingStars: Story = {
+  decorators: [withTitle],
   args: {
     starCount: 300,
     shootingStarCount: 0,
@@ -81,6 +86,7 @@ export const NoShootingStars: Story = {
 };
 
 export const HighGlow: Story = {
+  decorators: [withTitle],
   args: {
     starCount: 200,
     shootingStarCount: 3,

@@ -1,7 +1,5 @@
 import { type RefObject, useCallback, useEffect, useState } from 'react';
 
-import { throttle } from '@/utils/throttle';
-
 type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 
 interface UsePositionParams {
@@ -19,7 +17,8 @@ export function usePosition({
   offset = 8,
   isVisible,
 }: UsePositionParams) {
-  const [actual, setActual] = useState<TooltipPosition>(position);
+  // A new object on every scroll, so that the tooltip moves with its trigger
+  const [actual, setActual] = useState({ position });
 
   const calculate = useCallback(() => {
     const t = triggerRef.current;
@@ -35,7 +34,7 @@ export function usePosition({
     if (position === 'left' && r.left - tip.width - offset < 0) pos = 'right';
     if (position === 'right' && r.right + tip.width + offset > vp.w)
       pos = 'left';
-    setActual(pos);
+    setActual({ position: pos });
   }, [position, offset, triggerRef, tooltipRef]);
 
   const getStyles = useCallback((): {
@@ -46,7 +45,7 @@ export function usePosition({
     const t = triggerRef.current;
     if (!t) return { left: 0, top: 0, transform: '' };
     const r = t.getBoundingClientRect();
-    switch (actual) {
+    switch (actual.position) {
       case 'top':
         return {
           left: r.left + r.width / 2,
@@ -77,8 +76,8 @@ export function usePosition({
   }, [actual, offset, triggerRef]);
 
   const arrowClass = useCallback((): string => {
-    const base = 'absolute h-0 w-0 border-solid';
-    switch (actual) {
+    const base = 'absolute size-0 border-solid';
+    switch (actual.position) {
       case 'top':
         return `${base} border-l-4 border-r-4 border-t-4 border-l-transparent border-r-transparent border-t-white/20 top-full left-1/2 -translate-x-1/2`;
       case 'bottom':
@@ -95,11 +94,10 @@ export function usePosition({
   useEffect(() => {
     if (!isVisible) return;
     calculate();
-    const onScroll = throttle(calculate, 100);
-    window.addEventListener('scroll', onScroll, true);
+    window.addEventListener('scroll', calculate, true);
     window.addEventListener('resize', calculate);
     return () => {
-      window.removeEventListener('scroll', onScroll, true);
+      window.removeEventListener('scroll', calculate, true);
       window.removeEventListener('resize', calculate);
     };
   }, [isVisible, calculate]);

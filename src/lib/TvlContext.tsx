@@ -9,11 +9,12 @@ export function formatTvl(tvl: string | number): string {
   // into a different number than it was admitted for.
   const value = typeof tvl === 'string' ? Number(tvl) : tvl;
 
-  if (value >= 1_000_000) {
+  // Each unit starts where the smaller one would round up to 1000.00
+  if (value >= 999_995) {
     return `${(value / 1_000_000).toFixed(2)}M`;
   }
 
-  if (value >= 1_000) {
+  if (value >= 999.995) {
     return `${(value / 1_000).toFixed(2)}K`;
   }
 

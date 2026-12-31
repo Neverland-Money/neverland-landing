@@ -145,31 +145,33 @@ export default function AccordionItem({
         background: 'rgba(50, 2, 99, 0.6)',
       }}
     >
-      <button
-        type='button'
-        onClick={() => {
-          onToggle();
-          trackEvent(EventNames.BUTTON_CLICK, {
-            element_type: 'accordion',
-            action: isOpen ? 'collapse' : 'expand',
-            item_id: `faq-${item.id}`,
-            item_question: item.question,
-          });
-        }}
-        className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 transition-all duration-200 md:px-8 md:py-6 ${
-          isOpen ? 'cursor-default' : 'cursor-pointer'
-        }`}
-        aria-expanded={isOpen}
-        aria-controls={`faq-answer-${item.id}`}
-      >
-        <span className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
-          {item.id}
-        </span>
-        <h3 className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
-          {item.question}
-        </h3>
-        <StarIcon isOpen={isOpen} />
-      </button>
+      <h3>
+        <button
+          type='button'
+          onClick={() => {
+            onToggle();
+            trackEvent(EventNames.BUTTON_CLICK, {
+              element_type: 'accordion',
+              action: isOpen ? 'collapse' : 'expand',
+              item_id: `faq-${item.id}`,
+              item_question: item.question,
+            });
+          }}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 transition-all duration-200 md:px-8 md:py-6 ${
+            isOpen ? 'cursor-default' : 'cursor-pointer'
+          }`}
+          aria-expanded={isOpen}
+          aria-controls={`faq-answer-${item.id}`}
+        >
+          <span className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+            {item.id}
+          </span>
+          <span className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+            {item.question}
+          </span>
+          <StarIcon isOpen={isOpen} />
+        </button>
+      </h3>
 
       <AnimatePresence>
         {isOpen && item.answer && (

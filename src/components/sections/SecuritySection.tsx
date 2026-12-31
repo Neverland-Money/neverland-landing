@@ -76,6 +76,7 @@ function SecurityCard({
             href={href}
             target={href.startsWith('http') ? '_blank' : undefined}
             rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            aria-label={`Learn more about ${title.toLowerCase()}`}
             className='flex h-4 w-25 items-center justify-center transition-all duration-300 hover:scale-110 hover:brightness-125 sm:h-5 sm:w-35'
           >
             <svg
@@ -144,7 +145,7 @@ export default function SecuritySection() {
 
   // Measure the section and set up the scroll listener
   useEffect(() => {
-    // Measure the section position only once on mount
+    // Measure the section position
     if (sectionRef.current) {
       const rect = sectionRef.current.getBoundingClientRect();
       setSectionTop(rect.top + window.scrollY);
@@ -176,7 +177,7 @@ export default function SecuritySection() {
       ref={sectionRef}
       className='mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-10 py-25 md:py-30 lg:gap-25'
     >
-      <FadeInWhenVisible delay={0} y={20}>
+      <FadeInWhenVisible y={20}>
         <div className='flex w-full max-w-134.75 flex-col items-center gap-3 px-2'>
           <h2 className='font-cinzel w-full text-center text-4xl leading-[110%] font-normal text-white uppercase lg:text-[60px]'>
             Lost Boys&apos; Safeguard
@@ -187,7 +188,7 @@ export default function SecuritySection() {
           </p>
         </div>
       </FadeInWhenVisible>
-      <FadeInWhenVisible delay={0} y={20}>
+      <FadeInWhenVisible y={20}>
         <div className='flex w-full flex-col items-center justify-center gap-8 lg:flex-row lg:gap-12 xl:gap-16'>
           <SecurityCard
             title='AUDITS'

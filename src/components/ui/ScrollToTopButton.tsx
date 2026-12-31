@@ -64,16 +64,19 @@ export default function ScrollToTopButton() {
     }, 1200);
   };
 
+  const isShown = showScrollButton && !isScrolling;
+
   return (
     <motion.button
       type='button'
       onClick={scrollToTop}
+      inert={!isShown}
       className='fixed right-6 bottom-6 z-50 flex size-10 cursor-pointer items-center justify-center rounded-full'
       aria-label='Scroll to top'
       initial={{ opacity: 0, scale: 0 }}
       animate={{
-        opacity: showScrollButton && !isScrolling ? 1 : 0,
-        scale: showScrollButton && !isScrolling ? 1 : 0,
+        opacity: isShown ? 1 : 0,
+        scale: isShown ? 1 : 0,
       }}
       whileHover={{
         scale: 1.05,
@@ -87,8 +90,7 @@ export default function ScrollToTopButton() {
       style={{
         background: BUTTON_GRADIENT,
         boxShadow: BUTTON_SHADOW,
-        pointerEvents: showScrollButton && !isScrolling ? 'auto' : 'none',
-        scale: showScrollButton && !isScrolling ? 1 : 0,
+        scale: isShown ? 1 : 0,
       }}
     >
       <svg

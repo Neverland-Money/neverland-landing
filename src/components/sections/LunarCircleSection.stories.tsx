@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { UserbaseContext } from '@/lib/UserbaseContext';
+
 import LunarCircleSection from './LunarCircleSection';
 import { withStats } from './withStats';
 
@@ -96,18 +98,21 @@ export const FullHeightDemo: Story = {
 export const AnimationFocus: Story = {
   decorators: [
     (Story) => (
-      <div style={{ padding: '2rem', backgroundColor: '#050212' }}>
-        <div className='mb-8 text-center'>
-          <h2 className='mb-4 text-2xl font-bold text-white'>
-            Animation Showcase
-          </h2>
-          <p className='text-gray-300'>
-            Focus on the entrance animations and blurred loading text effects.
-            Refresh the page to see the animations trigger again.
-          </p>
+      // Never finishes loading, so the figures stay blurred
+      <UserbaseContext value={{ data: null, loading: true, error: null }}>
+        <div style={{ padding: '2rem', backgroundColor: '#050212' }}>
+          <div className='mb-8 text-center'>
+            <h2 className='mb-4 text-2xl font-bold text-white'>
+              Animation Showcase
+            </h2>
+            <p className='text-gray-300'>
+              Focus on the entrance animations and blurred loading text effects.
+              Refresh the page to see the animations trigger again.
+            </p>
+          </div>
+          <Story />
         </div>
-        <Story />
-      </div>
+      </UserbaseContext>
     ),
   ],
 };

@@ -9,8 +9,7 @@ describe('throttle utility', () => {
   });
 
   afterEach(() => {
-    // Clean up
-    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('should call the function immediately on first call', () => {

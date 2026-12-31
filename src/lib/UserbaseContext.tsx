@@ -95,8 +95,6 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchData = async () => {
-    setLoading(true);
-
     // Settled rather than all: one failing source must only cost its own
     // stats, never drag the figures that did arrive back behind the blur.
     const [tvlResult, statsResult] = await Promise.allSettled([

@@ -69,7 +69,10 @@ export default function PrivacyPolicy() {
         <section>
           <div className='font-lexend mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-36'>
             {/* Breadcrumb Navigation */}
-            <nav className='mb-8 flex items-center space-x-2 text-sm text-gray-400'>
+            <nav
+              aria-label='Breadcrumb'
+              className='mb-8 flex items-center space-x-2 text-sm text-gray-400'
+            >
               <Link
                 href='/'
                 className='transition-colors duration-200 hover:text-white'
@@ -90,6 +93,7 @@ export default function PrivacyPolicy() {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
+                  timeZone: 'UTC',
                 })}
               </p>
               <p className='font-lexend mt-4 font-light text-gray-300'>
@@ -103,7 +107,7 @@ export default function PrivacyPolicy() {
         {/* Content Area */}
         <article className='mx-auto max-w-7xl px-6 pb-16'>
           {/* Content Sections */}
-          <section id='information-collection' className='mb-12'>
+          <section className='mb-12'>
             <h2 className='font-cinzel mb-6 border-b border-gray-700 pb-3 text-2xl font-bold text-white'>
               1. Privacy Policy and Related Services
             </h2>
@@ -145,7 +149,7 @@ export default function PrivacyPolicy() {
             </div>
           </section>
 
-          <section className='mb-12'>
+          <section id='information-collection' className='mb-12'>
             <h2 className='font-cinzel mb-6 border-b border-gray-700 pb-3 text-2xl font-bold text-white'>
               2. Information Collection
             </h2>

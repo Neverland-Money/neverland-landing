@@ -13,13 +13,13 @@ import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
 import PartnerCard from '@/components/ui/PartnerCard';
 import { StarIcon } from '@/components/ui/StarIcon';
 
-// Partner logo components
-function PartnerLogo({ src, alt }: { src: string; alt: string }) {
+// Decorative: the card shows the partner's name next to it
+function PartnerLogo({ src }: { src: string }) {
   return (
     <div className='flex size-16 items-center justify-center lg:size-24'>
       <Image
         src={src}
-        alt={alt}
+        alt=''
         width={120}
         height={120}
         className='object-cover'
@@ -32,32 +32,22 @@ function PartnerLogo({ src, alt }: { src: string; alt: string }) {
 const basePartners = [
   {
     name: 'Monad',
-    logo: <PartnerLogo src='/assets/images/partners/monad.svg' alt='Monad' />,
+    logo: <PartnerLogo src='/assets/images/partners/monad.svg' />,
     href: 'https://monad.xyz',
   },
   {
     name: 'Aave',
-    logo: <PartnerLogo src='/assets/images/partners/aave.svg' alt='Aave' />,
+    logo: <PartnerLogo src='/assets/images/partners/aave.svg' />,
     href: 'https://aave.com',
   },
   {
     name: 'Chainlink',
-    logo: (
-      <PartnerLogo
-        src='/assets/images/partners/chainlink.svg'
-        alt='Chainlink'
-      />
-    ),
+    logo: <PartnerLogo src='/assets/images/partners/chainlink.svg' />,
     href: 'https://chain.link',
   },
   {
     name: 'Velodrome',
-    logo: (
-      <PartnerLogo
-        src='/assets/images/partners/velodrome.svg'
-        alt='Velodrome'
-      />
-    ),
+    logo: <PartnerLogo src='/assets/images/partners/velodrome.svg' />,
     href: 'https://velodrome.finance/',
   },
 ];
@@ -148,7 +138,7 @@ export default function PartnersSection() {
     <section className='w-full py-25'>
       <div className='mx-auto flex max-w-[1540px] flex-col items-center gap-4 px-12.5 md:gap-24'>
         {/* Header Section */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='flex w-full max-w-160.25 flex-col items-center gap-3'>
             <h2 className='font-cinzel text-center text-[44px] leading-[110%] font-normal text-white uppercase'>
               <span className='relative inline-block'>
@@ -174,6 +164,7 @@ export default function PartnersSection() {
             onMouseLeave={handleInteractionEnd}
             onTouchStart={handleInteractionStart}
             onTouchEnd={handleInteractionEnd}
+            onTouchCancel={handleInteractionEnd}
           >
             {/* Six copies for a seamless loop */}
             {Array.from({ length: 6 }, (_, copy) =>

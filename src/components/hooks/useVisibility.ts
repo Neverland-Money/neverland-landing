@@ -16,87 +16,73 @@ export function useVisibility({
   disabled = false,
 }: UseVisibilityParams) {
   const [isVisible, setIsVisible] = useState(false);
-  const showTimeout = useRef<NodeJS.Timeout | null>(null);
-  const hideTimeout = useRef<NodeJS.Timeout | null>(null);
-  const isHover = trigger.includes('hover');
-  const isClick = trigger.includes('click');
-  const isFocus = trigger.includes('focus');
+  const timeout = useRef<NodeJS.Timeout | undefined>(undefined);
+  // The pointer and the keyboard each hold the tooltip open on their own
+  const heldBy = useRef(new Set<TooltipTrigger>());
 
-  const show = useCallback(() => {
-    if (disabled) return;
-    if (hideTimeout.current) {
-      clearTimeout(hideTimeout.current);
-      hideTimeout.current = null;
-    }
-    if (delay > 0) {
-      showTimeout.current = setTimeout(() => setIsVisible(true), delay);
+  const setVisibleAfter = (visible: boolean, wait: number) => {
+    clearTimeout(timeout.current);
+    if (wait > 0) {
+      timeout.current = setTimeout(() => setIsVisible(visible), wait);
     } else {
-      setIsVisible(true);
+      setIsVisible(visible);
     }
-  }, [delay, disabled]);
+  };
 
-  const hide = useCallback(() => {
-    if (showTimeout.current) {
-      clearTimeout(showTimeout.current);
-      showTimeout.current = null;
-    }
-    if (hideDelay > 0) {
-      hideTimeout.current = setTimeout(() => setIsVisible(false), hideDelay);
-    } else {
-      setIsVisible(false);
-    }
-  }, [hideDelay]);
+  const hold = (by: TooltipTrigger) => {
+    if (disabled || !trigger.includes(by)) return;
+    heldBy.current.add(by);
+    setVisibleAfter(true, delay);
+  };
 
-  const onMouseEnter = useCallback(() => {
-    if (isHover) show();
-  }, [isHover, show]);
+  const release = (by: TooltipTrigger) => {
+    heldBy.current.delete(by);
+    if (heldBy.current.size === 0) setVisibleAfter(false, hideDelay);
+  };
 
-  const onMouseLeave = useCallback(() => {
-    if (isHover) hide();
-  }, [isHover, hide]);
-
-  const onClick = useCallback(() => {
-    if (isClick) {
-      if (isVisible) hide();
-      else show();
-    }
-  }, [isClick, isVisible, hide, show]);
-
-  const onFocus = useCallback(() => {
-    if (isFocus) show();
-  }, [isFocus, show]);
-
-  const onBlur = useCallback(() => {
-    if (isFocus) hide();
-  }, [isFocus, hide]);
-
-  const onKeyDown = useCallback(
-    (e: React.KeyboardEvent<HTMLElement>) => {
-      if (isClick && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault();
-        if (isVisible) hide();
-        else show();
-      }
-    },
-    [isClick, isVisible, hide, show],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (showTimeout.current) clearTimeout(showTimeout.current);
-      if (hideTimeout.current) clearTimeout(hideTimeout.current);
-    };
+  const dismiss = useCallback(() => {
+    clearTimeout(timeout.current);
+    heldBy.current.clear();
+    setIsVisible(false);
   }, []);
+
+  const toggle = () => {
+    if (isVisible) dismiss();
+    else hold('click');
+  };
+
+  // On the document, because the keyboard can be elsewhere while the pointer
+  // holds the tooltip open
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismiss();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isVisible, dismiss]);
+
+  useEffect(() => () => clearTimeout(timeout.current), []);
 
   return {
     isVisible,
     handlers: {
-      onMouseEnter,
-      onMouseLeave,
-      onClick,
-      onFocus,
-      onBlur,
-      onKeyDown,
+      onMouseEnter: () => hold('hover'),
+      onMouseLeave: () => release('hover'),
+      onFocus: () => hold('focus'),
+      onBlur: () => release('focus'),
+      onClick: () => {
+        if (trigger.includes('click')) toggle();
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+        if (
+          trigger.includes('click') &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
+          event.preventDefault();
+          toggle();
+        }
+      },
     },
   };
 }

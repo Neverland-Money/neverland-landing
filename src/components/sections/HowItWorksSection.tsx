@@ -9,7 +9,7 @@ import { StarIcon } from '@/components/ui/StarIcon';
 const SupplyAssetsIcon = () => (
   <Image
     src='/assets/images/how-it-works/supply.svg'
-    alt='Supply'
+    alt=''
     width={28}
     height={28}
     className='size-7'
@@ -18,7 +18,7 @@ const SupplyAssetsIcon = () => (
 const BorrowIcon = () => (
   <Image
     src='/assets/images/how-it-works/borrow.svg'
-    alt='Borrow'
+    alt=''
     width={28}
     height={28}
     className='size-7'
@@ -27,7 +27,7 @@ const BorrowIcon = () => (
 const GlobeIcon = () => (
   <Image
     src='/assets/images/how-it-works/globe.svg'
-    alt='Globe'
+    alt=''
     width={28}
     height={28}
     className='size-7'
@@ -36,13 +36,19 @@ const GlobeIcon = () => (
 
 export default function HowItWorksSection() {
   const [activeStep, setActiveStep] = useState(1);
-  const [mounted, setMounted] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(0); // 0 until mounted
+  const mounted = viewportWidth > 0;
+  const isMobile = viewportWidth < 1024; // Below the lg breakpoint
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const timelineRef = useRef<HTMLDivElement>(null);
 
-  // Handle mounting to prevent hydration mismatch
+  // Read the width after mounting, to prevent a hydration mismatch. Every resize
+  // renders again, which is what moves the traveling icon to its step's new place
   useEffect(() => {
-    setMounted(true);
+    const handleResize = () => setViewportWidth(window.innerWidth);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const steps = [
@@ -92,9 +98,6 @@ export default function HowItWorksSection() {
   const getStepPosition = (index: number): number => {
     const stepEl = stepRefs.current[index];
     const tlEl = timelineRef.current;
-
-    // Check if we're on mobile (< lg breakpoint)
-    const isMobile = window.innerWidth < 1024;
 
     // Fallback for initial positioning when DOM isn't ready
     if (!stepEl || !tlEl) {
@@ -149,9 +152,6 @@ export default function HowItWorksSection() {
   useEffect(() => {
     if (!mounted) return;
 
-    // Check if we're on mobile for scroll sensitivity
-    const isMobile = window.innerWidth < 1024;
-
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -185,7 +185,7 @@ export default function HowItWorksSection() {
         if (el) observer.unobserve(el);
       });
     };
-  }, [mounted]);
+  }, [mounted, isMobile]);
 
   const renderTimelineStep = (step: (typeof steps)[0]) => {
     const { number, title, description, side } = step;
@@ -212,6 +212,7 @@ export default function HowItWorksSection() {
                   padding: '16px 8px',
                   background: 'rgba(50,2,99,0.75)',
                   backdropFilter: 'blur(10px)',
+                  WebkitBackdropFilter: 'blur(10px)', // Safari before 18
                 }}
               >
                 <div
@@ -273,7 +274,7 @@ export default function HowItWorksSection() {
     <section className='relative overflow-hidden px-4 py-20 lg:px-8 lg:py-45'>
       <div className='mx-auto max-w-6xl'>
         {/* Header */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='relative mx-auto mb-16 max-w-125 text-center lg:mb-40'>
             <div className='relative inline-block'>
               <h2 className='font-cinzel mb-3 text-4xl leading-tight font-normal text-white uppercase lg:text-6xl'>

@@ -46,6 +46,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
       onMouseLeave={handleInteractionEnd}
       onTouchStart={handleInteractionStart}
       onTouchEnd={handleInteractionEnd}
+      onTouchCancel={handleInteractionEnd}
     >
       {/* Radiating Lines - Rotating */}
       <motion.div

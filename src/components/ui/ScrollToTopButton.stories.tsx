@@ -66,28 +66,14 @@ export const Default: Story = {
 
 // This story shows the button with a custom container and scroll simulation
 export const WithScrollSimulation = () => {
-  // Toggle visibility in story
+  // Alternate scroll positions to demonstrate the button's visibility
   useEffect(() => {
+    const screens = [0.8, 0.2, 1, 0];
+    let i = 0;
     const interval = setInterval(() => {
-      // Alternating scroll positions to demonstrate the button's visibility
-      const positions = [
-        0,
-        window.innerHeight * 0.8,
-        window.innerHeight * 0.2,
-        window.innerHeight,
-      ];
-
-      let i = 0;
-      const scrollInterval = setInterval(() => {
-        window.scrollTo(0, positions[i % positions.length]);
-        window.dispatchEvent(new Event('scroll'));
-        i++;
-
-        if (i >= positions.length) {
-          clearInterval(scrollInterval);
-        }
-      }, 1500);
-    }, 6000);
+      window.scrollTo(0, window.innerHeight * screens[i % screens.length]);
+      i++;
+    }, 1500);
 
     return () => clearInterval(interval);
   }, []);

@@ -51,9 +51,9 @@ export function BrandDonts() {
     <section className='py-16'>
       <div className='w-full lg:max-w-4xl'>
         <div className='mb-12'>
-          <h3 className='mb-6 text-3xl font-semibold text-white'>
+          <h2 className='mb-6 text-3xl font-semibold text-white'>
             Brand Don&apos;ts
-          </h3>
+          </h2>
           <p className='mb-6 leading-relaxed text-gray-300'>
             Avoid these common mistakes to maintain brand integrity and
             consistency across all applications.
@@ -63,9 +63,9 @@ export function BrandDonts() {
         <div className='space-y-16'>
           {dontCategories.map((category, categoryIndex) => (
             <div key={categoryIndex}>
-              <h4 className='mb-6 text-xl font-semibold text-white'>
+              <h3 className='mb-6 text-xl font-semibold text-white'>
                 {category.title}
-              </h4>
+              </h3>
               <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
                 {category.items.map((item, itemIndex) => (
                   <div
@@ -74,9 +74,9 @@ export function BrandDonts() {
                   >
                     <div className='mb-4 flex items-center gap-3'>
                       <X className='size-6 text-red-500' />
-                      <h5 className='text-[17px] font-semibold text-white'>
+                      <h4 className='text-[17px] font-semibold text-white'>
                         {item.title}
-                      </h5>
+                      </h4>
                     </div>
 
                     <p className='mb-4 text-gray-300'>{item.description}</p>
@@ -102,31 +102,31 @@ export function BrandDonts() {
         </div>
 
         <div className='mt-16 rounded-lg border border-gray-700 bg-gray-900/50 p-8'>
-          <h4 className='mb-6 text-xl font-semibold text-white'>
+          <h3 className='mb-6 text-xl font-semibold text-white'>
             Important Reminders
-          </h4>
+          </h3>
           <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
             <div>
-              <h5 className='mb-3 font-semibold text-white'>Asset Usage</h5>
+              <h4 className='mb-3 font-semibold text-white'>Asset Usage</h4>
               <p className='text-sm text-gray-300'>
                 Always download the latest brand assets
               </p>
             </div>
             <div>
-              <h5 className='mb-3 font-semibold text-white'>Need Help?</h5>
+              <h4 className='mb-3 font-semibold text-white'>Need Help?</h4>
               <p className='text-sm text-gray-300'>
                 When in doubt, <BrandMailLink>contact the team</BrandMailLink>{' '}
                 for guidance
               </p>
             </div>
             <div>
-              <h5 className='mb-3 font-semibold text-white'>Stay Updated</h5>
+              <h4 className='mb-3 font-semibold text-white'>Stay Updated</h4>
               <p className='text-sm text-gray-300'>
                 Review these guidelines regularly to stay current
               </p>
             </div>
             <div>
-              <h5 className='mb-3 font-semibold text-white'>Report Issues</h5>
+              <h4 className='mb-3 font-semibold text-white'>Report Issues</h4>
               <p className='text-sm text-gray-300'>
                 <BrandMailLink>Report any misuse</BrandMailLink> of brand
                 elements you encounter

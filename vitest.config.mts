@@ -29,7 +29,13 @@ export default defineConfig({
         // tsconfig keeps JSX for Next.js to compile, so it has to be compiled here.
         oxc: { jsx: { runtime: 'automatic' } },
         // Found only while tests run otherwise, and the reload fails the first run.
-        optimizeDeps: { include: ['react/jsx-dev-runtime'] },
+        optimizeDeps: {
+          include: [
+            '@vercel/analytics',
+            'react-intersection-observer',
+            'react/jsx-dev-runtime',
+          ],
+        },
         test: {
           name: 'unit',
           include: ['src/**/*.test.{ts,tsx}'],

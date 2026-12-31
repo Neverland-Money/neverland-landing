@@ -286,11 +286,11 @@ export default function LunarCircleSection() {
                 transition={{ duration: 0.8, delay: 1.0 }}
                 className='absolute inset-0 z-40 flex items-center justify-center'
               >
-                <div className='font-cinzel relative bottom-10 flex min-w-75 flex-col gap-1 text-3xl leading-[110%] font-normal tracking-[2px] text-white'>
-                  <div className='text-left'>EXPLORE</div>
-                  <div className='text-right'>NEVERLAND&apos;S</div>
-                  <div className='relative right-8 text-right'>STATS</div>
-                </div>
+                <h2 className='font-cinzel relative bottom-10 flex min-w-75 flex-col gap-1 text-3xl leading-[110%] font-normal tracking-[2px] text-white'>
+                  <span className='text-left'>EXPLORE</span>{' '}
+                  <span className='text-right'>NEVERLAND&apos;S</span>{' '}
+                  <span className='relative right-8 text-right'>STATS</span>
+                </h2>
               </motion.div>
             </div>
 
@@ -412,9 +412,6 @@ export default function LunarCircleSection() {
                     transition={{ duration: 1.5, delay: 1 }}
                     viewport={{ once: true, amount: 0.2 }}
                     className='absolute -bottom-18.75 left-20 h-33.25 w-59.5'
-                    style={{
-                      transform: 'rotate(-179.937deg)',
-                    }}
                   >
                     <div
                       className='size-full'
@@ -454,16 +451,16 @@ export default function LunarCircleSection() {
                 viewport={{ once: true, amount: 0.9 }}
                 className='absolute inset-0 z-40 flex items-center justify-center'
               >
-                <div className='font-cinzel relative bottom-14 flex min-w-lg flex-col gap-1 text-6xl leading-[110%] font-normal tracking-[2px] text-white'>
-                  <div className='text-left'>EXPLORE</div>
-                  <div className='text-right'>NEVERLAND&apos;S</div>
-                  <div className='relative right-32 text-right'>STATS</div>
-                </div>
+                <h2 className='font-cinzel relative bottom-14 flex min-w-lg flex-col gap-1 text-6xl leading-[110%] font-normal tracking-[2px] text-white'>
+                  <span className='text-left'>EXPLORE</span>{' '}
+                  <span className='text-right'>NEVERLAND&apos;S</span>{' '}
+                  <span className='relative right-32 text-right'>STATS</span>
+                </h2>
               </motion.div>
             </div>
 
             {/* Stats section */}
-            <div className='relative z-50 mx-auto w-full max-w-7xl px-8 md:-mt-70'>
+            <div className='relative z-50 mx-auto -mt-70 w-full max-w-7xl px-8'>
               {/* First row of stats */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -474,7 +471,7 @@ export default function LunarCircleSection() {
               >
                 {/* Total Deposits */}
                 <div className='flex w-39.5 flex-col items-start gap-3'>
-                  <div className='font-cinzel -mt-px text-5xl leading-[110%] font-normal text-white md:w-39.5 md:text-left'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={tvlValue}
                       isLoading={loading || !hasTvl}
@@ -492,7 +489,7 @@ export default function LunarCircleSection() {
 
                 {/* All Time Transactions */}
                 <div className='flex w-39.5 flex-col items-start gap-3'>
-                  <div className='font-cinzel -mt-px text-5xl leading-[110%] font-normal text-white md:w-39.5 md:text-left'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={allTimeTransactions}
                       isLoading={loading || !hasTotalTransactions}
@@ -519,17 +516,17 @@ export default function LunarCircleSection() {
               >
                 {/* Total Revenue */}
                 <div className='flex w-39.5 flex-col items-start gap-3'>
-                  <div className='font-cinzel -mt-px text-5xl leading-[110%] font-normal text-white md:w-39.5 md:text-left'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={totalRevenueValue}
                       isLoading={loading || !hasTotalRevenue}
                     />
                   </div>
-                  <div className='flex flex-col items-start gap-0 md:relative md:h-10 md:w-full'>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-0 md:left-0 md:h-4 md:w-39.5'>
+                  <div className='relative h-10 w-full'>
+                    <div className='font-cinzel absolute top-0 left-0 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; TOTAL
                     </div>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-4 md:left-15 md:h-4 md:w-39.5'>
+                    <div className='font-cinzel absolute top-4 left-15 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       REVENUE &#125;
                     </div>
                   </div>
@@ -537,17 +534,17 @@ export default function LunarCircleSection() {
 
                 {/* Active Users */}
                 <div className='flex w-39.5 flex-col items-start gap-3'>
-                  <div className='font-cinzel -mt-px text-5xl leading-[110%] font-normal text-white md:w-39.5 md:text-left'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={activeUsers}
                       isLoading={loading || !hasUniqueUsers}
                     />
                   </div>
-                  <div className='flex flex-col items-start gap-0 md:relative md:h-10 md:w-full'>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-0 md:left-0 md:h-4 md:w-full'>
+                  <div className='relative h-10 w-full'>
+                    <div className='font-cinzel absolute top-0 left-0 h-4 w-full text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; ACTIVE
                     </div>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-4 md:left-15 md:h-4 md:w-39.5'>
+                    <div className='font-cinzel absolute top-4 left-15 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       USERS &#125;
                     </div>
                   </div>

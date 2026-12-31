@@ -6,7 +6,10 @@ export function BrandBanner() {
     <section>
       <div className='font-lexend mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-36'>
         {/* Breadcrumb Navigation */}
-        <nav className='mb-8 flex items-center space-x-2 text-sm text-gray-400'>
+        <nav
+          aria-label='Breadcrumb'
+          className='mb-8 flex items-center space-x-2 text-sm text-gray-400'
+        >
           <Link
             href='/'
             className='transition-colors duration-200 hover:text-white'

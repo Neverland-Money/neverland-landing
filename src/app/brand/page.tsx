@@ -53,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 const divider = (
-  <div className='mx-auto h-px w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent' />
+  <div className='mx-auto h-px w-full max-w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent' />
 );
 
 export default function BrandPage() {

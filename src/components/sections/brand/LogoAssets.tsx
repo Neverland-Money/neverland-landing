@@ -3,35 +3,18 @@
 import Image from 'next/image';
 import { useState } from 'react';
 
-interface LogoAssetCardProps {
+import { useCopyToClipboard } from '@/components/hooks/useCopyToClipboard';
+import { fetchText } from '@/utils/fetchText';
+
+interface LogoPreviewProps {
   src: string;
   alt: string;
   title: string;
-  description: string;
   className?: string;
 }
 
-function useCopySvg(src: string) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      // Fetch the SVG content
-      const response = await fetch(src);
-      const svgContent = await response.text();
-
-      // Copy to clipboard
-      await navigator.clipboard.writeText(svgContent);
-      setCopied(true);
-
-      // Reset copied state after 2 seconds
-      setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error('Failed to copy SVG:', error);
-    }
-  };
-
-  return { copied, handleCopy };
+interface LogoAssetCardProps extends LogoPreviewProps {
+  description: string;
 }
 
 function CopyStateIcon({ copied }: { copied: boolean }) {
@@ -56,6 +39,51 @@ function CopyStateIcon({ copied }: { copied: boolean }) {
   );
 }
 
+/** A logo with a button that copies its SVG source. */
+function LogoPreview({ src, alt, title, className = '' }: LogoPreviewProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const { isCopied, copyToClipboard } = useCopyToClipboard(2000);
+
+  return (
+    <div
+      className={`relative flex h-48 items-center justify-center rounded-3xl bg-black/30 p-12 ${className}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
+      <div>
+        <Image
+          src={src}
+          alt={alt}
+          width={0}
+          height={0}
+          className='h-16 w-auto'
+          preload
+        />
+      </div>
+
+      {/* Copy button overlay, always rendered so that the keyboard can reach it */}
+      <div
+        className={`absolute right-4 bottom-4 flex items-center gap-2 ${
+          isHovered ? '' : 'opacity-0 has-focus-visible:opacity-100'
+        }`}
+      >
+        <div className='px-2 py-1 text-xs text-white'>
+          {isCopied ? 'Copied!' : 'Copy SVG'}
+        </div>
+
+        <button
+          type='button'
+          onClick={() => copyToClipboard(fetchText(src))}
+          aria-label={`Copy ${title} SVG`}
+          className='cursor-pointer rounded-full bg-white p-2 text-black transition-all duration-200 active:scale-90'
+        >
+          <CopyStateIcon copied={isCopied} />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function LogoAssetCard({
   src,
   alt,
@@ -63,47 +91,11 @@ function LogoAssetCard({
   description,
   className = '',
 }: LogoAssetCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const { copied, handleCopy } = useCopySvg(src);
-
   return (
     <div className={`space-y-4 ${className}`}>
-      <div
-        className='relative flex h-48 items-center justify-center rounded-3xl bg-black/30 p-12'
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        <div>
-          <Image
-            src={src}
-            alt={alt}
-            width={0}
-            height={0}
-            className='h-16 w-auto'
-            preload
-          />
-        </div>
-
-        {/* Copy button overlay */}
-        {isHovered && (
-          <div className='absolute right-4 bottom-4 flex items-center gap-2'>
-            {/* Hover text */}
-            <div className='px-2 py-1 text-xs text-white opacity-100 transition-all duration-300 ease-in-out'>
-              {copied ? 'Copied!' : 'Copy SVG'}
-            </div>
-
-            <button
-              type='button'
-              onClick={handleCopy}
-              className='cursor-pointer rounded-full bg-white p-2 text-black transition-all duration-200 active:scale-90'
-            >
-              <CopyStateIcon copied={copied} />
-            </button>
-          </div>
-        )}
-      </div>
+      <LogoPreview src={src} alt={alt} title={title} />
       <div>
-        <h4 className='font-semibold text-white'>{title}</h4>
+        <h3 className='font-semibold text-white'>{title}</h3>
         <p className='mt-2 text-sm text-gray-400'>{description}</p>
       </div>
     </div>
@@ -111,62 +103,29 @@ function LogoAssetCard({
 }
 
 export function LogoAssets() {
-  const [isMainLogoHovered, setIsMainLogoHovered] = useState(false);
-  const { copied: mainLogoCopied, handleCopy: handleMainLogoCopy } = useCopySvg(
-    '/assets/brand/full.svg',
-  );
-
   return (
     <section className='border-t border-gray-700 pb-16'>
       <div className='w-full lg:max-w-4xl'>
         <div>
-          <h3 className='my-6 text-2xl font-semibold text-white'>
+          <h2 className='my-6 text-2xl font-semibold text-white'>
             Brand Logo Assets
-          </h3>
+          </h2>
 
           {/* Main Logo Display */}
           <div className='mt-8 rounded-lg bg-gray-900/50 p-8'>
             <div>
-              <h4 className='font-semibold text-white'>Full Logo</h4>
+              <h3 className='font-semibold text-white'>Full Logo</h3>
               <p className='mt-2 text-sm text-gray-400'>
                 The Neverland full logo is the primary visual element of the
                 brand, representing it across digital platforms and materials.
               </p>
             </div>
-            <div
-              className='relative mt-4 mb-6 flex h-48 items-center justify-center rounded-3xl bg-black/30 p-12'
-              onMouseEnter={() => setIsMainLogoHovered(true)}
-              onMouseLeave={() => setIsMainLogoHovered(false)}
-            >
-              <div>
-                <Image
-                  src='/assets/brand/full.svg'
-                  alt='Logo'
-                  width={0}
-                  height={0}
-                  className='h-16 w-auto'
-                  preload
-                />
-              </div>
-
-              {/* Copy button overlay */}
-              {isMainLogoHovered && (
-                <div className='absolute right-4 bottom-4 flex items-center gap-2'>
-                  {/* Hover text */}
-                  <div className='rounded px-2 py-1 text-xs text-white opacity-100 transition-all duration-300 ease-in-out'>
-                    {mainLogoCopied ? 'Copied!' : 'Copy SVG'}
-                  </div>
-
-                  <button
-                    type='button'
-                    onClick={handleMainLogoCopy}
-                    className='cursor-pointer rounded-full bg-white p-2 text-black transition-all duration-100 active:scale-90'
-                  >
-                    <CopyStateIcon copied={mainLogoCopied} />
-                  </button>
-                </div>
-              )}
-            </div>
+            <LogoPreview
+              src='/assets/brand/full.svg'
+              alt='Logo'
+              title='Full Logo'
+              className='mt-4 mb-6'
+            />
           </div>
 
           {/* Logo Variants Grid */}
@@ -194,12 +153,12 @@ export function LogoAssets() {
 
           {/* Usage Guidelines */}
           <div className='mt-8 rounded-lg bg-gray-900/50 p-8'>
-            <h4 className='mb-4 text-xl font-semibold text-white'>
+            <h3 className='mb-4 text-xl font-semibold text-white'>
               Usage Guidelines
-            </h4>
+            </h3>
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               <div>
-                <h5 className='mb-2 font-semibold text-white'>Clearspace</h5>
+                <h4 className='mb-2 font-semibold text-white'>Clearspace</h4>
                 <p className='text-sm text-gray-300'>
                   Always leave sufficient space around the logo to avoid visual
                   clutter. Use the height of the logomark as the minimum
@@ -207,7 +166,7 @@ export function LogoAssets() {
                 </p>
               </div>
               <div>
-                <h5 className='mb-2 font-semibold text-white'>Minimum Size</h5>
+                <h4 className='mb-2 font-semibold text-white'>Minimum Size</h4>
                 <p className='text-sm text-gray-300'>
                   To ensure legibility, the full logo should not be scaled below
                   24px in height, and the logomark should not be scaled below
@@ -219,9 +178,9 @@ export function LogoAssets() {
 
           {/* Clearspace Example */}
           <div className='mt-8 rounded-lg bg-gray-900/50 p-8'>
-            <h4 className='mb-4 text-xl font-semibold text-white'>
+            <h3 className='mb-4 text-xl font-semibold text-white'>
               Clearspace Example
-            </h4>
+            </h3>
             <p className='mb-6 text-sm text-gray-300'>
               The following example demonstrates the minimum clearspace
               requirements around the Neverland logo.

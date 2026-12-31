@@ -45,54 +45,29 @@ export default function StarrySky({
 
   useEffect(() => {
     setMounted(true);
+    if (!fullPage) return;
 
-    const calculateDocumentHeight = () => {
-      if (fullPage) {
-        // Wait for content to render
-        setTimeout(() => {
-          const bodyHeight = document.body.scrollHeight; // Use scrollHeight for full content
-          const documentElementHeight = document.documentElement.scrollHeight;
-          const windowHeight = window.innerHeight;
-          const maxHeight = Math.max(
-            bodyHeight,
-            documentElementHeight,
-            windowHeight,
-          );
-          setDocumentHeight(maxHeight);
-        }, 100); // Small delay to allow content rendering
-      }
+    let timeout: NodeJS.Timeout | undefined;
+    const measureHeight = () => {
+      clearTimeout(timeout);
+      // Small delay to allow content rendering
+      timeout = setTimeout(() => {
+        // Not scrollHeight: that includes this sky, so the page could never shrink
+        setDocumentHeight(
+          Math.max(document.body.offsetHeight, window.innerHeight),
+        );
+      }, 100);
     };
 
-    const updateDimensions = () => {
-      calculateDocumentHeight();
-    };
-
-    updateDimensions();
-
-    // Set up ResizeObserver for dynamic height changes
-    let resizeObserver: ResizeObserver | null = null;
-    if (fullPage && typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        calculateDocumentHeight();
-      });
-      // Observe both body and documentElement for height changes
-      resizeObserver.observe(document.body);
-      resizeObserver.observe(document.documentElement);
-    }
-
-    // Additional timeout for late-loading content
-    const lateUpdateTimeout = setTimeout(() => {
-      calculateDocumentHeight();
-    }, 1000);
-
-    window.addEventListener('resize', updateDimensions);
+    // Reports once right away, then on every change of the content's height
+    const resizeObserver = new ResizeObserver(measureHeight);
+    resizeObserver.observe(document.body);
+    window.addEventListener('resize', measureHeight);
 
     return () => {
-      window.removeEventListener('resize', updateDimensions);
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
-      clearTimeout(lateUpdateTimeout);
+      clearTimeout(timeout);
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', measureHeight);
     };
   }, [fullPage]);
 
@@ -106,11 +81,6 @@ export default function StarrySky({
 
     // Scale star count based on screen width - only for default responsive behavior
     const getScaledStarCount = () => {
-      if (starCount) {
-        // Use the provided starCount exactly as given
-        return starCount;
-      }
-
       // Scale default responsive behavior based on screen width
       const width = window.innerWidth;
       const maxWidth = 2560; // 4K width
@@ -126,7 +96,7 @@ export default function StarrySky({
       return scaledStarCount;
     };
 
-    const responsiveStarCount = getScaledStarCount();
+    const responsiveStarCount = starCount ?? getScaledStarCount();
     const responsiveShootingStarCount =
       shootingStarCount ?? (window.innerWidth < 768 ? 3 : 5);
 

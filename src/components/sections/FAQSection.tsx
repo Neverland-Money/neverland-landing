@@ -64,7 +64,7 @@ export default function FAQSection() {
       <div className='relative z-10 flex min-h-full items-center justify-center px-4 py-12'>
         <div className='flex w-full max-w-190 flex-col items-center gap-12 md:gap-12.5'>
           {/* Title */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <div className='flex w-full justify-center'>
               <h2 className='font-cinzel max-w-160.25 text-center text-4xl leading-[110%] font-normal text-white uppercase md:text-[60px]'>
                 Frequently Asked{' '}
@@ -79,7 +79,7 @@ export default function FAQSection() {
           </FadeInWhenVisible>
 
           {/* FAQ Items */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <div className='flex w-full flex-col gap-2'>
               {faqData.map((item) => (
                 <AccordionItem

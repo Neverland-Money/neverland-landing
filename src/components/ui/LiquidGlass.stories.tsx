@@ -21,33 +21,12 @@ const meta: Meta<typeof LiquidGlass> = {
   tags: ['autodocs'],
   argTypes: {
     className: { control: 'text' },
-    padding: {
-      control: 'select',
-      options: ['p-2', 'p-4', 'p-6', 'p-8', 'p-10', 'p-12'],
-    },
-    borderRadius: {
-      control: 'select',
-      options: [
-        'rounded-none',
-        'rounded-sm',
-        'rounded',
-        'rounded-md',
-        'rounded-lg',
-        'rounded-xl',
-        'rounded-2xl',
-        'rounded-3xl',
-        'rounded-full',
-      ],
-    },
-    blur: {
-      control: 'select',
-      options: ['sm', 'md', 'lg', 'xl', '2xl', '3xl'],
-    },
     overlayColor: { control: 'color' },
     overlayOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.1 } },
-    borderColor: { control: 'color' },
-    borderOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.1 } },
     children: { control: false },
+  },
+  args: {
+    className: 'p-10',
   },
 };
 
@@ -101,88 +80,5 @@ export const CustomColors: Story = {
   args: {
     overlayColor: '#8b5cf6',
     overlayOpacity: 0.3,
-  },
-};
-
-export const HighBlur: Story = {
-  render: (args) => (
-    <LiquidGlass {...args}>
-      <div>
-        <h3 className='mb-4 text-xl font-semibold text-white'>
-          High Blur Effect
-        </h3>
-        <p className='text-gray-200'>
-          Maximum blur for a more pronounced frosted glass effect.
-        </p>
-      </div>
-    </LiquidGlass>
-  ),
-  args: {
-    blur: '3xl',
-  },
-};
-
-export const MinimalBlur: Story = {
-  render: (args) => (
-    <LiquidGlass {...args}>
-      <div>
-        <h3 className='mb-4 text-xl font-semibold text-white'>Minimal Blur</h3>
-        <p className='text-gray-200'>
-          Subtle blur for a cleaner, less frosted appearance.
-        </p>
-      </div>
-    </LiquidGlass>
-  ),
-  args: {
-    blur: 'sm',
-  },
-};
-
-export const RoundedFull: Story = {
-  render: (args) => (
-    <LiquidGlass {...args}>
-      <div className='text-center'>
-        <div className='mx-auto mb-4 flex size-16 items-center justify-center rounded-full bg-white/20'>
-          <span className='text-2xl'>🌟</span>
-        </div>
-        <h3 className='mb-2 text-lg font-semibold text-white'>
-          Circular Glass
-        </h3>
-        <p className='text-sm text-gray-200'>
-          Fully rounded glass morphism effect.
-        </p>
-      </div>
-    </LiquidGlass>
-  ),
-  args: {
-    borderRadius: 'rounded-full',
-    padding: 'p-8',
-  },
-};
-
-export const LargePadding: Story = {
-  render: (args) => (
-    <LiquidGlass {...args}>
-      <div>
-        <h3 className='mb-6 text-2xl font-bold text-white'>Spacious Layout</h3>
-        <p className='mb-6 text-lg text-gray-200'>
-          This example demonstrates the glass effect with generous padding for a
-          more spacious feel.
-        </p>
-        <div className='grid grid-cols-2 gap-4'>
-          <div className='rounded-lg bg-white/10 p-4'>
-            <h4 className='font-semibold text-white'>Feature 1</h4>
-            <p className='text-sm text-gray-300'>Description here</p>
-          </div>
-          <div className='rounded-lg bg-white/10 p-4'>
-            <h4 className='font-semibold text-white'>Feature 2</h4>
-            <p className='text-sm text-gray-300'>Description here</p>
-          </div>
-        </div>
-      </div>
-    </LiquidGlass>
-  ),
-  args: {
-    padding: 'p-12',
   },
 };

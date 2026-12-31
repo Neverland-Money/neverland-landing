@@ -3,13 +3,13 @@ import { MINIMAL_VIEWPORTS } from 'storybook/viewport';
 
 import '../src/app/globals.css';
 
-// Add font preloading for Storybook
-const fontPreload = document.createElement('div');
-fontPreload.style.fontFamily = 'Cinzel, Merriweather, serif';
-fontPreload.style.position = 'absolute';
-fontPreload.style.visibility = 'hidden';
-fontPreload.textContent = 'Font preload';
-document.body.appendChild(fontPreload);
+// A plain import would fail every story when Google Fonts can't be reached
+try {
+  const { fontVariables } = await import('../src/app/fonts');
+  document.documentElement.classList.add(...fontVariables.split(' '));
+} catch {
+  console.warn('Google Fonts did not load, so stories use fallback fonts.');
+}
 
 const preview: Preview = {
   parameters: {

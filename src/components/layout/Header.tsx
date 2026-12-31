@@ -225,6 +225,7 @@ export default function Header() {
               type='button'
               className={`flex size-10 items-center justify-center rounded-full md:hidden ${isScrolled ? 'backdrop-blur-sm' : ''}`}
               onClick={toggleMobileMenu}
+              aria-expanded={isMobileMenuOpen}
               style={{
                 transition:
                   'background-color 0.3s ease, backdrop-filter 0.3s ease',
@@ -250,7 +251,7 @@ export default function Header() {
             {/* Top row with Logo and Close button */}
             <div className='mb-6 flex h-18 w-full items-center justify-between'>
               {/* Logo Section - Left */}
-              <Link href='/'>
+              <Link href='/' onClick={() => setIsMobileMenuOpen(false)}>
                 <div className='z-10 flex items-center gap-1'>
                   <Image
                     src='/assets/images/header/logo_full.svg'

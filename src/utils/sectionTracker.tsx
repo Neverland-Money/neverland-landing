@@ -1,7 +1,7 @@
 'use client';
 
 import type React from 'react';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 
 import { EventNames, trackEvent } from './analytics';
@@ -24,20 +24,28 @@ export function SectionTracker({
   sectionName,
   children,
 }: SectionTrackingProps) {
-  const { ref, inView } = useInView({
-    threshold: 0.5, // Section is considered "in view" when at least 50% is visible
-    triggerOnce: true, // Only trigger once when the element first meets the threshold
+  // A section is in view when at least half of it is visible, or when it covers
+  // the middle of the screen, since a tall one never shows half of itself.
+  // No triggerOnce: leaving the section has to cancel the timer below
+  const { ref: halfRef, inView: isHalfVisible } = useInView({ threshold: 0.5 });
+  const { ref: middleRef, inView: coversMiddle } = useInView({
+    rootMargin: '-50% 0px',
   });
+  const inView = isHalfVisible || coversMiddle;
+  const ref = useCallback(
+    (node: HTMLDivElement | null) => {
+      halfRef(node);
+      middleRef(node);
+    },
+    [halfRef, middleRef],
+  );
 
   const hasBeenViewed = useRef<boolean>(false);
-  const viewStartTime = useRef<number | null>(null);
 
   // Handle visibility changes
   useEffect(() => {
     // When section comes into view
     if (inView && !hasBeenViewed.current) {
-      viewStartTime.current = Date.now();
-
       // Set a timeout to ensure user has actually seen the section (not just scrolled past)
       const timeoutId = setTimeout(() => {
         // Only track if we haven't tracked this section yet

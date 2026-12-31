@@ -28,7 +28,7 @@ If you want to contribute a change, open an issue first. If we agree to take it,
    pnpm build
    ```
 
-4. Open a pull request into `staging`. Explain what changed and why, and add screenshots for visual changes.
+4. Open a pull request into `staging`, or into `main` for a hotfix. Explain what changed and why, and add screenshots for visual changes.
 
 Before you merge anything written by someone outside the team, confirm that their signed agreement is on file. Name the source and license of any third-party code, font or image in the pull request.
 

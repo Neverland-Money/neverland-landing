@@ -1,22 +1,26 @@
 'use client';
 
 import { Check, Copy } from 'lucide-react';
-import { useState } from 'react';
 
-function useCopyToClipboard({
-  copiedDuration = 1000,
-}: {
-  copiedDuration?: number;
-} = {}) {
-  const [isCopied, setIsCopied] = useState(false);
+import { useCopyToClipboard } from '@/components/hooks/useCopyToClipboard';
 
-  const copyToClipboard = (value: string) => {
-    navigator.clipboard.writeText(value);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), copiedDuration);
-  };
+function CopyableValue({ value }: { value: string }) {
+  const { isCopied, copyToClipboard } = useCopyToClipboard();
+  const Icon = isCopied ? Check : Copy;
 
-  return { isCopied, copyToClipboard };
+  return (
+    <div className='flex items-center justify-between'>
+      <span className='font-mono text-sm text-gray-300'>{value}</span>
+      <button
+        type='button'
+        onClick={() => copyToClipboard(value)}
+        aria-label={`Copy ${value}`}
+        className='cursor-pointer rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-white'
+      >
+        <Icon className='size-4' />
+      </button>
+    </div>
+  );
 }
 
 function ColorCard({
@@ -24,12 +28,9 @@ function ColorCard({
 }: {
   color: { name: string; hex: string; rgb: string };
 }) {
-  const hexCopy = useCopyToClipboard();
-  const rgbCopy = useCopyToClipboard();
-
   return (
     <div className='rounded-lg bg-gray-900/50 p-6'>
-      <h5 className='font-semibold text-white'>{color.name}</h5>
+      <h4 className='font-semibold text-white'>{color.name}</h4>
 
       <div
         className='my-4 h-20 w-full rounded-lg'
@@ -37,36 +38,8 @@ function ColorCard({
       />
 
       <div className='space-y-2'>
-        <div className='flex items-center justify-between'>
-          <span className='font-mono text-sm text-gray-300'>{color.hex}</span>
-          <button
-            type='button'
-            onClick={() => hexCopy.copyToClipboard(color.hex)}
-            className='cursor-pointer rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-white'
-          >
-            {hexCopy.isCopied ? (
-              <Check className='size-4' />
-            ) : (
-              <Copy className='size-4' />
-            )}
-          </button>
-        </div>
-        <div className='flex items-center justify-between'>
-          <span className='font-mono text-sm text-gray-300'>
-            rgb({color.rgb})
-          </span>
-          <button
-            type='button'
-            onClick={() => rgbCopy.copyToClipboard(`rgb(${color.rgb})`)}
-            className='cursor-pointer rounded p-1 text-gray-400 hover:bg-gray-800 hover:text-white'
-          >
-            {rgbCopy.isCopied ? (
-              <Check className='size-4' />
-            ) : (
-              <Copy className='size-4' />
-            )}
-          </button>
-        </div>
+        <CopyableValue value={color.hex} />
+        <CopyableValue value={`rgb(${color.rgb})`} />
       </div>
     </div>
   );
@@ -108,9 +81,9 @@ export function ColorPalette() {
     <section className='py-16'>
       <div className='w-full lg:max-w-4xl'>
         <div className='mb-12'>
-          <h3 className='mb-6 text-2xl font-semibold text-white'>
+          <h2 className='mb-6 text-2xl font-semibold text-white'>
             Color Palette
-          </h3>
+          </h2>
           <p className='mb-6 leading-relaxed text-gray-300'>
             Our signature gradient and brand colors that define the Neverland
             identity.
@@ -120,11 +93,11 @@ export function ColorPalette() {
         <div className='space-y-12'>
           {/* Gradient Section */}
           <div>
-            <h4 className='mb-6 text-xl font-semibold text-white'>Gradient</h4>
+            <h3 className='mb-6 text-xl font-semibold text-white'>Gradient</h3>
             <div className='rounded-lg bg-gray-900/50 p-8'>
-              <h5 className='text-xl font-semibold text-white'>
+              <h4 className='text-xl font-semibold text-white'>
                 {gradientInfo.name}
-              </h5>
+              </h4>
               <div
                 className='mt-4 h-32 w-full rounded-lg'
                 style={{ background: gradientInfo.gradient }}
@@ -134,9 +107,9 @@ export function ColorPalette() {
 
           {/* Primary Colors Section */}
           <div>
-            <h4 className='mb-6 text-xl font-semibold text-white'>
+            <h3 className='mb-6 text-xl font-semibold text-white'>
               Primary Colors
-            </h4>
+            </h3>
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               {primaryColors.map((color, index) => (
                 <ColorCard key={index} color={color} />
@@ -146,9 +119,9 @@ export function ColorPalette() {
 
           {/* Secondary/Accent Colors Section */}
           <div>
-            <h4 className='mb-6 text-xl font-semibold text-white'>
+            <h3 className='mb-6 text-xl font-semibold text-white'>
               Secondary/Accent Colors
-            </h4>
+            </h3>
             <div className='grid grid-cols-1 gap-6 md:grid-cols-2'>
               {secondaryColors.map((color, index) => (
                 <ColorCard key={index} color={color} />

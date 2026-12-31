@@ -18,6 +18,8 @@ export const StardustEffect = () => {
   >([]);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout | undefined;
+
     const handleTrigger = () => {
       // Create 15-39 particles for a more dramatic effect
       const particleCount = Math.floor(Math.random() * 25) + 15;
@@ -52,7 +54,8 @@ export const StardustEffect = () => {
       setParticles(newParticles);
 
       // Remove particles after animation completes (longer duration)
-      setTimeout(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
         setParticles([]);
       }, 3000);
     };
@@ -61,6 +64,7 @@ export const StardustEffect = () => {
     document.addEventListener('triggerStardust', handleTrigger);
 
     return () => {
+      clearTimeout(timeout);
       document.removeEventListener('triggerStardust', handleTrigger);
     };
   }, []);

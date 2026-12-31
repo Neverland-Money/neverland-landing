@@ -95,7 +95,9 @@ export default function StatsCard({
           </div>
         }
         position='top'
-        className='absolute -top-10 left-56 z-99999 cursor-pointer'
+        trigger={['hover', 'focus']}
+        label={tooltipContent}
+        className='-top-10 left-56 z-99999 cursor-pointer'
       >
         <svg
           width='18'

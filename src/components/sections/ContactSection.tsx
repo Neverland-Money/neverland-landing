@@ -26,11 +26,11 @@ export default function ContactSection() {
       <div className='relative z-10 flex h-full flex-col items-center justify-center px-4 sm:px-6 lg:px-8'>
         <div className='flex w-full max-w-187.5 flex-col items-center gap-9 text-center'>
           {/* Text content */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <div className='flex w-full flex-col items-center gap-2'>
-              <h1 className='font-cinzel w-full text-4xl leading-[110%] font-normal text-white sm:text-5xl lg:text-6xl xl:text-[60px]'>
+              <h2 className='font-cinzel w-full text-4xl leading-[110%] font-normal text-white sm:text-5xl lg:text-6xl xl:text-[60px]'>
                 READY TO EMBARK ON YOUR DEFI ADVENTURE?
-              </h1>
+              </h2>
               <p className='font-quicksand w-full max-w-187.5 text-lg leading-[140%] font-normal text-white'>
                 Join thousands of users experiencing the magic of Neverland
               </p>
@@ -38,7 +38,7 @@ export default function ContactSection() {
           </FadeInWhenVisible>
 
           {/* CTA Button */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <Link href={DISCORD_URL} target='_blank' rel='noopener noreferrer'>
               <ActionButton
                 text='Join us'

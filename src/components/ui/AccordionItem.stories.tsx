@@ -74,7 +74,7 @@ export const RichContent: Story = {
       id: 4,
       question: 'How does markdown formatting work?',
       answer:
-        'Neverland supports various markdown formatting options:\n\n**Bold text** for emphasis\n*Italic text* for subtle emphasis\n~Underlined text~ for highlighting\n`Code blocks` for technical details\n\nYou can combine **bold *and italic*** formatting too!',
+        'Neverland supports various markdown formatting options:\n\n**Bold text** for emphasis\n*Italic text* for subtle emphasis\n~Underlined text~ for highlighting\n`Code blocks` for technical details',
     },
     isOpen: true,
   },

@@ -83,7 +83,7 @@ const InfoGridSection: React.FC = () => {
     <section id='about' className='w-full bg-transparent px-5 py-20 md:py-44'>
       <div className='mx-auto flex max-w-7xl flex-col items-center gap-25'>
         {/* Header Section */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='relative flex w-full max-w-169.5 flex-col items-center gap-3'>
             <div className='relative w-full'>
               <h2 className='font-cinzel text-center text-4xl leading-[110%] font-normal text-white uppercase sm:text-5xl lg:text-6xl'>
@@ -106,7 +106,7 @@ const InfoGridSection: React.FC = () => {
         </FadeInWhenVisible>
 
         {/* Features Grid */}
-        <FadeInWhenVisible delay={0} y={20}>
+        <FadeInWhenVisible y={20}>
           <div className='mx-auto grid max-w-full grid-cols-1 justify-center gap-5 sm:flex sm:max-w-none sm:flex-wrap'>
             {features.map((feature, index) => (
               <FeatureCard

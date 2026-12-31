@@ -128,7 +128,7 @@ The tests need Playwright's Chromium; install it once with `pnpm exec playwright
 | `public/`                  | Images, icons and the brand kit downloads.                  |
 | `.storybook/`              | Storybook configuration.                                    |
 
-Maintainers open pull requests into `staging`; a release is a pull request from `staging` into `main`, and urgent fixes use a `hotfix/*` branch from `main`. Vercel deploys only `main`, `staging` and `hotfix/*` branches. The Husky pre-commit hook runs Biome on staged files, and CI runs lint, type-checking and the production build.
+Maintainers open pull requests into `staging`; a release is a pull request from `staging` into `main`. Urgent fixes use a `hotfix/*` branch from `main`, open their pull request into `main`, and are then merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/*` branches. The Husky pre-commit hook runs Biome on staged files, and CI runs lint, type-checking and the production build.
 
 ## Documentation
 

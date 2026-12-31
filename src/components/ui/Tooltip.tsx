@@ -19,6 +19,7 @@ interface TooltipProps {
   content?: ReactNode;
   position?: TooltipPosition;
   trigger?: TooltipTrigger[];
+  label?: string;
   size?: TooltipSize;
   delay?: number;
   hideDelay?: number;
@@ -51,6 +52,7 @@ export function Tooltip({
   content,
   position = 'top',
   trigger = ['hover'],
+  label,
   size = 'md',
   delay = 0,
   hideDelay = 0,
@@ -82,6 +84,7 @@ export function Tooltip({
 
   return (
     <>
+      {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: a label always comes with a role */}
       <div
         ref={triggerRef}
         className={`relative inline-block ${className}`}
@@ -89,7 +92,8 @@ export function Tooltip({
         tabIndex={
           trigger.includes('focus') || trigger.includes('click') ? 0 : undefined
         }
-        role={trigger.includes('click') ? 'button' : undefined}
+        role={trigger.includes('click') ? 'button' : label && 'img'}
+        aria-label={label}
       >
         {children}
       </div>
@@ -100,6 +104,7 @@ export function Tooltip({
         createPortal(
           <div
             ref={tooltipRef}
+            role='tooltip'
             className={`fixed ${contentClassName}`}
             style={{ zIndex: 99999, ...getStyles() }}
             {...(showArrow && {

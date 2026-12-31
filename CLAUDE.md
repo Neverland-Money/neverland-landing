@@ -33,9 +33,9 @@ CI runs lint, type check and build. It does not run tests.
 
 ## Architecture
 
-**One page of anchored sections.** `src/app/page.tsx` stacks the components from `src/components/sections/`, each wrapped in `SectionTracker`, which gives it a DOM id and records a view event. `Header.tsx` scrolls to those anchors (desktop and mobile link lists are separate), and the `about`, `features`, `explore`, `stats`, `security`, `faq`, `partners` and `contact` routes are client-side redirects to them. `#about` is set inside `InfoGridSection`, not by its wrapper. Renaming an anchor touches all of these.
+**One page of anchored sections.** `src/app/page.tsx` stacks the components from `src/components/sections/`, each wrapped in `SectionTracker`, which gives it a DOM id and records a view event. `Header.tsx` scrolls to those anchors (the desktop and mobile menus share `NAV_ITEMS`), and the `about`, `features`, `explore`, `stats`, `security`, `faq`, `partners` and `contact` routes are client-side redirects to them. `#about` is set inside `InfoGridSection`, not by its wrapper. Renaming an anchor touches all of these.
 
-**Root layout.** `layout.tsx` nests `UserbaseProvider` and `SmoothScroll`. `SmoothScroll` owns the Lenis instance (`useScrollContext`) and draws the progress bar and custom scrollbar, while `globals.css` hides the native ones. Scroll programmatically through Lenis.
+**Root layout.** `layout.tsx` nests `UserbaseProvider` and `SmoothScroll`. `SmoothScroll` owns the Lenis instance (`useScrollContext`) and draws the custom scrollbar, while `globals.css` hides the native one. Scroll programmatically through Lenis.
 
 **Protocol stats.** `src/lib/UserbaseContext.tsx` fetches two public sources in the browser: total deposits from the app API, and revenue, users and transactions from the indexer's GraphQL (`NEXT_PUBLIC_TVL_ENDPOINT` and `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` override the production defaults). `TvlContext.tsx` holds only the `formatTvl` helper.
 
@@ -45,13 +45,13 @@ Rules for displaying a figure:
 - One failed request must not hide the figures from the other. When both fail, `loading` stays `true` on purpose.
 - The deposits endpoint can answer 200 with `null` totals, and GraphQL numbers can arrive as strings.
 
-**Styling.** Tailwind v4: the theme is the `@theme inline` block in `src/app/globals.css`. Fonts are declared with `next/font` in `layout.tsx` and mapped to utilities in `@theme`; a new font needs both.
+**Styling.** Tailwind v4: the theme is the `@theme inline` block in `src/app/globals.css`. Fonts are declared with `next/font` in `src/app/fonts.ts`, which the layout and Storybook share, and mapped to utilities in `@theme`; a new font needs both.
 
 **Analytics.** Send events through `trackEvent` and `EventNames` in `src/utils/analytics.ts` (Vercel Analytics).
 
 ## Branches and CI
 
-- Branch from `staging` and open the pull request into `staging`. A release is a pull request from `staging` into `main`. Urgent fixes use `hotfix/*` from `main` and are merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/**`.
+- Branch from `staging` and open the pull request into `staging`. A release is a pull request from `staging` into `main`. Urgent fixes use a `hotfix/*` branch from `main`, open their pull request into `main`, and are then merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/**`.
 - The `build` and `lint` job ids are meant to be required status checks: do not rename them or add path filters to those workflows. Actions are pinned to full commit SHAs.
 - The Husky pre-commit hook runs Biome on staged files.
 

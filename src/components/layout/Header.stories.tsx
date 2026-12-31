@@ -45,15 +45,16 @@ export const Default: Story = {
 export const Scrolled: Story = {
   decorators: [
     (Story) => (
-      <div>
+      <div style={{ minHeight: '250vh' }}>
         <MockProviders>
-          <div style={{ transform: 'translateY(100vh)' }}>
-            <Story />
-          </div>
+          <Story />
         </MockProviders>
       </div>
     ),
   ],
+  // Past the hero section the phone menu button gets a blurred background
+  globals: { viewport: { value: 'mobile1' } },
+  play: () => window.scrollTo(0, window.innerHeight),
 };
 
 export const WithBackground: Story = {
@@ -119,7 +120,7 @@ export const TabletView: Story = {
 
 export const ComponentBreakdown: Story = {
   render: () => (
-    <div className='min-h-screen bg-gray-50 p-6'>
+    <div className='min-h-screen bg-gray-50 p-6 text-gray-900'>
       <div className='mx-auto max-w-4xl space-y-6'>
         <div>
           <h2 className='mb-4 text-2xl font-bold'>

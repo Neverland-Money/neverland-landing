@@ -38,7 +38,7 @@ export default function SectionRedirect({
         />
       </div>
       {/* iOS 26-style glass container */}
-      <LiquidGlass blur='sm' padding='p-10'>
+      <LiquidGlass className='p-10'>
         <div className='flex flex-col items-center justify-center space-y-5'>
           <div className='relative'>
             {/* Glow effect */}
