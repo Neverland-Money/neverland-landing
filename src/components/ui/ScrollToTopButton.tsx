@@ -74,9 +74,10 @@ export default function ScrollToTopButton() {
   return (
     <motion.button
       type='button'
+      data-snow-ledge
       onClick={scrollToTop}
       inert={!isShown}
-      className='fixed right-6 bottom-6 z-50 flex size-10 cursor-pointer items-center justify-center rounded-full'
+      className='fixed right-6 bottom-6 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full'
       aria-label='Scroll to top'
       initial={{ opacity: 0, scale: 0 }}
       animate={{

@@ -32,6 +32,8 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             '@vercel/analytics',
+            'lenis',
+            'motion/react',
             'react-intersection-observer',
             'react/jsx-dev-runtime',
           ],

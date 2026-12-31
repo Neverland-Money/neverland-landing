@@ -1,12 +1,16 @@
 'use client';
 
 import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 
 import Header from '@/components/layout/Header';
-import { FEATURES_BACKGROUND } from '@/components/sections/FeaturesSection';
 import ActionButton from '@/components/ui/ActionButton';
 import { APP_URL } from '@/utils/links';
+
+const BACKGROUND = `
+            linear-gradient(0deg, rgba(0, 0, 0, 0.00) 60%, #050212 100%),
+            linear-gradient(0deg, #050212 0%, rgba(5, 2, 18, 0.00) 15%),
+            url('/assets/images/features/background.webp') lightgray 50% / cover no-repeat
+            `;
 
 export default function NotFound() {
   return (
@@ -14,7 +18,7 @@ export default function NotFound() {
       {/* Background Image with Gradients - Same as Features */}
       <div
         className='absolute inset-0 z-0'
-        style={{ background: FEATURES_BACKGROUND }}
+        style={{ background: BACKGROUND }}
       />
 
       {/* Content */}
@@ -68,16 +72,15 @@ export default function NotFound() {
               </button>
 
               {/* Enter App Button with Stars and Stardust */}
-              <Link href={APP_URL} target='_blank' rel='noopener noreferrer'>
-                <ActionButton
-                  text='Enter App'
-                  className='mx-auto w-60'
-                  buttonName='enter_app'
-                  buttonLocation='404_page'
-                  showStars
-                  showStardust
-                />
-              </Link>
+              <ActionButton
+                text='Enter App'
+                href={APP_URL}
+                className='mx-auto w-60 sm:mx-0'
+                buttonName='enter_app'
+                buttonLocation='404_page'
+                showStars
+                showStardust
+              />
             </div>
 
             {/* Footer Message */}
