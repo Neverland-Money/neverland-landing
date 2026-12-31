@@ -1,8 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { getDevelopmentStats } from './sampleStats';
-import { UserbaseProvider, useUserbaseContext } from './UserbaseContext';
+import {
+  hasStatValue,
+  UserbaseProvider,
+  useUserbaseContext,
+} from './UserbaseContext';
 
 // Next.js inlines the endpoint overrides, but a test browser has no process.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
@@ -33,11 +37,13 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
   if (String(init?.body).includes('LiveRevenue')) {
     return Response.json({
       data: {
+        MintedToTreasury: [{ timestamp: 0 }],
         ProtocolStats_by_pk: revenueStats(),
         Reserve: [
           {
             decimals: 0,
             lastUpdateTimestamp: revenueStats().updatedAt,
+            lifetimeSuppliersInterestEarned: '1',
             priceInUsd: 1,
             reserveFactor: '0',
             totalScaledDebt: '1',
@@ -114,6 +120,7 @@ afterEach(() => {
   isRevenueDown = false;
   areTidesDown = false;
   areDepositsStuck = false;
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -164,6 +171,28 @@ it('keeps the other figures when the revenue request fails', async () => {
   expect(screen.getByTestId('stats').dataset.revenue).toBeUndefined();
 });
 
+it('hides the revenue after a day without a new answer, until one arrives', async () => {
+  vi.useFakeTimers();
+  vi.mocked(getDevelopmentStats).mockReturnValue(null);
+  vi.spyOn(console, 'error').mockReturnValue();
+  const minutesLater = (minutes: number) =>
+    act(() => vi.advanceTimersByTimeAsync(minutes * 60_000));
+  const revenue = () => screen.getByTestId('stats').dataset.revenue;
+  renderStats();
+  await minutesLater(0);
+  expect(revenue()).toBe('305.00');
+
+  isRevenueDown = true;
+  await minutesLater(24 * 60);
+  expect(revenue()).toBe('305.00');
+  await minutesLater(5);
+  expect(revenue()).toBeUndefined();
+
+  isRevenueDown = false;
+  await minutesLater(5);
+  expect(revenue()).toBe('305.00');
+});
+
 it('shows the other figures when the deposits never arrive', async () => {
   vi.mocked(getDevelopmentStats).mockReturnValue(null);
   vi.spyOn(console, 'error').mockReturnValue();
@@ -190,4 +219,25 @@ it('leaves the Tides empty, not unknown, when their request fails', async () => 
   await vi.waitFor(() =>
     expect(screen.getByTestId('stats').dataset.tides).toBe(''),
   );
+});
+
+it.each([
+  null,
+  undefined,
+  '',
+  'n/a',
+  '12invalid',
+  '1,234',
+  Number.NaN,
+  Number.POSITIVE_INFINITY,
+  0,
+  '0',
+  -5,
+  '-5',
+])('keeps %o blurred', (value) => {
+  expect(hasStatValue(value)).toBe(false);
+});
+
+it.each([12, 0.5, '12', '0.5'])('shows %o as a figure', (value) => {
+  expect(hasStatValue(value)).toBe(true);
 });

@@ -384,7 +384,7 @@ export default function HowItWorksSection() {
   return (
     <section
       ref={ref}
-      className='relative overflow-hidden bg-[radial-gradient(ellipse_52%_34%_at_50%_48%,rgba(83,14,227,0.09),rgba(4,2,17,0))] pt-32.5 pb-30'
+      className='relative overflow-hidden bg-[radial-gradient(ellipse_52%_34%_at_50%_48%,rgba(83,14,227,0.09),rgba(4,2,17,0))] py-14 md:pt-32.5 md:pb-30'
     >
       <StarField />
       <div className='relative mx-auto max-w-7xl px-5'>

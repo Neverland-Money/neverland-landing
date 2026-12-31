@@ -30,7 +30,7 @@ function FeatureCard({
   return (
     <article
       data-snow-ledge
-      className='relative flex min-h-140 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-[#26084e]/62 backdrop-blur-sm'
+      className='relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-[#26084e]/62 backdrop-blur-sm md:min-h-140'
     >
       <Image
         src='/assets/images/features/frame.webp'
@@ -40,7 +40,7 @@ function FeatureCard({
         className={`object-fill ${flipFrame ? '-scale-x-100' : ''}`}
       />
       {/* The wide padding keeps the text clear of the frame's ornaments */}
-      <div className='relative w-full max-w-112.5 px-14.5 py-24 text-center max-[375px]:px-11'>
+      <div className='relative w-full max-w-112.5 px-14.5 py-16 text-center max-[375px]:px-11 md:py-24'>
         <div className='flex h-35 flex-col justify-center'>{children}</div>
         <h3 className='font-cinzel mt-8.5 text-[28px] leading-[1.15] font-normal text-balance uppercase'>
           {title}
@@ -91,10 +91,10 @@ const ShrinkingLoan = () => (
 );
 
 const BORROW_LIMITS = [
-  { label: 'Standard', limit: '85%', className: 'bg-[#5b2aa8]' },
+  { label: 'Standard', limit: '80%', className: 'bg-[#5b2aa8]' },
   {
     label: 'E-Mode',
-    limit: '93%',
+    limit: '95%',
     className:
       'bg-linear-to-r from-[#5b21e8] to-[#c02fd0] shadow-[0_0_26px_rgba(192,47,208,0.7)]',
   },
@@ -103,7 +103,7 @@ const BORROW_LIMITS = [
 const BorrowLimits = () => (
   <div
     role='img'
-    aria-label='Stablecoins borrow up to 85 percent normally and 93 percent in E-Mode'
+    aria-label='Stablecoins borrow up to 80 percent normally and 95 percent in E-Mode'
     className='flex flex-col gap-3.5 text-base font-bold'
   >
     {BORROW_LIMITS.map(({ label, limit, className }) => (
@@ -135,19 +135,19 @@ export default function FeaturesSection() {
       />
       <div className='absolute inset-0 bg-[linear-gradient(0deg,#040211_0%,rgba(5,2,18,0)_15%,rgba(5,2,18,0)_60%,#040211_100%)]' />
 
-      <div className='relative mx-auto max-w-7xl px-5 pt-36 pb-37.5'>
+      <div className='relative mx-auto max-w-7xl px-5 py-14 md:pt-36 md:pb-37.5'>
         <FadeInWhenVisible y={20}>
           <SectionHeading>Key Features</SectionHeading>
-          <p className='mx-auto mt-3 mb-18 max-w-90 text-center text-lg leading-[1.4]'>
+          <p className='mx-auto mt-3 mb-9 max-w-90 text-center text-lg leading-[1.4] md:mb-18'>
             Lending you know, with a little magic in how the loans behave.
           </p>
         </FadeInWhenVisible>
 
         <FadeInWhenVisible y={20} amount={0.05}>
-          <div className='mx-auto grid max-w-265 gap-7 lg:grid-cols-2'>
+          <div className='mx-auto grid max-w-265 gap-5 md:gap-7 lg:grid-cols-2'>
             <FeatureCard
               title='Self-Repaying Loans'
-              description='Point your weekly USDC at your own debt and watch it shrink. Switch it off any time.'
+              description='Point some or all of your weekly USDC rewards at your debt and watch it shrink without lifting a finger.'
               note={
                 hasStatValue(repayments)
                   ? `${formatNumber(Number(repayments))} repayments so far`

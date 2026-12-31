@@ -38,7 +38,7 @@ export default function FAQSection() {
       />
       <div className='absolute inset-0 bg-[linear-gradient(#040211,rgba(4,2,17,0)_24%,rgba(4,2,17,0)_76%,#040211)]' />
 
-      <div className='relative mx-auto grid max-w-7xl gap-x-16 gap-y-7.5 px-5 py-37.5 lg:grid-cols-2'>
+      <div className='relative mx-auto grid max-w-7xl gap-x-16 gap-y-7.5 px-5 py-14 md:py-37.5 lg:grid-cols-2'>
         <FadeInWhenVisible y={20}>
           <SectionHeading aria-label='Frequently asked questions'>
             <span aria-hidden='true'>
@@ -57,7 +57,7 @@ export default function FAQSection() {
             width={760}
             height={895}
             sizes='370px'
-            className='motion-safe:animate-float mx-auto mt-8.5 h-auto w-[84%] max-w-92.5 drop-shadow-[0_0_50px_rgba(190,120,255,0.55)]'
+            className='motion-safe:animate-float mx-auto mt-6 h-auto w-3/5 max-w-92.5 drop-shadow-[0_0_50px_rgba(190,120,255,0.55)] md:mt-8.5 md:w-[84%]'
           />
         </FadeInWhenVisible>
 

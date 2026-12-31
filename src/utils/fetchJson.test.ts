@@ -17,6 +17,15 @@ it('returns the parsed answer', async () => {
   expect(fetch.mock.calls[0][1]?.method).toBe('POST');
 });
 
+it('sends no cookies, not even to its own origin', async () => {
+  const fetch = vi
+    .spyOn(window, 'fetch')
+    .mockResolvedValue(Response.json({ tvl: 1 }));
+
+  await fetchJson('/stats');
+  expect(fetch.mock.calls[0][1]?.credentials).toBe('omit');
+});
+
 it('rejects an error, even one sent as JSON', async () => {
   vi.spyOn(window, 'fetch').mockResolvedValue(
     Response.json({ error: 'rate_limited' }, { status: 429 }),

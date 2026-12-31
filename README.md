@@ -3,7 +3,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Neverland Landing: the public website for Neverland on Monad, with the Neverland stars and a schematic landing page" width="100%">
+    <img src=".github/assets/hero-light.svg" alt="Neverland Landing: the public website for Neverland, with the Neverland stars and a schematic landing page that scrolls through its sections" width="100%">
   </picture>
 </p>
 
@@ -32,7 +32,7 @@
   <a href="#license-and-notices"><b>License</b></a>
 </p>
 
-The public website for Neverland on Monad: what the protocol does, live protocol totals, the brand kit and the legal pages.
+The public website for Neverland: what the protocol does, live protocol totals, the brand kit and the legal pages.
 
 This repository contains the Next.js site served at [neverland.money](https://neverland.money). Lending, veDUST locks and wallet connections live in the [Neverland app](https://app.neverland.money). The protocol totals come from the app's public API, the Neverland API and the [Neverland indexer](https://github.com/Neverland-Money/neverland-hyperindex).
 
@@ -136,6 +136,7 @@ The tests need Playwright's Chromium; install it once with `pnpm exec playwright
 | `src/utils/`               | Analytics, section tracking, shared links and helpers.      |
 | `public/`                  | Images, icons and the brand kit downloads.                  |
 | `.storybook/`              | Storybook configuration.                                    |
+| `.github/assets/`          | Document banners: change the dark and light file together.  |
 
 Maintainers open pull requests into `staging`; a release is a pull request from `staging` into `main`. Urgent fixes use a `hotfix/*` branch from `main`, open their pull request into `main`, and are then merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/*` branches. The Husky pre-commit hook runs Biome on staged files, and CI runs lint, type-checking and the production build.
 

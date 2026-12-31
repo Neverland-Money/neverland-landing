@@ -35,6 +35,8 @@ body::-webkit-scrollbar {
   --animate-flow: flow 1.6s linear infinite;
   --animate-breathe: breathe 8.4s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-bob: bob 9s ease-in-out infinite;
+  --animate-aurora: aurora 26s ease-in-out infinite;
   --animate-twinkle: twinkle 4s ease-in-out infinite;
 
   /* Two gaps between the dots, so the loop has no visible seam */
@@ -46,6 +48,21 @@ body::-webkit-scrollbar {
   @keyframes float {
     50% {
       transform: translateY(-14px);
+    }
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(3px) rotate(0.6deg);
+    }
+  }
+  @keyframes aurora {
+    33% {
+      opacity: 0.15;
+      transform: translateX(-3%) skewX(-7deg);
+    }
+    66% {
+      opacity: 0.38;
+      transform: translateX(2%) skewX(5deg) scaleY(1.08);
     }
   }
   @keyframes breathe {

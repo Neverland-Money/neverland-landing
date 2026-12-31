@@ -11,7 +11,7 @@ import {
 import { fetchJson } from '@/utils/fetchJson';
 import { queryIndexer } from '@/utils/queryIndexer';
 
-import { fetchRevenue, type LiveRevenue } from './liveRevenue';
+import { fetchRevenue, isRecent, type LiveRevenue } from './liveRevenue';
 import { fetchSampleRevenue, getDevelopmentStats } from './sampleStats';
 import { parseTideEnds, TIDES_QUERY } from './tides';
 
@@ -152,8 +152,13 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
           : fetchRevenue());
         if (isMounted) setRevenue(latest);
       } catch (reason) {
-        // The last good answer stays, and keeps counting at its pace
         console.error('Error fetching revenue:', reason);
+        // The last good answer keeps counting at its pace, but not forever
+        if (isMounted) {
+          setRevenue((last) =>
+            last && isRecent(last, Date.now()) ? last : null,
+          );
+        }
       }
     };
     refresh();

@@ -15,6 +15,7 @@ const stats = (claimed: unknown, suppliers: unknown, updatedAt: unknown) => ({
 const reserve = (perSecond: number, lastUpdateTimestamp: number) => ({
   decimals: 6,
   lastUpdateTimestamp,
+  lifetimeSuppliersInterestEarned: '1000000',
   priceInUsd: 2,
   reserveFactor: '2500',
   // At this price, index and rate, a token costs a dollar of interest per year
@@ -25,6 +26,7 @@ const reserve = (perSecond: number, lastUpdateTimestamp: number) => ({
 
 const api = { ProtocolStats_by_pk: stats(100, 900, 1000), unclaimedUsd: 20 };
 const indexer = {
+  MintedToTreasury: [{ timestamp: 300 }],
   ProtocolStats_by_pk: stats(100, 900, 1000),
   Reserve: [reserve(4, 1000), reserve(1, 990)],
 };
@@ -63,17 +65,15 @@ const newApi = (claimed: number, unclaimedUsd: number) => ({
   unclaimedUsd,
 });
 it.each([
-  ['a transaction', api, 100],
-  ['a transaction that the API knows about', newApi(100, 50), 100],
-  ['a claim', api, 150],
-  ['a claim that the API knows about', newApi(150, 0), 150],
-  ['a claim that the API has only half seen', newApi(100, 0), 150],
-])('goes on without a jump after %s', (_name, apiNow, claimed) => {
+  ['a transaction', api],
+  ['a transaction that the API knows about', newApi(100, 50)],
+])('goes on without a jump after %s', (_name, apiNow) => {
   const before = parseRevenue(api, indexer, 1_010_000);
   const after = parseRevenue(
     apiNow,
     {
-      ProtocolStats_by_pk: stats(claimed, 990, 1030),
+      ...indexer,
+      ProtocolStats_by_pk: stats(100, 990, 1030),
       Reserve: [reserve(8, 1030), reserve(1, 990)],
     },
     1_030_000,
@@ -81,6 +81,115 @@ it.each([
   expect(before && revenueAt(before, 1_030_000)).toBeCloseTo(1180);
   expect(after?.total).toBeCloseTo(1180);
   expect(after?.perSecond).toBeCloseTo(9);
+});
+
+it('waits after a claim until the API has read both of its figures anew', () => {
+  const after = (timestamp: unknown) => {
+    const MintedToTreasury = [{ timestamp }];
+    return parseRevenue(api, { ...indexer, MintedToTreasury }, 1_010_000);
+  };
+  expect(after(400)?.total).toBeCloseTo(1080);
+  // What it calls unclaimed can be from before the claim, and count twice
+  expect(after(401)).toBeNull();
+  // Or it is from after a claim that its total does not include yet
+  expect(after(1005)).toBeNull();
+  expect(after(null)).toBeNull();
+});
+
+it('keeps the treasury part of a loan that was just repaid in full', () => {
+  // Like above, but the first reserve has no debt left to pay interest on
+  const revenue = parseRevenue(
+    api,
+    {
+      ...indexer,
+      ProtocolStats_by_pk: stats(100, 990, 1030),
+      Reserve: [reserve(0, 1030), reserve(1, 990)],
+    },
+    1_030_000,
+  );
+  expect(revenue?.total).toBeCloseTo(1180);
+  expect(revenue?.perSecond).toBeCloseTo(1);
+});
+
+// The second reserve pays nothing to the treasury, and has an event as well. Its
+// 40 dollars and the 90 of the first one arrive as a single amount
+const mixedNews = {
+  ...indexer,
+  ProtocolStats_by_pk: stats(100, 1030, 1030),
+  Reserve: [reserve(0, 1030), { ...reserve(1, 1030), reserveFactor: '0' }],
+};
+
+it('waits for the API when it is unclear how much a repaid loan has paid', () => {
+  expect(parseRevenue(api, mixedNews, 1_030_000)).toBeNull();
+
+  const newerApi = {
+    ProtocolStats_by_pk: stats(100, 1030, 1030),
+    unclaimedUsd: 50,
+  };
+  const revenue = parseRevenue(newerApi, mixedNews, 1_030_000);
+  expect(revenue?.total).toBeCloseTo(1180);
+});
+
+it('waits for it as well when the other news is a first loan', () => {
+  const firstLoan = {
+    ...reserve(1, 1030),
+    lifetimeSuppliersInterestEarned: '0',
+    reserveFactor: '5000',
+  };
+  const Reserve = [reserve(0, 1030), firstLoan];
+  expect(parseRevenue(api, { ...mixedNews, Reserve }, 1_030_000)).toBeNull();
+});
+
+it('waits for it when a reserve gives all of its interest to the treasury', () => {
+  const Reserve = [
+    { ...reserve(4, 1030), reserveFactor: '10000' },
+    reserve(1, 990),
+  ];
+  const news = {
+    ...indexer,
+    ProtocolStats_by_pk: stats(100, 900, 1030),
+    Reserve,
+  };
+  // Suppliers got nothing, which hides the 120 dollars of the treasury
+  expect(parseRevenue(api, news, 1_030_000)).toBeNull();
+
+  const newerApi = {
+    ProtocolStats_by_pk: stats(100, 900, 1030),
+    unclaimedUsd: 140,
+  };
+  expect(parseRevenue(newerApi, news, 1_030_000)?.total).toBeCloseTo(1180);
+});
+
+it('needs no such wait when the reserves pay the treasury the same share', () => {
+  const Reserve = [reserve(0, 1030), reserve(1, 1030)];
+  const revenue = parseRevenue(api, { ...mixedNews, Reserve }, 1_030_000);
+  // A third of the 130 dollars for suppliers goes to the treasury on top
+  expect(revenue?.total).toBeCloseTo(1030 + 120 + 130 / 3);
+});
+
+it('needs no such wait for a deposit where nobody has ever borrowed', () => {
+  const unused = {
+    ...reserve(0, 1030),
+    lifetimeSuppliersInterestEarned: '0',
+    reserveFactor: '5000',
+  };
+  // Whether the reserve that has booked the interest still has loans or not
+  for (const perSecond of [8, 0]) {
+    const Reserve = [reserve(perSecond, 1030), reserve(1, 990), unused];
+    const news = {
+      ...indexer,
+      ProtocolStats_by_pk: stats(100, 990, 1030),
+      Reserve,
+    };
+    expect(parseRevenue(api, news, 1_030_000)?.total).toBeCloseTo(1180);
+  }
+});
+
+it('accepts a new reserve, which has no price before its first event', () => {
+  const Reserve = [...indexer.Reserve, { ...reserve(0, 0), priceInUsd: 0 }];
+  expect(parseRevenue(api, { ...indexer, Reserve }, 1_010_000)).toEqual(
+    parseRevenue(api, indexer, 1_010_000),
+  );
 });
 
 it('accepts numbers sent as strings', () => {
@@ -99,18 +208,50 @@ it.each([
   ['a null total', api, indexerWith(100, null)],
   ['a zero total', api, indexerWith(0, 0)],
   ['a negative total', api, indexerWith(100, -900)],
+  ['an indexer that knows less than the API', newApi(100, 50), indexer],
   ['a malformed total', api, indexerWith(100, '12invalid')],
   ['a blank total', api, indexerWith('', 900)],
   ['no reserves', api, { ...indexer, Reserve: [] }],
+  ['no claims', api, { ...indexer, MintedToTreasury: undefined }],
+  ['reserves that are no list', api, { ...indexer, Reserve: {} }],
   ['no debt', api, { ...indexer, Reserve: [reserve(0, 1000)] }],
   [
     'a reserve without a price',
     api,
     { ...indexer, Reserve: [{ ...reserve(4, 1000), priceInUsd: null }] },
   ],
+  [
+    'debt without a price',
+    api,
+    {
+      ...indexer,
+      Reserve: [{ ...reserve(4, 1000), priceInUsd: 0 }, reserve(1, 990)],
+    },
+  ],
+  [
+    'a debt that is too large to calculate with',
+    api,
+    {
+      ...indexer,
+      Reserve: [{ ...reserve(4, 1000), decimals: 0, totalScaledDebt: '1e308' }],
+    },
+  ],
 ])('rejects %s', (_name, apiAnswer, indexerAnswer) => {
   expect(parseRevenue(apiAnswer, indexerAnswer, 1_010_000)).toBeNull();
 });
+
+// Else the total would be below zero, zero, and slightly too low
+it.each([100, 135, 899])(
+  'rejects suppliers with %d dollars who had 900 before',
+  (suppliers) => {
+    const news = {
+      ...indexer,
+      ProtocolStats_by_pk: stats(100, suppliers, 1030),
+      Reserve: [reserve(4, 1030)],
+    };
+    expect(parseRevenue(api, news, 1_030_000)).toBeNull();
+  },
+);
 
 it('rejects an indexer that is over a day behind', () => {
   const day = 86_400;
@@ -118,8 +259,10 @@ it('rejects an indexer that is over a day behind', () => {
   expect(parseRevenue(api, indexer, (1001 + day) * 1000)).toBeNull();
 });
 
-it('never counts back for a clock that runs behind', () => {
-  expect(parseRevenue(api, indexer, 900_000)?.total).toBeCloseTo(1020);
+it('never counts back or waits for a clock that runs behind', () => {
+  const behind = parseRevenue(api, indexer, 900_000);
+  expect(behind?.total).toBeCloseTo(1020);
+  expect(behind && revenueAt(behind, 901_000)).toBeCloseTo(1025);
   const revenue = { total: 305, perSecond: 0.2, updatedAt: 1100 };
   expect(revenueAt(revenue, 1_000_000)).toBe(305);
 });
@@ -141,11 +284,30 @@ it('goes on at half the pace until a lower total has caught up', () => {
   expect(nextShown(last, revenue, 111_000).amount).toBe(1022);
 });
 
-it('drops a number that is over a day ahead', () => {
+it('keeps its number when the pace falls too', () => {
+  const revenue = { total: 1000, perSecond: 0.000001, updatedAt: 100 };
+  const last = { amount: 1005, at: 100_000 };
+  expect(nextShown(last, revenue, 100_000).amount).toBe(1005);
+});
+
+it('drops a number that is over 1% ahead', () => {
   const revenue = { total: 1000, perSecond: 2, updatedAt: 100 };
-  const ahead = 2 * 86_400;
   const next = (amount: number) =>
     nextShown({ amount, at: 100_000 }, revenue, 100_000).amount;
-  expect(next(999 + ahead)).toBe(999 + ahead);
-  expect(next(1000 + ahead)).toBe(1000);
+  expect(next(1009)).toBe(1009);
+  expect(next(1010)).toBe(1010);
+  expect(next(1011)).toBe(1000);
+});
+
+it('does not run over 1% ahead by its own count, where it would drop next', () => {
+  const revenue = { total: 1000, perSecond: 0.04, updatedAt: 400 };
+  // Half the pace for five minutes would add 6 dollars
+  let shown = { amount: 1005, at: 100_000 };
+  for (const now of [400_000, 400_016, 700_000]) {
+    const next = nextShown(shown, revenue, now);
+    expect(next.amount).toBeGreaterThanOrEqual(shown.amount);
+    expect(next.amount).toBeLessThanOrEqual(revenueAt(revenue, now) * 1.01);
+    shown = next;
+  }
+  expect(shown.amount).toBeGreaterThan(1010);
 });

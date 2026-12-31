@@ -12,11 +12,32 @@ import { useUserbaseContext } from '@/lib/UserbaseContext';
 import { EventNames, trackEvent } from '@/utils/analytics';
 import { APP_URL, DISCORD_URL, DOCS_URL } from '@/utils/links';
 
+// With shorter ranks for phones, where all four share a row
 const GROUPS = [
-  { winners: 50, ranks: 'Ranks 1 to 100', color: '#ffd98a' },
-  { winners: 25, ranks: 'Ranks 101 to 200', color: '#ff9fd6' },
-  { winners: 15, ranks: 'Ranks 201 to 300', color: '#b58cff' },
-  { winners: 10, ranks: 'Rank 301 and below', color: '#7fc4ff' },
+  {
+    winners: 50,
+    ranks: 'Ranks 1 to 100',
+    short: 'Ranks\n1–100',
+    color: '#ffd98a',
+  },
+  {
+    winners: 25,
+    ranks: 'Ranks 101 to 200',
+    short: 'Ranks\n101–200',
+    color: '#ff9fd6',
+  },
+  {
+    winners: 15,
+    ranks: 'Ranks 201 to 300',
+    short: 'Ranks\n201–300',
+    color: '#b58cff',
+  },
+  {
+    winners: 10,
+    ranks: 'Rank 301 and below',
+    short: 'Rank\n301+',
+    color: '#7fc4ff',
+  },
 ];
 
 const FOOTER_LINKS = [
@@ -66,7 +87,9 @@ function MoonCountdown() {
       aria-hidden={!countdown}
       className={`absolute inset-0 flex flex-col items-center justify-center text-center transition-opacity duration-500 ${countdown ? '' : 'opacity-0'}`}
     >
-      <p className='text-lg leading-[1.4] font-semibold'>Next full moon in</p>
+      <p className='leading-[1.4] font-semibold md:text-lg'>
+        Next full moon in
+      </p>
       <p className='font-cinzel mt-0.5 text-[clamp(50px,7vw,88px)] leading-none'>
         {countdown?.value ?? 0}
       </p>
@@ -97,7 +120,7 @@ const MoonBloom = () => (
 );
 
 const WinnersMoon = ({ group }: { group: number | null }) => (
-  <div className='relative mx-auto mt-8.5 aspect-square w-full max-w-155'>
+  <div className='relative mx-auto mt-5 aspect-square w-full max-w-78 md:mt-8.5 md:max-w-155'>
     <MoonGlow />
     <svg
       role='img'
@@ -161,12 +184,12 @@ export default function LeaderboardSection() {
       />
       <div className='absolute inset-0 bg-[linear-gradient(#040211,rgba(4,2,17,0.2)_24%,rgba(4,2,17,0.1)_48%,rgba(4,2,17,0.72)_74%,#040211)]' />
 
-      <div className='relative mx-auto max-w-7xl px-5 pt-32.5 pb-8.5 text-center'>
+      <div className='relative mx-auto max-w-7xl px-5 pt-14 pb-8.5 text-center md:pt-32.5'>
         <FadeInWhenVisible y={20}>
           <SectionHeading className='mx-auto max-w-225 text-center'>
             100 winners every full moon
           </SectionHeading>
-          <p className='mx-auto mt-4 max-w-135 text-xl leading-[1.4]'>
+          <p className='mx-auto mt-4 max-w-135 text-lg leading-[1.4] md:text-xl'>
             Supply, borrow, lock DUST or provide liquidity and you climb the
             leaderboard. When the moon is full, 100 wallets win{' '}
             <strong>500 veDUST each</strong>.
@@ -175,19 +198,19 @@ export default function LeaderboardSection() {
 
         <WinnersMoon group={group} />
 
-        <h3 className='font-cinzel mt-6.5 text-[28px] leading-[1.15] font-normal text-balance uppercase'>
+        <h3 className='font-cinzel mt-4 text-[22px] leading-[1.15] font-normal text-balance uppercase md:mt-6.5 md:text-[28px]'>
           You don’t have to be at the top
         </h3>
-        <p className='mx-auto mt-2 mb-6 max-w-125 text-lg leading-[1.4]'>
+        <p className='mx-auto mt-2 mb-4 max-w-125 leading-[1.4] text-balance md:mb-6 md:text-lg'>
           Half the prizes go to the first 100. The other half are drawn from
           everyone below them.
         </p>
         <div
           role='group'
           aria-label='Winners by leaderboard rank'
-          className='mx-auto grid max-w-245 grid-cols-2 gap-3.5 md:grid-cols-4'
+          className='mx-auto grid max-w-245 grid-cols-4 gap-2 md:gap-3.5'
         >
-          {GROUPS.map(({ winners, ranks, color }, index) => (
+          {GROUPS.map(({ winners, ranks, short, color }, index) => (
             <button
               key={ranks}
               type='button'
@@ -195,27 +218,32 @@ export default function LeaderboardSection() {
               aria-pressed={group === index}
               onClick={() => toggleGroup(index)}
               // A raised key, lit from above in its color, that sinks when pressed
-              className={`cursor-pointer rounded-[18px] border bg-[radial-gradient(110%_80%_at_50%_0%,color-mix(in_srgb,var(--group)_20%,transparent),transparent_75%),linear-gradient(#2a1262,#12072f)] px-4.5 pt-5 pb-5.5 text-base leading-[1.35] font-medium transition duration-150 ease-out hover:brightness-120 active:translate-y-0.75 active:shadow-[inset_0_3px_8px_rgba(3,0,16,0.55),0_1px_0_#2b1560] motion-reduce:transition-none ${
+              className={`cursor-pointer rounded-[14px] border bg-[radial-gradient(110%_80%_at_50%_0%,color-mix(in_srgb,var(--group)_20%,transparent),transparent_75%),linear-gradient(#2a1262,#12072f)] px-1 pt-3 pb-3 text-sm leading-[1.35] font-medium transition duration-150 ease-out hover:brightness-120 active:translate-y-0.75 active:shadow-[inset_0_3px_8px_rgba(3,0,16,0.55),0_1px_0_#2b1560] motion-reduce:transition-none md:rounded-[18px] md:px-4.5 md:pt-5 md:pb-5.5 md:text-base ${
                 group === index
                   ? 'translate-y-0.5 border-(--group) shadow-[inset_0_3px_8px_rgba(3,0,16,0.55),0_2px_0_#2b1560]'
                   : 'border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_0_#2b1560,0_12px_22px_rgba(3,0,16,0.45)]'
               }`}
               style={{ '--group': color } as CSSProperties}
             >
-              <span className='font-cinzel block text-5xl leading-none text-(--group) [text-shadow:0_0_22px_color-mix(in_srgb,var(--group)_45%,transparent)]'>
+              <span className='font-cinzel block text-[32px] leading-none text-(--group) [text-shadow:0_0_22px_color-mix(in_srgb,var(--group)_45%,transparent)] md:text-5xl'>
                 {winners}
               </span>
               <span className='mt-1 block'>winners</span>
-              <strong className='mt-2.5 block text-[17px]'>{ranks}</strong>
+              <strong className='mt-1.5 block whitespace-pre max-[345px]:text-[13px] md:hidden'>
+                {short}
+              </strong>
+              <strong className='mt-2.5 hidden text-[17px] md:block'>
+                {ranks}
+              </strong>
             </button>
           ))}
         </div>
-        <p className='mx-auto mt-5.5 max-w-140 text-base leading-[1.4] text-[#d9d0ee]'>
+        <p className='mx-auto mt-4.5 max-w-140 text-[15px] leading-[1.4] text-[#d9d0ee] md:mt-5.5 md:text-base'>
           Each group’s winners are drawn at random, weighted by activity. More
           activity means better odds, never a guarantee.
         </p>
 
-        <div className='mt-8.5 flex flex-wrap items-center justify-center gap-x-7 gap-y-3.5'>
+        <div className='mt-8.5 flex flex-wrap items-center justify-center gap-x-7 gap-y-3.5 max-md:mt-6'>
           <ActionButton
             text='See the leaderboard'
             href={`${APP_URL}leaderboard`}
@@ -239,7 +267,7 @@ export default function LeaderboardSection() {
           </a>
         </div>
 
-        <footer className='flex flex-wrap justify-center gap-x-9 pt-22.5'>
+        <footer className='flex flex-wrap justify-center gap-x-9 pt-9 md:pt-22.5'>
           {FOOTER_LINKS.map(({ label, href }) => (
             <Link
               key={label}

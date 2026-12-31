@@ -3,6 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 
 import SmoothScroll from '@/components/SmoothScroll';
+import { PixieDust } from '@/components/ui/PixieDust';
 import { UserbaseProvider } from '@/lib/UserbaseContext';
 import { SITE_URL } from '@/utils/links';
 
@@ -67,6 +68,7 @@ export default function RootLayout({
         <UserbaseProvider>
           <SmoothScroll>
             {children}
+            <PixieDust />
             <SpeedInsights />
             <Analytics />
           </SmoothScroll>

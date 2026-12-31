@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import '@/app/globals.css';
@@ -24,6 +24,8 @@ let pile: {
   top: number;
   opacity: number;
   covered: number;
+  /** The snow's height over the top of the ledge, from left to right */
+  heights: number[];
 };
 /** The heights of the curve being drawn, which only piles have */
 let curve: number[] = [];
@@ -36,13 +38,16 @@ const nextFrames = async (count = 3) => {
 };
 
 /** Shows snow on one ledge and waits until it can be brushed. */
-async function startSnow(position: 'fixed' | 'absolute' = 'fixed') {
+async function startSnow(
+  position: 'fixed' | 'absolute' = 'fixed',
+  width = 300,
+) {
   const { container } = render(
     <div style={{ height: 4000 }}>
       <div
         data-snow-ledge
         className={position}
-        style={{ position, left: LEFT, top: TOP, width: 300, height: 60 }}
+        style={{ position, left: LEFT, top: TOP, width, height: 60 }}
       />
       <Snow />
     </div>,
@@ -128,6 +133,7 @@ beforeEach(() => {
       canvas: this.canvas,
       top: (y * this.canvas.clientHeight) / this.canvas.height,
       opacity: this.globalAlpha,
+      heights: curve.map((top) => line[3] - top),
       covered: curve.filter((top) => line[3] - top > 0.1).length / curve.length,
     };
     return createLinearGradient.apply(this, line);
@@ -200,6 +206,68 @@ it('fades the snow with the button that it lies on', async () => {
   await nextFrames();
   expect(pile.opacity).toBeGreaterThan(0);
   expect(pile.opacity).toBeLessThanOrEqual(0.25);
+});
+
+it('rolls a bigger ball where there is more snow', async () => {
+  await startSnow('fixed', 300);
+  stroke(20, 250);
+  await nextFrames(1);
+  const [small] = balls;
+  cleanup();
+  balls = [];
+
+  await startSnow('fixed', 1200);
+  stroke(20, 1100);
+  await nextFrames(1);
+  expect(balls[0].r).toBeGreaterThan(small.r * 1.5);
+});
+
+it('makes a ball as big as all the snow it has gathered', async () => {
+  await startSnow();
+  vi.spyOn(Math, 'random').mockReturnValue(0.999); // No new snow meanwhile
+  await nextFrames(2);
+  const snowLeft = () => pile.heights.reduce((sum, x) => sum + x, 0) * 3;
+  const before = snowLeft();
+  stroke(20, 200);
+  await nextFrames(1);
+  const gathered = before - snowLeft();
+  expect(balls[0].r).toBeCloseTo(Math.sqrt(gathered / Math.PI) * 0.9, 1);
+});
+
+it('picks up the snow under a big ball, not only at the pointer', async () => {
+  await startSnow('fixed', 1200);
+  stroke(20, 900);
+  await nextFrames(1);
+  const [ball] = balls;
+  expect(ball.r).toBeGreaterThan(25);
+  const column = Math.round((ball.x - LEFT) / 3);
+  expect(pile.heights[column]).toBeLessThan(1);
+});
+
+it('makes a heap where a ball lands, which can be rolled up again', async () => {
+  await startSnow();
+  const upper = document.querySelector<HTMLElement>('[data-snow-ledge]');
+  const lower = upper?.cloneNode() as HTMLElement;
+  // Its left part lies to the right of the upper one
+  lower.style.left = `${LEFT + 200}px`;
+  lower.style.top = `${TOP + 250}px`;
+  upper?.after(lower);
+  await new Promise((done) => setTimeout(done, 500));
+  expect(Math.max(...pile.heights)).toBeLessThan(11);
+
+  stroke(20, 250);
+  await nextFrames(1);
+  expect(balls).toHaveLength(1);
+  await vi.waitFor(() => expect(balls).toHaveLength(0), { timeout: 3000 });
+  await nextFrames(10);
+  expect(Math.max(...pile.heights)).toBeGreaterThan(20);
+
+  // Along the edge, so below the surface of the heap
+  for (let x = 10; x <= 280; x += 5) {
+    point('pointermove', 200 + x, { clientY: TOP + 247 });
+  }
+  await nextFrames(1);
+  expect(Math.max(...pile.heights.slice(0, 60))).toBeLessThan(6);
 });
 
 it('leaves the ball with the first of two fingers', async () => {
@@ -332,6 +400,28 @@ it('snows on when winter comes back while its snow still falls', async () => {
   expect(canvas?.width).toBeGreaterThan(0);
   expect(pile.covered).toBeGreaterThan(0.9);
 });
+
+it.each(['less motion', 'another page'])(
+  'stops at once for %s, even while its last snow falls',
+  async (reason) => {
+    const query = Object.assign(new EventTarget(), { matches: false });
+    vi.spyOn(window, 'matchMedia').mockReturnValue(query as MediaQueryList);
+    const canvas = await startSnow();
+    act(toggleWinter);
+    await nextFrames();
+    expect(canvas?.width).toBeGreaterThan(0);
+
+    if (reason === 'another page') {
+      cleanup();
+    } else {
+      query.matches = true;
+      act(() => {
+        query.dispatchEvent(new Event('change'));
+      });
+    }
+    expect(canvas?.width).toBe(0);
+  },
+);
 
 it('shows nothing of the snow that falls below the screen', async () => {
   await startSnow();

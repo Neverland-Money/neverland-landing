@@ -6,29 +6,36 @@ import { useWrappedPhase } from './wrapped';
 export const WINTER_OFF_KEY = 'neverland-winter-2026:off';
 
 const listeners = new Set<() => void>();
-/** Stands in for blocked storage, so the choice lasts for this visit. */
-let isOffForVisit = false;
+/** The choice for this visit, when storage is blocked or full. */
+let isOffForVisit: boolean | null = null;
 
 function isTurnedOff() {
+  if (isOffForVisit !== null) return isOffForVisit;
   try {
     return localStorage.getItem(WINTER_OFF_KEY) !== null;
   } catch {
-    return isOffForVisit;
+    return false;
   }
 }
 
 function subscribe(listener: () => void) {
+  const followOtherTab = ({ key }: StorageEvent) => {
+    // No key means that all of the storage was cleared
+    if (key !== null && key !== WINTER_OFF_KEY) return;
+    isOffForVisit = null;
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener('storage', listener); // From other tabs
+  window.addEventListener('storage', followOtherTab);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener('storage', listener);
+    window.removeEventListener('storage', followOtherTab);
   };
 }
 
 /**
  * The winter theme, which lasts as long as Wrapped does: falling snow, the snow
- * on buttons and cards, and the snow on the hero's mountain.
+ * on buttons and cards, and the snow and ice over the hero's picture.
  */
 export function useWinter() {
   const isSeason = useWrappedPhase() !== 'off';
@@ -37,12 +44,13 @@ export function useWinter() {
 }
 
 export function toggleWinter() {
-  isOffForVisit = !isTurnedOff();
+  const isOff = !isTurnedOff();
   try {
-    if (isOffForVisit) localStorage.setItem(WINTER_OFF_KEY, '1');
+    if (isOff) localStorage.setItem(WINTER_OFF_KEY, '1');
     else localStorage.removeItem(WINTER_OFF_KEY);
+    isOffForVisit = null;
   } catch {
-    // Blocked storage: see above.
+    isOffForVisit = isOff;
   }
   for (const listener of listeners) listener();
 }

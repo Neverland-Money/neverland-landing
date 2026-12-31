@@ -4,13 +4,16 @@
  */
 const PATIENCE = 30_000;
 
-/** Fetches JSON, and rejects when the answer is an error or comes too late. */
+/**
+ * Fetches public JSON without cookies, and rejects when the answer is an error
+ * or comes too late.
+ */
 export async function fetchJson(
   url: string,
-  init?: Omit<RequestInit, 'signal'>,
+  init?: Omit<RequestInit, 'credentials' | 'signal'>,
 ) {
   const signal = AbortSignal.timeout(PATIENCE);
-  const response = await fetch(url, { ...init, signal });
+  const response = await fetch(url, { ...init, credentials: 'omit', signal });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
 }

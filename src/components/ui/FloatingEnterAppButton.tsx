@@ -22,9 +22,10 @@ export function FloatingEnterAppButton() {
     const hero = document.getElementById('hero');
     if (!hero) return;
 
-    // Past means out of the lowest 30% of the window, however short that is
+    // Past means out of the lowest 30% of the window, however short that is.
+    // Browsers take this percentage from its height, although the spec does not.
     const observer = new IntersectionObserver(
-      ([entry]) => setIsPastHero(!entry.isIntersecting),
+      (news) => setIsPastHero(!news[news.length - 1].isIntersecting),
       { rootMargin: '-70% 0px 0px' },
     );
     observer.observe(hero);

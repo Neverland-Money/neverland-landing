@@ -21,6 +21,9 @@ export default function Home() {
       <SectionTracker sectionId='hero' sectionName='Hero Section'>
         <HeroSection />
       </SectionTracker>
+      {/* Version 1 had sections called partners and contact. Old links to them
+          lead to the same places as /partners and /contact */}
+      <div id='partners' />
       <SectionTracker sectionId='info' sectionName='Info Grid Section'>
         <InfoGridSection />
       </SectionTracker>
@@ -42,6 +45,7 @@ export default function Home() {
       <SectionTracker sectionId='profiles' sectionName='Profiles Section'>
         <ProfilesSection />
       </SectionTracker>
+      <div id='contact' className='scroll-mt-20' />
       <SectionTracker sectionId='leaderboard' sectionName='Leaderboard Section'>
         <LeaderboardSection />
       </SectionTracker>

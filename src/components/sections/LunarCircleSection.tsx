@@ -26,12 +26,12 @@ const MOON_GLOW_STYLE = {
 
 // How far each ring slides out from the center: up and down on phones, sideways from md up
 const PHONE_RINGS = [
-  { offset: '- 300px', delay: 0.1 },
-  { offset: '- 200px', delay: 0.3 },
-  { offset: '- 100px', delay: 0.5 },
-  { offset: '+ 100px', delay: 0.5 },
-  { offset: '+ 200px', delay: 0.3 },
-  { offset: '+ 300px', delay: 0.1 },
+  { offset: '- 240px', delay: 0.1 },
+  { offset: '- 160px', delay: 0.3 },
+  { offset: '- 80px', delay: 0.5 },
+  { offset: '+ 80px', delay: 0.5 },
+  { offset: '+ 160px', delay: 0.3 },
+  { offset: '+ 240px', delay: 0.1 },
 ];
 
 const OUTER = {
@@ -112,7 +112,7 @@ export default function LunarCircleSection() {
     ? `$${formatTvl(totalRevenueUsd)}`
     : '$00.0M';
   return (
-    <section className='relative h-242 overflow-hidden md:min-h-screen'>
+    <section className='relative h-196 overflow-hidden md:h-242 md:min-h-screen'>
       {/* Background image */}
       <div className='absolute inset-0'>
         <Image
@@ -131,12 +131,12 @@ export default function LunarCircleSection() {
             'radial-gradient(80% 50% at 50% 50%, rgba(31, 18, 95, 0.00) 60%, #050212 99.04%)',
         }}
       />
-      <div className='relative z-10 flex h-full items-center justify-center px-4 py-20 md:min-h-screen'>
+      <div className='relative z-10 flex h-full items-center justify-center px-4 md:min-h-screen md:py-20'>
         <div className='w-full max-w-360'>
           {/* Mobile: Stats above and below moon layout */}
-          <div className='flex h-200 flex-col items-center justify-between md:hidden'>
+          <div className='flex h-168 flex-col items-center justify-between md:hidden'>
             {/* Stats above moon - each on own row */}
-            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6 pt-16'>
+            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6'>
               {/* Total Deposits - Left aligned */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -295,7 +295,7 @@ export default function LunarCircleSection() {
             </div>
 
             {/* Stats below moon - each on own row */}
-            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6 pb-16'>
+            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6'>
               {/* Active Users - Left aligned */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}

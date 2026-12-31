@@ -30,7 +30,7 @@ const SecurityCard = ({
 }: SecurityCardProps) => (
   <article
     data-snow-ledge
-    className={`relative flex min-h-102.5 items-center justify-center overflow-hidden rounded-2xl border border-[#402262] text-center ${background}`}
+    className={`relative flex items-center justify-center overflow-hidden rounded-2xl border border-[#402262] text-center md:min-h-102.5 ${background}`}
   >
     <Image
       src='/assets/images/features/frame-wide.webp'
@@ -39,7 +39,7 @@ const SecurityCard = ({
       sizes='(max-width: 1023px) 100vw, 600px'
       className={`object-fill ${flipFrame ? '-scale-x-100' : ''}`}
     />
-    <div className='relative max-w-112 px-8.5 py-16'>
+    <div className='relative max-w-md px-8.5 py-13 md:py-16'>
       {symbol}
       <h3 className='font-cinzel mt-2.5 text-[26px] leading-[1.15] font-normal text-balance uppercase'>
         {title}
@@ -93,18 +93,18 @@ const ClockFace = () => (
 
 export default function SecuritySection() {
   return (
-    <section className='mx-auto max-w-7xl px-5 pt-27.5 pb-30'>
+    <section className='mx-auto max-w-7xl px-5 py-14 md:pt-27.5 md:pb-30'>
       <FadeInWhenVisible y={20}>
         <SectionHeading className='mx-auto max-w-134.75 text-center'>
           Lost Boys’ Safeguard
         </SectionHeading>
-        <p className='mx-auto mt-3 mb-20 max-w-81.5 text-center text-lg leading-[1.4]'>
+        <p className='mx-auto mt-3 mb-9 max-w-81.5 text-center text-lg leading-[1.4] md:mb-20'>
           Our smart contracts have undergone rigorous audits to ensure the
           highest level of security
         </p>
       </FadeInWhenVisible>
       <FadeInWhenVisible y={20} amount={0.05}>
-        <div className='grid gap-10 lg:grid-cols-2'>
+        <div className='grid gap-5 md:gap-10 lg:grid-cols-2'>
           <SecurityCard
             title='Audit reports'
             href={AUDITS_URL}
@@ -138,7 +138,7 @@ export default function SecuritySection() {
             flipFrame
             symbol={<ClockFace />}
           >
-            Governance changes to the main market wait on-chain for at least 24
+            Governance changes to the main market wait on chain for at least 24
             hours before they take effect. That minimum is written into the
             contract.
           </SecurityCard>

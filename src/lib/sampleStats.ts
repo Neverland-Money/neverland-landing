@@ -44,7 +44,8 @@ export function getDevelopmentStats(mode = process.env.NODE_ENV) {
 
 /**
  * Counts like the live page, at the same pace and also after a reload, but from
- * a made-up total.
+ * a made-up total. It starts a little above the sample, because the indexer's
+ * total at the start lacks what was not booked yet.
  */
 export async function fetchSampleRevenue(
   sampleTotal: string,

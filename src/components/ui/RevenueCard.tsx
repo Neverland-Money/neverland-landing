@@ -6,11 +6,11 @@ import { useInView } from 'react-intersection-observer';
 import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import { BlurredLoadingText } from '@/components/ui/BlurredLoadingText';
 import {
+  isRecent,
   type LiveRevenue,
   nextShown,
   type ShownRevenue,
 } from '@/lib/liveRevenue';
-import { formatNumber } from '@/lib/UserbaseContext';
 
 /** Keeps the amount for this tab, so that a reload never shows less. */
 const SHOWN_KEY = 'neverland-revenue:shown';
@@ -23,7 +23,10 @@ const formatter = new Intl.NumberFormat('en-US', {
 
 function recallAmount() {
   try {
-    return Number(sessionStorage.getItem(SHOWN_KEY));
+    const { amount, updatedAt } = JSON.parse(
+      sessionStorage.getItem(SHOWN_KEY) ?? '{}',
+    );
+    return amount && isRecent({ updatedAt }, Date.now()) ? Number(amount) : 0;
   } catch {
     return 0; // Blocked storage: a reload starts from the latest total
   }
@@ -80,13 +83,16 @@ function RevenueTicker({ revenue }: { revenue: LiveRevenue }) {
         const box = node.children[i];
         if (box.textContent !== text[i]) box.textContent = text[i];
       }
+      // Screen readers find the same dollars here, but their changes are not
+      // announced: a number that always rises would keep interrupting them
+      const spoken = spokenRef.current;
+      const [dollars] = text.split('.');
+      if (spoken && spoken.textContent !== dollars) {
+        spoken.textContent = dollars;
+      }
     };
 
     paint();
-    // Screen readers get the same amount, but not its constant changes
-    if (spokenRef.current && shown.current) {
-      spokenRef.current.textContent = `$${formatNumber(Math.floor(shown.current.amount))}`;
-    }
     if (!isCounting) return;
 
     let frame = requestAnimationFrame(function tick() {
@@ -98,9 +104,17 @@ function RevenueTicker({ revenue }: { revenue: LiveRevenue }) {
 
   useEffect(() => {
     const remember = () => {
+      // Without answers for a day, it may have counted far too fast. The next
+      // answer starts afresh instead of waiting for the total to catch up.
+      if (!isRecent(revenue, Date.now())) shown.current = null;
       if (!shown.current) return;
+      const { amount } = shown.current;
+      const { updatedAt } = revenue;
       try {
-        sessionStorage.setItem(SHOWN_KEY, String(shown.current.amount));
+        sessionStorage.setItem(
+          SHOWN_KEY,
+          JSON.stringify({ amount, updatedAt }),
+        );
       } catch {
         // Blocked storage, see recallAmount
       }
@@ -110,7 +124,7 @@ function RevenueTicker({ revenue }: { revenue: LiveRevenue }) {
       window.removeEventListener('pagehide', remember);
       remember();
     };
-  }, []);
+  }, [revenue]);
 
   return (
     <>

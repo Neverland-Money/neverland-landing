@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import {
+  addHeap,
   addSnow,
   brushSnow,
   createSnowPile,
@@ -60,6 +61,38 @@ it('softens the steep sides of a gap without losing snow', () => {
 
   expect(total(pile)).toBeCloseTo(before.total, 2);
   expect(steepest(pile)).toBeLessThan(1.8);
+});
+
+it('heaps up a snowball higher than flakes ever do, without losing snow', () => {
+  const pile = createSnowPile(400, 28);
+  fillSnow(pile, 1);
+  const before = total(pile);
+  const flat = surfaceAt(pile, 200);
+  addHeap(pile, 200, 900);
+  expect(total(pile) - before).toBeCloseTo(300, 0); // Columns are 3 wide
+  for (let i = 0; i < 200; i++) settleSnow(pile);
+  expect(total(pile) - before).toBeCloseTo(300, 0);
+  expect(flat - surfaceAt(pile, 200)).toBeGreaterThan(12);
+  expect(surfaceAt(pile, 40)).toBeGreaterThan(-11);
+});
+
+it('keeps a heap when more flakes land on it', () => {
+  const pile = createSnowPile(400, 28);
+  fillSnow(pile, 1);
+  addHeap(pile, 200, 900);
+  const top = surfaceAt(pile, 200);
+  addSnow(pile, 200, 7);
+  expect(surfaceAt(pile, 200)).toBe(top);
+});
+
+it('limits a heap, and leaves steep corners bare', () => {
+  const pile = createSnowPile(120, 28);
+  for (let i = 0; i < 20; i++) {
+    addHeap(pile, 10, 5000);
+    settleSnow(pile);
+  }
+  expect(Math.max(...pile.depth)).toBeLessThan(55);
+  expect(surfaceAt(pile, 0)).toBe(28);
 });
 
 it('finds the same snow when its element is shown narrower or wider', () => {

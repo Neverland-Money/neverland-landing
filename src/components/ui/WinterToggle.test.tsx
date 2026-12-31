@@ -80,10 +80,13 @@ it('follows a choice made in another tab', () => {
   expect(isPressed()).toBe(false);
 });
 
-it('still works when the browser blocks storage', () => {
-  for (const name of ['getItem', 'setItem', 'removeItem'] as const) {
+it.each([
+  { problem: 'is blocked', failing: ['getItem', 'setItem', 'removeItem'] },
+  { problem: 'is full', failing: ['setItem'] },
+] as const)('still works when storage $problem', ({ failing }) => {
+  for (const name of failing) {
     vi.spyOn(Storage.prototype, name).mockImplementation(() => {
-      throw new Error('blocked');
+      throw new Error('Storage does not work');
     });
   }
   const { unmount } = render(<HomePage />);
@@ -96,6 +99,18 @@ it('still works when the browser blocks storage', () => {
   expect(isPressed()).toBe(false);
   act(toggleWinter);
   expect(isPressed()).toBe(true);
+
+  // Later choices from other tabs count, but not what else they store
+  vi.restoreAllMocks();
+  localStorage.setItem(WINTER_OFF_KEY, '1');
+  const store = (key: string) =>
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+  store('something-else');
+  expect(isPressed()).toBe(true);
+  store(WINTER_OFF_KEY);
+  expect(isPressed()).toBe(false);
 });
 
 it('leaves with the season', () => {

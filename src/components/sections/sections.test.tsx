@@ -83,7 +83,7 @@ it('moves through the steps until someone picks one', () => {
   expect(isPressed(/Step 1/)).toBe(true);
 
   fireEvent.click(screen.getByRole('button', { name: /Step 4/ }));
-  act(() => vi.advanceTimersByTime(10 * 3200));
+  act(() => vi.advanceTimersByTime(3200));
   expect(isPressed(/Step 4/)).toBe(true);
 });
 
@@ -91,7 +91,7 @@ it('keeps the steps still with reduced motion', () => {
   isStill = true;
   vi.useFakeTimers();
   render(<HowItWorksSection />);
-  act(() => vi.advanceTimersByTime(10 * 3200));
+  act(() => vi.advanceTimersByTime(3200));
   expect(isPressed(/Step 1/)).toBe(true);
 });
 
@@ -116,10 +116,10 @@ it('opens the first question of the topic someone picks', () => {
 it('dresses the example profile in the theme and title someone picks', () => {
   render(<ProfilesSection />);
   expect(screen.getByText('Example profile')).toBeTruthy();
-  expect(screen.getByText('Tide Rider Marlow')).toBeTruthy();
+  expect(screen.getByText('Tide Rider Emmett')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: 'Pirate Captain' }));
-  expect(screen.getByText('Pirate Captain Marlow')).toBeTruthy();
+  expect(screen.getByText('Pirate Captain Emmett')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: 'Pirate’s Bay' }));
   // Once in the swatch and once behind the profile

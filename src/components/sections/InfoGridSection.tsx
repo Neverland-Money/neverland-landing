@@ -79,7 +79,7 @@ function CharacterCard() {
     >
       <div className='px-7.5 pt-7.5'>
         <h3 className={`${CARD_TITLE} text-[32px]`}>
-          50 characters, one is yours
+          50 characters to collect
         </h3>
         <p className='mt-2.5 max-w-115 text-lg leading-[1.4] text-[#e4dbf7]'>
           Lock DUST and one of them arrives in your wallet as an NFT. It holds
@@ -126,7 +126,7 @@ export default function InfoGridSection() {
   return (
     <section
       id='about'
-      className='mx-auto w-full max-w-7xl px-5 pt-32.5 pb-37.5'
+      className='mx-auto w-full max-w-7xl px-5 py-14 md:pt-32.5 md:pb-37.5'
     >
       <FadeInWhenVisible y={20}>
         <div className='flex items-center justify-center gap-4.5'>
@@ -134,10 +134,10 @@ export default function InfoGridSection() {
           <SectionHeading>What is Neverland?</SectionHeading>
           <StarIcon className='hidden size-7 lg:block' />
         </div>
-        <p className='mx-auto mt-5.5 mb-19 max-w-137.5 text-center text-lg leading-[1.4]'>
+        <p className='mx-auto mt-4 mb-9 max-w-137.5 text-center text-lg leading-[1.4] md:mt-5.5 md:mb-19'>
           Neverland is a decentralized, non-custodial lending platform governed
           by the community through vote-escrow tokenomics, unlocking capital on
-          the high-performance Monad blockchain.
+          chain.
         </p>
       </FadeInWhenVisible>
 
@@ -187,14 +187,14 @@ export default function InfoGridSection() {
                     Both sides earn DUST
                   </h3>
                   <p className='mt-2.5 text-[17px] leading-[1.4] text-[#e4dbf7]'>
-                    Suppliers collect it. So do borrowers, in every market.
+                    Suppliers collect it. So do borrowers.
                   </p>
                 </div>
               </Card>
 
               <Card
                 maxAngle={12}
-                className='min-h-72.5 bg-linear-to-b from-[#1c0b4e] to-[#3a1290]'
+                className='flex min-h-72.5 flex-col bg-linear-to-b from-[#1c0b4e] to-[#3a1290]'
               >
                 <div className='px-6 py-6.5'>
                   <h3 className={`${CARD_TITLE} text-2xl`}>
@@ -211,9 +211,10 @@ export default function InfoGridSection() {
                     </Link>
                   </p>
                 </div>
+                {/* Whole, except in the low row of a wide screen */}
                 <div
                   aria-hidden='true'
-                  className='absolute -bottom-11.5 left-1/2 size-47.5 -translate-x-1/2'
+                  className='relative mx-auto mt-auto mb-6.5 size-47.5 shrink-0 xl:absolute xl:-bottom-11.5 xl:left-1/2 xl:mb-0 xl:-translate-x-1/2'
                 >
                   <Image
                     src='/assets/images/characters/lostboy-10.webp'

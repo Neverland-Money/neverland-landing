@@ -2,10 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import {
+  addHeap,
   addSnow,
   brushSnow,
   createSnowPile,
+  depthAt,
   fillSnow,
   type SnowPile,
   settleSnow,
@@ -24,7 +27,8 @@ const BUTTON = 'a, button';
 const REACH = 15; // Half the width that the pointer brushes clean
 const GRAVITY = 1400;
 const MIN_BALL = 4;
-const MAX_BALL = 17;
+/** Reached only where heaps add to the snow of a wide card */
+const MAX_BALL = 48;
 const MAX_POWDER = 600;
 /** A clump falls off for every so many pixels that tilting moves a corner */
 const SHAKE = 0.7;
@@ -71,6 +75,7 @@ type Ball = {
 type Roll = Ball & { area: number; direction: number; movedAt: number };
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+const ballArea = (radius: number) => Math.PI * radius * radius;
 const ballRadius = (area: number) =>
   Math.min(MAX_BALL, Math.sqrt(area / Math.PI) * 0.9);
 
@@ -280,7 +285,9 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
         continue;
       }
       const above = y - surfaceOn(ledge, along);
-      if (above < -REACH || above > 22) continue;
+      // Down to the edge under a heap, or a little below it
+      const depth = depthAt(ledge.pile, onPile(ledge, along));
+      if (above < -REACH || above > Math.max(22, depth)) continue;
       if (!ledge.inFront && isCovered(x, y)) continue;
 
       const area = brushSnow(
@@ -316,6 +323,13 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
       roll.movedAt = performance.now();
       roll.x = x + direction * (roll.r + 3);
       const under = roll.x - rect.left;
+      // A big ball reaches further ahead than the pointer
+      roll.area += brushSnow(
+        ledge.pile,
+        onPile(ledge, under),
+        onPile(ledge, roll.r),
+      );
+      roll.r = ballRadius(roll.area);
       roll.y = surfaceOn(ledge, under) - roll.r * 0.8;
       if (area > 12 && Math.random() < 0.3) puff(x, y, 1, ledge.inFront, vx);
       if (under < 0 || under > rect.width) drop();
@@ -438,10 +452,10 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
       ball.turn += (ball.vx / ball.r) * seconds;
       const ledge = fall > 0 && land(ball.x, ball.y + ball.r, fall, ball.from);
       if (ledge) {
-        addSnow(
+        addHeap(
           ledge.pile,
           onPile(ledge, ball.x - ledge.rect.left),
-          ball.r * ball.r,
+          ballArea(ball.r),
         );
         burst(ball);
         return false;
@@ -659,24 +673,20 @@ export function Snow() {
   const ground = useRef<HTMLCanvasElement>(null);
   const snow = useRef<ReturnType<typeof letItSnow>>(undefined);
   const { isSeason, isOn } = useWinter();
+  const isStill = useReducedMotion();
 
   useEffect(() => {
-    if (!isOn) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => {
-      snow.current?.stop(); // It may still be ending
-      snow.current =
-        calm.matches || !canvas.current || !ground.current
-          ? undefined
-          : letItSnow(canvas.current, ground.current);
-    };
-    update();
-    calm.addEventListener('change', update);
-    return () => {
-      calm.removeEventListener('change', update);
-      snow.current?.end();
-    };
-  }, [isOn]);
+    if (!isOn || isStill || !canvas.current || !ground.current) return;
+    snow.current?.stop(); // It may still be ending
+    snow.current = letItSnow(canvas.current, ground.current);
+    return () => snow.current?.end();
+  }, [isOn, isStill]);
+
+  // Its last snow may still fall when less motion is asked for, or on leaving
+  useEffect(() => {
+    if (isStill) snow.current?.stop();
+    return () => snow.current?.stop();
+  }, [isStill]);
 
   if (!isSeason) return null;
   return (
