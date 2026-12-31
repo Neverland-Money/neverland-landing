@@ -1,346 +1,415 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
 
+import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
-import { StarIcon } from '@/components/ui/StarIcon';
+import { SectionHeading, StarLetter } from '@/components/ui/SectionHeading';
+import { StarField } from '@/components/ui/StarField';
+import { EventNames, trackEvent } from '@/utils/analytics';
 
-const SupplyAssetsIcon = () => (
-  <Image
-    src='/assets/images/how-it-works/supply.svg'
-    alt=''
-    width={28}
-    height={28}
-    className='size-7'
-  />
-);
-const BorrowIcon = () => (
-  <Image
-    src='/assets/images/how-it-works/borrow.svg'
-    alt=''
-    width={28}
-    height={28}
-    className='size-7'
-  />
-);
-const GlobeIcon = () => (
-  <Image
-    src='/assets/images/how-it-works/globe.svg'
-    alt=''
-    width={28}
-    height={28}
-    className='size-7'
-  />
-);
+const STEP_TIME = 3200;
 
-export default function HowItWorksSection() {
-  const [activeStep, setActiveStep] = useState(1);
-  const [viewportWidth, setViewportWidth] = useState(0); // 0 until mounted
-  const mounted = viewportWidth > 0;
-  const isMobile = viewportWidth < 1024; // Below the lg breakpoint
-  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const timelineRef = useRef<HTMLDivElement>(null);
+interface Step {
+  title: string;
+  description: string;
+  /** Replaces the description in the list, which has no box for the vote. */
+  listDescription?: string;
+  image: string;
+  /** Medallions are finished pictures; the others get a dark plate behind them. */
+  plate?: 'round' | 'square';
+  /** Where the picture, its number and its text go in the 1200 by 860 diagram. */
+  picture: { left: number; top: number; size: number };
+  number: { left: number; top: number };
+  text: { left: number; top: number; width: number };
+}
 
-  // Read the width after mounting, to prevent a hydration mismatch. Every resize
-  // renders again, which is what moves the traveling icon to its step's new place
-  useEffect(() => {
-    const handleResize = () => setViewportWidth(window.innerWidth);
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+const STEPS: Step[] = [
+  {
+    title: 'Supply',
+    description:
+      'Deposit crypto and earn interest from borrowers. You can withdraw it later.',
+    image: '/assets/images/how-it-works/supply.webp',
+    picture: { left: 68, top: 42, size: 184 },
+    number: { left: 74, top: 62 },
+    text: { left: 10, top: 232, width: 300 },
+  },
+  {
+    title: 'Borrow',
+    description:
+      'Take a loan against it, with no fixed term. Keep your Health Factor above 1.',
+    image: '/assets/images/how-it-works/borrow.webp',
+    picture: { left: 68, top: 454, size: 184 },
+    number: { left: 74, top: 474 },
+    text: { left: 20, top: 642, width: 280 },
+  },
+  {
+    title: 'Earn DUST',
+    description:
+      'Supplying and borrowing both accrue DUST on top, for as long as you stay.',
+    image: '/assets/images/how-it-works/dust.webp',
+    plate: 'round',
+    picture: { left: 464, top: 270, size: 140 },
+    number: { left: 452, top: 256 },
+    text: { left: 394, top: 434, width: 280 },
+  },
+  {
+    title: 'Lock it',
+    description: 'From 28 days to forever. Your veDUST arrives as a character.',
+    listDescription:
+      'From 28 days to forever. Your veDUST arrives as a character, with a vote.',
+    image: '/assets/images/characters/pixie-1-sapphire-epic.webp',
+    plate: 'square',
+    picture: { left: 736, top: 250, size: 180 },
+    number: { left: 716, top: 230 },
+    text: { left: 696, top: 454, width: 260 },
+  },
+  {
+    title: 'Collect USDC',
+    description: 'A share of protocol revenue, every week.',
+    image: '/assets/images/how-it-works/collect.webp',
+    picture: { left: 990, top: 240, size: 184 },
+    number: { left: 1146, top: 256 },
+    text: { left: 972, top: 434, width: 220 },
+  },
+];
 
-  const steps = [
-    {
-      number: 1,
-      title: 'Supply Assets',
-      description:
-        "Deposit your crypto assets to Neverland's lending pools and earn interest and rewards passively.",
-      side: 'right',
-    },
-    {
-      number: 2,
-      title: 'Borrow Funds',
-      description:
-        'Unlock instant loans using your crypto assets as collateral, with no set repayment terms, low rates, and full liquidity access as long as your position remains healthy.',
-      side: 'left',
-    },
-    {
-      number: 3,
-      title: 'Earn Rewards',
-      description:
-        'Get DUST rewards for your activity. Supply, borrow, or engage with the platform and earn valuable tokens in return.',
-      side: 'right',
-    },
-    {
-      number: 4,
-      title: 'Governance',
-      description:
-        'Help shape the future of Neverland. Vote on proposals and play a key part in the decision-making process.',
-      side: 'left',
-    },
-  ];
+interface Trail {
+  label: string;
+  /** The step that lights this trail up. */
+  step: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  path: string;
+  arrow: string;
+}
 
-  const getCurrentTravelingIcon = () => {
-    switch (activeStep) {
-      case 1:
-        return <SupplyAssetsIcon />;
-      case 2:
-        return <BorrowIcon />;
-      case 3:
-        return <StarIcon />;
-      default:
-        return <GlobeIcon />;
-    }
-  };
+const TRAILS: Trail[] = [
+  {
+    label: 'From Supply to Borrow, as collateral',
+    step: 1,
+    left: 130,
+    top: 346,
+    width: 60,
+    height: 100,
+    path: 'M30 0V100',
+    arrow: 'M22 92L30 101L38 92',
+  },
+  {
+    label: 'From Supply to DUST',
+    step: 2,
+    left: 244,
+    top: 150,
+    width: 210,
+    height: 160,
+    path: 'M0 0C120 0 130 150 210 160',
+    arrow: 'M200 151L211 160L198 165',
+  },
+  {
+    label: 'From Borrow to DUST',
+    step: 2,
+    left: 244,
+    top: 370,
+    width: 210,
+    height: 190,
+    path: 'M0 190C120 190 130 10 210 0',
+    arrow: 'M198 -5L211 0L201 10',
+  },
+  {
+    label: 'From DUST to Lock',
+    step: 3,
+    left: 618,
+    top: 320,
+    width: 104,
+    height: 40,
+    path: 'M0 20H104',
+    arrow: 'M96 12L105 20L96 28',
+  },
+  {
+    label: 'From Lock to weekly USDC',
+    step: 4,
+    left: 930,
+    top: 320,
+    width: 70,
+    height: 40,
+    path: 'M0 20H70',
+    arrow: 'M62 12L71 20L62 28',
+  },
+  {
+    label: 'From Lock to your vote',
+    step: 3,
+    left: 806,
+    top: 126,
+    width: 40,
+    height: 92,
+    path: 'M20 92V0',
+    arrow: 'M12 8L20 -1L28 8',
+  },
+  {
+    label: 'From weekly USDC to your wallet',
+    step: 4,
+    left: 1062,
+    top: 126,
+    width: 40,
+    height: 126,
+    path: 'M20 126V0',
+    arrow: 'M12 8L20 -1L28 8',
+  },
+  {
+    label: 'From weekly USDC back to Borrow, repaying the loan',
+    step: 4,
+    left: 244,
+    top: 560,
+    width: 838,
+    height: 250,
+    path: 'M838 0C838 250 560 236 360 224C180 212 100 120 0 30',
+    arrow: 'M3 42L-1 29L12 32',
+  },
+];
 
-  const getStepPosition = (index: number): number => {
-    const stepEl = stepRefs.current[index];
-    const tlEl = timelineRef.current;
+// What the vote and the weekly USDC lead to
+const OUTCOMES = [
+  { text: 'Vote on what’s next', left: 736, top: 66, width: 180, height: 56 },
+  {
+    text: 'Keep it in your wallet',
+    left: 992,
+    top: 66,
+    width: 180,
+    height: 56,
+  },
+  {
+    text: 'Or let it repay your loan for you',
+    left: 500,
+    top: 752,
+    width: 270,
+    height: 60,
+  },
+];
 
-    // Fallback for initial positioning when DOM isn't ready
-    if (!stepEl || !tlEl) {
-      if (isMobile) {
-        // Calculate initial position for mobile
-        let cumulativeHeight = 0;
-        for (let i = 0; i < index; i++) {
-          const stepHeight = activeStep === i + 1 ? 300 : 80;
-          cumulativeHeight += stepHeight;
-        }
-        const targetStepHeight = activeStep === index + 1 ? 300 : 80;
-        cumulativeHeight += targetStepHeight / 4;
-        return cumulativeHeight - 40;
-      }
-      // Desktop fallback: estimate based on step index
-      return index * 240 + 120; // Approximate desktop spacing
-    }
+/** The thin line and the dots flowing along it. */
+const TRAIL_LINE = 'fill-none stroke-[#be8cff]/45 stroke-2';
+const TRAIL_DOTS =
+  'fill-none stroke-[#e9c8ff] stroke-4 [stroke-dasharray:0.1_15] [stroke-linecap:round] drop-shadow-[0_0_2px_#c04cff] motion-safe:animate-flow';
 
-    if (isMobile) {
-      // On mobile, calculate position based on known step heights
-      // instead of getBoundingClientRect since we have variable heights
-      let cumulativeHeight = 0;
+function getPictureStyle({ plate }: Step, isActive: boolean) {
+  if (!plate) {
+    return `rounded-full ${
+      isActive
+        ? 'drop-shadow-[0_0_16px_rgba(190,90,255,0.75)]'
+        : 'drop-shadow-[0_0_8px_rgba(114,0,214,0.35)]'
+    }`;
+  }
+  return `before:absolute before:-inset-2.5 before:rounded-[inherit] before:border before:bg-[#050212] before:transition-[box-shadow,border-color] before:duration-500 ${
+    plate === 'round' ? 'rounded-full' : 'rounded-[22px]'
+  } ${
+    isActive
+      ? 'before:border-[#d67bff] before:shadow-[0_0_26px_1px_rgba(177,60,255,0.5)]'
+      : 'before:border-[#530ee3] before:shadow-[0_0_16px_rgba(114,0,214,0.28)]'
+  }`;
+}
 
-      // Calculate cumulative height up to the target step
-      for (let i = 0; i < index; i++) {
-        // Each inactive step is 80px, active step is 300px
-        const stepHeight = activeStep === i + 1 ? 300 : 80;
-        cumulativeHeight += stepHeight;
-      }
+function Diagram({
+  activeStep,
+  onSelect,
+}: {
+  activeStep: number;
+  onSelect: (index: number) => void;
+}) {
+  return (
+    <div className='relative mx-auto mt-14 h-215 w-300 max-[1260px]:hidden'>
+      {TRAILS.map(({ label, step, path, arrow, ...box }) => (
+        <svg
+          key={label}
+          role='img'
+          aria-label={label}
+          viewBox={`0 0 ${box.width} ${box.height}`}
+          className={`pointer-events-none absolute overflow-visible transition-opacity duration-500 ${
+            activeStep === step ? '' : 'opacity-72'
+          }`}
+          style={box}
+        >
+          <path d={path} className={TRAIL_LINE} />
+          <path d={path} className={TRAIL_DOTS} />
+          <path
+            d={arrow}
+            className='fill-none stroke-[#e9c8ff] stroke-3 [stroke-linecap:round] [stroke-linejoin:round]'
+          />
+        </svg>
+      ))}
 
-      // Add a quarter of the target step height
-      const targetStepHeight = activeStep === index + 1 ? 300 : 80;
-      cumulativeHeight += targetStepHeight / 4;
-
-      // Apply a small offset for visual centering
-      return cumulativeHeight - 40;
-    }
-
-    // getBoundingClientRect() is always relative to the viewport,
-    // so subtract the timeline's top to get a container-relative value.
-    const stepRect = stepEl.getBoundingClientRect();
-    const tlRect = tlEl.getBoundingClientRect();
-
-    // Compute vertical center of the step, relative to the top of timelineRef
-    const midOfStep = stepRect.top + stepRect.height / 2 - tlRect.top;
-
-    // Desktop: use original offset
-    return midOfStep - 120;
-  };
-
-  // Snap activeStep to any step whose center crosses the viewport middle
-  useEffect(() => {
-    if (!mounted) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const idx = stepRefs.current.indexOf(
-              entry.target as HTMLDivElement,
-            );
-            if (idx !== -1) {
-              setActiveStep(idx + 1);
-            }
-          }
-        });
-      },
-      {
-        root: null,
-        // Mobile: Use smaller margin since steps are closer together
-        // Desktop: Use original larger margin
-        rootMargin: isMobile ? '-40% 0px -40% 0px' : '-50% 0px -50% 0px',
-        threshold: 0,
-      },
-    );
-
-    stepRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
-    const currentStepRefs = stepRefs.current;
-
-    return () => {
-      currentStepRefs.forEach((el) => {
-        if (el) observer.unobserve(el);
-      });
-    };
-  }, [mounted, isMobile]);
-
-  const renderTimelineStep = (step: (typeof steps)[0]) => {
-    const { number, title, description, side } = step;
-    const isActive = activeStep === number;
-
-    return (
-      // Mobile: Only active card, fixed height; Desktop: original layout
-      <div
-        className={`relative flex items-center justify-center lg:min-h-60 ${isActive ? 'h-75' : 'h-20'} lg:h-auto`}
-      >
-        {/* Mobile version: only show card for active step, centered */}
-        <div className='flex w-full flex-col items-center lg:hidden'>
-          <div className='flex size-10 items-center justify-center rounded-full border border-white bg-[#050212]'>
-            <span className='font-cinzel text-base font-normal text-white'>
-              {number}
-            </span>
-          </div>
-          {isActive && (
-            <div className='mt-6 flex w-full justify-center px-2'>
-              <div
-                data-snow-ledge
-                className='relative top-7 flex flex-col items-center gap-2 rounded-2xl border border-white/20'
-                style={{
-                  width: 328,
-                  padding: '16px 8px',
-                  background: 'rgba(50,2,99,0.75)',
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)', // Safari before 18
-                }}
-              >
-                <div
-                  style={{
-                    width: '100%',
-                    opacity: 1,
-                    transition: 'opacity 0.8s ease-in-out',
-                  }}
-                >
-                  <h3 className='font-cinzel mb-2 text-center text-xl leading-tight font-normal text-white uppercase'>
-                    {title}
-                  </h3>
-                  <p className='font-quicksand text-center text-sm leading-relaxed font-normal text-white'>
-                    {description}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-        {/* Desktop version: always show all step content in row layout */}
-        <div className='relative mx-auto hidden w-full max-w-4xl lg:block'>
-          <div
-            className={`flex min-h-60 items-start gap-8 lg:gap-16 ${
-              side === 'left' ? 'flex-row' : 'flex-row-reverse'
-            }`}
-          >
-            <div
-              className={`max-w-sm flex-1 lg:max-w-md ${
-                side === 'left' ? 'text-right' : 'text-left'
-              }`}
-              style={{
-                opacity: isActive ? 1 : 0.7,
-                transition: 'opacity 0.8s ease-in-out',
-              }}
+      {STEPS.map((step, index) => {
+        const { title, description, image, plate, picture, number, text } =
+          step;
+        const isActive = activeStep === index;
+        const pictureBox: CSSProperties = {
+          left: picture.left,
+          top: picture.top,
+          width: picture.size,
+          height: picture.size,
+        };
+        return (
+          <div key={title}>
+            <button
+              type='button'
+              onClick={() => onSelect(index)}
+              aria-pressed={isActive}
+              aria-label={`Step ${index + 1}, ${title}`}
+              className={`absolute cursor-pointer transition-[filter] duration-500 ${getPictureStyle(step, isActive)}`}
+              style={pictureBox}
             >
-              <h3 className='font-cinzel mb-2 text-xl leading-tight font-normal text-white uppercase lg:text-2xl'>
+              <Image
+                src={image}
+                alt=''
+                width={picture.size}
+                height={picture.size}
+                className={`relative size-full ${plate === 'square' ? 'rounded-2xl' : ''}`}
+              />
+            </button>
+            <span
+              aria-hidden='true'
+              className='font-cinzel pointer-events-none absolute z-2 flex size-9 items-center justify-center rounded-full border border-white bg-[#050212] text-base'
+              style={number}
+            >
+              {index + 1}
+            </span>
+            <div
+              className={`absolute text-center transition-opacity duration-600 ${isActive ? '' : 'opacity-86'}`}
+              style={text}
+            >
+              <h3 className='font-cinzel text-2xl leading-[1.15] font-normal uppercase'>
                 {title}
               </h3>
-              <p className='font-quicksand text-sm leading-relaxed font-normal text-white/60 lg:text-base'>
+              <p className='mt-1.5 text-base leading-[1.45] text-pretty text-[#d9d0ee]'>
                 {description}
               </p>
             </div>
-            <div className='relative z-10 shrink-0'>
-              <div className='flex size-8 items-center justify-center rounded-full border border-white bg-[#050212]'>
-                <span className='font-cinzel text-base font-normal text-white'>
-                  {number}
-                </span>
-              </div>
-            </div>
-            <div className='max-w-sm flex-1 lg:max-w-md' />
           </div>
-        </div>
-      </div>
+        );
+      })}
+
+      <p className='absolute top-96 left-44 text-base leading-[1.4] font-semibold text-[#e9c8ff]'>
+        as collateral
+      </p>
+      {OUTCOMES.map(({ text, ...box }) => (
+        <p
+          key={text}
+          className='absolute flex items-center justify-center rounded-3xl border border-[#d67bff]/55 bg-[#402262] text-center text-base leading-tight font-semibold'
+          style={box}
+        >
+          {text}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+/** The same steps on screens too narrow for the diagram. */
+const StepList = () => (
+  <ol className='mx-auto mt-14 max-w-140 min-[1260px]:hidden'>
+    {STEPS.map(
+      ({ title, description, listDescription, image, plate }, index) => (
+        <li
+          key={title}
+          className='relative grid grid-cols-[94px_1fr] gap-5.5 pb-10'
+        >
+          {index < STEPS.length - 1 && (
+            <svg
+              aria-hidden='true'
+              className='absolute top-24 left-10.5 h-[calc(100%-96px)] w-2.5'
+            >
+              <line x1='5' x2='5' y1='0' y2='100%' className={TRAIL_LINE} />
+              <line x1='5' x2='5' y1='0' y2='100%' className={TRAIL_DOTS} />
+            </svg>
+          )}
+          <div
+            className={`flex size-23.5 items-center justify-center rounded-full ${
+              plate ? 'border border-[#530ee3] bg-[#050212]' : ''
+            }`}
+          >
+            <Image
+              src={image}
+              alt=''
+              width={112}
+              height={112}
+              className={`max-w-none shrink-0 ${plate ? 'size-16' : 'size-28'} ${plate === 'square' ? 'rounded-[10px]' : ''}`}
+            />
+          </div>
+          <div>
+            <h3 className='font-cinzel text-2xl leading-[1.15] font-normal uppercase'>
+              {index + 1}. {title}
+            </h3>
+            <p className='mt-1.5 text-[17px] leading-[1.4] text-pretty text-[#d9d0ee]'>
+              {listDescription ?? description}
+            </p>
+          </div>
+        </li>
+      ),
+    )}
+    <li className='rounded-[20px] border border-[#d67bff]/55 bg-[#402262] px-5.5 py-4.5 text-lg leading-[1.4] font-semibold'>
+      Keep the USDC, or let it repay your loan for you.
+    </li>
+  </ol>
+);
+
+export default function HowItWorksSection() {
+  const [activeStep, setActiveStep] = useState(0);
+  const [hasChosen, setHasChosen] = useState(false);
+  const isStill = useReducedMotion();
+  const { ref, inView } = useInView();
+  const isRotating = inView && !isStill && !hasChosen;
+
+  useEffect(() => {
+    if (!isRotating) return;
+    const interval = setInterval(
+      () => setActiveStep((step) => (step + 1) % STEPS.length),
+      STEP_TIME,
     );
+    return () => clearInterval(interval);
+  }, [isRotating]);
+
+  const selectStep = (index: number) => {
+    setHasChosen(true);
+    setActiveStep(index);
+    trackEvent(EventNames.BUTTON_CLICK, {
+      button_name: 'how_it_works_step',
+      button_text: STEPS[index].title,
+      button_location: 'how_it_works_section',
+    });
   };
 
   return (
-    <section className='relative overflow-hidden px-4 py-20 lg:px-8 lg:py-45'>
-      <div className='mx-auto max-w-6xl'>
-        {/* Header */}
+    <section
+      ref={ref}
+      className='relative overflow-hidden bg-[radial-gradient(ellipse_52%_34%_at_50%_48%,rgba(83,14,227,0.09),rgba(4,2,17,0))] pt-32.5 pb-30'
+    >
+      <StarField />
+      <div className='relative mx-auto max-w-7xl px-5'>
         <FadeInWhenVisible y={20}>
-          <div className='relative mx-auto mb-16 max-w-125 text-center lg:mb-40'>
-            <div className='relative inline-block'>
-              <h2 className='font-cinzel mb-3 text-4xl leading-tight font-normal text-white uppercase lg:text-6xl'>
-                How it w
-                <span className='relative inline-block'>
+          <SectionHeading aria-label='How it works'>
+            <span aria-hidden='true'>
+              How it{' '}
+              <span className='whitespace-nowrap'>
+                w
+                <StarLetter left={0.436} top={0.483}>
                   o
-                  <span className='absolute top-[47%] left-[51%] -translate-1/2 transform'>
-                    <StarIcon />
-                  </span>
-                </span>
+                </StarLetter>
                 rks
-              </h2>
-            </div>
-            <p className='font-quicksand mx-auto max-w-75 text-lg leading-relaxed font-normal text-white lg:max-w-96.25'>
-              Navigate the magical world of DeFi with our simple step-by-step
-              process.
-            </p>
-          </div>
+              </span>
+            </span>
+          </SectionHeading>
+          <p className='mx-auto mt-3 max-w-107.5 text-center text-lg leading-[1.4]'>
+            Follow the pixie dust, from your first deposit to a loan that pays
+            itself back.
+          </p>
         </FadeInWhenVisible>
-
-        {/* Timeline */}
-        <div className='relative' ref={timelineRef}>
-          {/* Timeline line with fade effect */}
-          <div
-            className='absolute -top-16 left-1/2 w-1.5 -translate-x-1/2 transform'
-            style={{ height: 'calc(100% + 64px)' }}
-          >
-            <div className='size-full bg-white opacity-70' />
-            {/* Fade overlay at the top */}
-            <div className='absolute top-0 left-0 h-32 w-full bg-linear-to-b from-[#050212] to-transparent' />
-            {/* Fade overlay at the bottom */}
-            <div className='absolute bottom-0 left-0 h-32 w-full bg-linear-to-t from-[#050212] to-transparent' />
-          </div>
-
-          {/* Traveling icon */}
-          <div
-            className='absolute left-1/2 z-20'
-            style={{
-              top: mounted ? `${getStepPosition(activeStep - 1)}px` : '0px',
-              transform: 'translateX(-50%)',
-              transition: 'top 0.3s ease',
-            }}
-          >
-            <div className='relative size-20 rounded-full border border-[#530ee3] bg-[#050212] shadow-[0_0_36px_#7200d6]'>
-              <div className='absolute top-4.25 left-4.25 flex size-11 items-center justify-center rounded-full bg-linear-to-b from-[#d132e0] to-[#530ee3] shadow-[0_0_60px_rgba(114,0,214,0.60)]'>
-                {getCurrentTravelingIcon()}
-              </div>
-            </div>
-          </div>
-
-          {/* Steps */}
-          <div className='relative z-10 flex w-full flex-col items-center'>
-            {steps.map((step) => (
-              <div
-                key={step.number}
-                ref={(el) => {
-                  stepRefs.current[step.number - 1] = el;
-                }}
-                className='step-container'
-              >
-                {renderTimelineStep(step)}
-              </div>
-            ))}
-          </div>
-        </div>
+        <FadeInWhenVisible y={20} amount={0.05}>
+          <Diagram activeStep={activeStep} onSelect={selectStep} />
+          <StepList />
+        </FadeInWhenVisible>
       </div>
     </section>
   );
