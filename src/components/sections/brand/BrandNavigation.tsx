@@ -66,9 +66,9 @@ export function BrandNavigation() {
             <button
               key={item.id}
               onClick={() => scrollToSection(item.id)}
-              className={`flex-shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                 activeSection === item.id
-                  ? 'bg-gradient-to-r from-purple-400 to-pink-400 text-white'
+                  ? 'bg-linear-to-r from-purple-400 to-pink-400 text-white'
                   : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-gray-300'
               }`}
             >
@@ -102,7 +102,7 @@ export function BrandNavigation() {
               {item.label}
             </div>
             {index < navigationItems.length - 1 && (
-              <div className='mt-4 h-px w-full bg-gradient-to-r from-purple-400 to-pink-400' />
+              <div className='mt-4 h-px w-full bg-linear-to-r from-purple-400 to-pink-400' />
             )}
           </li>
         ))}

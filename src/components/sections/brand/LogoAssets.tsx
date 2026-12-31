@@ -53,7 +53,7 @@ function LogoAssetCard({
             alt={alt}
             width={0}
             height={0}
-            className='h-[64px] w-[auto] text-white'
+            className='h-16 w-auto text-white'
             priority
           />
         </div>
@@ -163,7 +163,7 @@ export function LogoAssets() {
                   alt='Logo'
                   width={0}
                   height={0}
-                  className='h-[64px] w-[auto] text-white'
+                  className='h-16 w-auto text-white'
                   priority
                 />
               </div>
@@ -283,7 +283,7 @@ export function LogoAssets() {
                     alt='Logo'
                     width={0}
                     height={0}
-                    className='w-[auto] text-white lg:h-[500px]'
+                    className='w-auto text-white lg:h-125'
                     priority
                   />
                 </div>

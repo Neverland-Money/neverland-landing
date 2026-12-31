@@ -38,10 +38,10 @@ const sizeStyles: Record<TooltipSize, string> = {
 };
 
 const defaultMaxWidth: Record<TooltipSize, string> = {
-  sm: 'w-[100px]',
-  md: 'w-[260px]',
-  lg: 'w-[300px]',
-  xl: 'w-[400px]',
+  sm: 'w-25',
+  md: 'w-65',
+  lg: 'w-75',
+  xl: 'w-100',
 };
 
 export function Tooltip({

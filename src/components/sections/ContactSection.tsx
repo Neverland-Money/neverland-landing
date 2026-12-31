@@ -13,7 +13,7 @@ export default function ContactSection() {
       className='relative h-screen w-full overflow-hidden pb-6'
     >
       {/* Background gradient */}
-      <div className='absolute inset-0 bg-gradient-to-b from-[#0a0a1a] via-[#2a1a4a] to-[#4a2a6a]' />
+      <div className='absolute inset-0 bg-linear-to-b from-[#0a0a1a] via-[#2a1a4a] to-[#4a2a6a]' />
       {/* Background image */}
       <div className='absolute inset-0'>
         <Image
@@ -26,14 +26,14 @@ export default function ContactSection() {
       </div>
       {/* Main content */}
       <div className='relative z-10 flex h-full flex-col items-center justify-center px-4 sm:px-6 lg:px-8'>
-        <div className='flex w-full max-w-[750px] flex-col items-center gap-9 text-center'>
+        <div className='flex w-full max-w-187.5 flex-col items-center gap-9 text-center'>
           {/* Text content */}
           <FadeInWhenVisible delay={0} y={20}>
             <div className='flex w-full flex-col items-center gap-2'>
               <h1 className='font-cinzel w-full text-4xl leading-[110%] font-normal text-white sm:text-5xl lg:text-6xl xl:text-[60px]'>
                 READY TO EMBARK ON YOUR DEFI ADVENTURE?
               </h1>
-              <p className='font-quicksand w-full max-w-[750px] text-lg leading-[140%] font-normal text-white'>
+              <p className='font-quicksand w-full max-w-187.5 text-lg leading-[140%] font-normal text-white'>
                 Join thousands of users experiencing the magic of Neverland
               </p>
             </div>
@@ -48,7 +48,7 @@ export default function ContactSection() {
             >
               <ActionButton
                 text='Join us'
-                className='mx-auto w-[240px]'
+                className='mx-auto w-60'
                 buttonName='join_discord'
                 buttonLocation='footer'
               />
@@ -93,9 +93,9 @@ export default function ContactSection() {
         </div>
       </div>
       {/* Bottom shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-64 bg-gradient-to-t from-[#040211] to-transparent' />
+      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-64 bg-linear-to-t from-[#040211] to-transparent' />
       {/* Top shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute top-0 right-0 left-0 h-48 bg-gradient-to-b from-[#040211] to-transparent' />
+      <div className='pointer-events-none absolute top-0 right-0 left-0 h-48 bg-linear-to-b from-[#040211] to-transparent' />
       {/* Scroll to top button */}
     </section>
   );

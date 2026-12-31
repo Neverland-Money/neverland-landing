@@ -197,7 +197,7 @@ export default function HowItWorksSection() {
       <>
         {/* Mobile: Only active card, fixed height; Desktop: original layout */}
         <div
-          className={`relative flex items-center justify-center lg:min-h-[240px] ${isActive ? 'h-[300px]' : 'h-[80px]'} lg:h-auto`}
+          className={`relative flex items-center justify-center lg:min-h-60 ${isActive ? 'h-75' : 'h-20'} lg:h-auto`}
         >
           {/* Mobile version: only show card for active step, centered */}
           <div className='flex w-full flex-col items-center lg:hidden'>
@@ -239,7 +239,7 @@ export default function HowItWorksSection() {
           {/* Desktop version: always show all step content in row layout */}
           <div className='relative mx-auto hidden w-full max-w-4xl lg:block'>
             <div
-              className={`flex min-h-[240px] items-start gap-8 lg:gap-16 ${
+              className={`flex min-h-60 items-start gap-8 lg:gap-16 ${
                 side === 'left' ? 'flex-row' : 'flex-row-reverse'
               }`}
             >
@@ -260,7 +260,7 @@ export default function HowItWorksSection() {
                   {description}
                 </p>
               </div>
-              <div className='relative z-10 flex-shrink-0'>
+              <div className='relative z-10 shrink-0'>
                 <div className='flex h-8 w-8 items-center justify-center rounded-full border border-white bg-[#050212]'>
                   <span className='font-cinzel text-base font-normal text-white'>
                     {number}
@@ -278,12 +278,12 @@ export default function HowItWorksSection() {
   return (
     <section
       id='explore'
-      className='relative overflow-hidden px-4 py-[80px] pb-[80px] lg:px-8 lg:py-[180px] lg:pb-[180px]'
+      className='relative overflow-hidden px-4 py-20 pb-20 lg:px-8 lg:py-45 lg:pb-45'
     >
       <div className='mx-auto max-w-6xl'>
         {/* Header */}
         <FadeInWhenVisible delay={0} y={20}>
-          <div className='relative mx-auto mb-16 max-w-[500px] text-center lg:mb-40'>
+          <div className='relative mx-auto mb-16 max-w-125 text-center lg:mb-40'>
             <div className='relative inline-block'>
               <h2 className='font-cinzel mb-3 text-4xl leading-tight font-normal text-white uppercase lg:text-6xl'>
                 How it w
@@ -296,7 +296,7 @@ export default function HowItWorksSection() {
                 rks
               </h2>
             </div>
-            <p className='font-quicksand mx-auto max-w-[300px] text-lg leading-relaxed font-normal text-white lg:max-w-[385px]'>
+            <p className='font-quicksand mx-auto max-w-75 text-lg leading-relaxed font-normal text-white lg:max-w-96.25'>
               Navigate the magical world of DeFi with our simple step-by-step
               process.
             </p>
@@ -307,14 +307,14 @@ export default function HowItWorksSection() {
         <div className='relative' ref={timelineRef}>
           {/* Timeline line with fade effect */}
           <div
-            className='absolute -top-16 left-1/2 w-[6px] -translate-x-1/2 transform'
+            className='absolute -top-16 left-1/2 w-1.5 -translate-x-1/2 transform'
             style={{ height: 'calc(100% + 64px)' }}
           >
             <div className='h-full w-full bg-white opacity-70' />
             {/* Fade overlay at the top */}
-            <div className='absolute top-0 left-0 h-32 w-full bg-gradient-to-b from-[#050212] to-transparent' />
+            <div className='absolute top-0 left-0 h-32 w-full bg-linear-to-b from-[#050212] to-transparent' />
             {/* Fade overlay at the bottom */}
-            <div className='absolute bottom-0 left-0 h-32 w-full bg-gradient-to-t from-[#050212] to-transparent' />
+            <div className='absolute bottom-0 left-0 h-32 w-full bg-linear-to-t from-[#050212] to-transparent' />
           </div>
 
           {/* Traveling icon */}
@@ -327,7 +327,7 @@ export default function HowItWorksSection() {
             }}
           >
             <div className='relative h-20 w-20 rounded-full border border-[#530ee3] bg-[#050212] shadow-[0_0_36px_#7200d6]'>
-              <div className='absolute top-[17px] left-[17px] flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-b from-[#d132e0] to-[#530ee3] shadow-[0_0_60px_rgba(114,0,214,0.60)]'>
+              <div className='absolute top-4.25 left-4.25 flex h-11 w-11 items-center justify-center rounded-full bg-linear-to-b from-[#d132e0] to-[#530ee3] shadow-[0_0_60px_rgba(114,0,214,0.60)]'>
                 {getCurrentTravelingIcon()}
               </div>
             </div>

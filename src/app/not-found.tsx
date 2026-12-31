@@ -42,7 +42,7 @@ export default function NotFound() {
               <h2 className='font-cinzel-decorative mb-6 font-bold text-white sm:text-3xl'>
                 Welcome to the lost boys club!
               </h2>
-              <div className='mx-auto mb-6 h-1 w-24 bg-gradient-to-r from-purple-400 to-pink-400' />
+              <div className='mx-auto mb-6 h-1 w-24 bg-linear-to-r from-purple-400 to-pink-400' />
               <p className='font-lexend mb-4 text-purple-200 sm:text-xl'>
                 Looks like you&apos;ve wandered off the path to Neverland...
               </p>
@@ -64,7 +64,7 @@ export default function NotFound() {
               {/* Back Button */}
               <button
                 onClick={() => window.history.back()}
-                className='group mx-auto flex w-[240px] cursor-pointer items-center justify-center gap-3 rounded-full border border-white/20 bg-white/5 px-8 py-4 font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-purple-400/50 hover:bg-purple-500/20 hover:shadow-lg hover:shadow-purple-500/20'
+                className='group mx-auto flex w-60 cursor-pointer items-center justify-center gap-3 rounded-full border border-white/20 bg-white/5 px-8 py-4 font-medium text-white backdrop-blur-sm transition-all duration-300 hover:border-purple-400/50 hover:bg-purple-500/20 hover:shadow-lg hover:shadow-purple-500/20'
               >
                 <ArrowLeft className='h-5 w-5 transition-transform group-hover:-translate-x-1' />
                 <span className='font-lexend'>Go Back</span>
@@ -78,7 +78,7 @@ export default function NotFound() {
               >
                 <ActionButton
                   text='Enter App'
-                  className='mx-auto w-[240px]'
+                  className='mx-auto w-60'
                   buttonName='enter_app'
                   buttonLocation='404_page'
                   showStars={true}

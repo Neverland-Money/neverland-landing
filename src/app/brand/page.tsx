@@ -63,9 +63,9 @@ export default function BrandPage() {
       {/* Unified Background Layer */}
       <div className='fixed inset-0 z-0'>
         {/* Base gradient */}
-        <div className='absolute inset-0 bg-gradient-to-br from-[#0b0414] via-[#2d1b69]/30 to-[#090016]' />
+        <div className='absolute inset-0 bg-linear-to-br from-[#0b0414] via-[#2d1b69]/30 to-[#090016]' />
         {/* Subtle radial overlay */}
-        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent' />
+        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent' />
       </div>
 
       {/* Content */}
@@ -90,25 +90,25 @@ export default function BrandPage() {
                   <LogoAssets />
                 </section>
 
-                <div className='mx-auto h-px w-128 bg-gradient-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
+                <div className='mx-auto h-px w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
 
                 <section id='color-palette'>
                   <ColorPalette />
                 </section>
 
-                <div className='mx-auto h-px w-128 bg-gradient-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
+                <div className='mx-auto h-px w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
 
                 <section id='typography'>
                   <Typography />
                 </section>
 
-                <div className='mx-auto h-px w-128 bg-gradient-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
+                <div className='mx-auto h-px w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
 
                 <section id='donts'>
                   <BrandDonts />
                 </section>
 
-                <div className='mx-auto h-px w-128 bg-gradient-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
+                <div className='mx-auto h-px w-lg bg-linear-to-r from-transparent via-[#ffffff]/50 to-transparent'></div>
 
                 <section id='downloads'>
                   <DownloadSection />

@@ -17,7 +17,7 @@ export default function SecurityPage() {
   return (
     <div className='relative flex min-h-screen items-center justify-center'>
       {/* Background gradient */}
-      <div className='absolute inset-0 bg-gradient-to-b from-[#0a0a1a] via-[#2a1a4a] to-[#4a2a6a]' />
+      <div className='absolute inset-0 bg-linear-to-b from-[#0a0a1a] via-[#2a1a4a] to-[#4a2a6a]' />
       {/* Background image */}
       <div className='absolute inset-0'>
         <Image

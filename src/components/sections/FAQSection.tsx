@@ -50,7 +50,7 @@ export default function FAQSection() {
   return (
     <section
       id='faq'
-      className='relative h-[1100px] min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#1a0b2e] via-[#2d1b69] to-[#1a0b2e] md:h-[1220px]'
+      className='relative h-275 min-h-screen w-full overflow-hidden bg-linear-to-b from-[#1a0b2e] via-[#2d1b69] to-[#1a0b2e] md:h-305'
     >
       {/* Background Image */}
       <div
@@ -65,11 +65,11 @@ export default function FAQSection() {
       {/* Content Container */}
 
       <div className='relative z-10 flex min-h-full items-center justify-center px-4 py-12'>
-        <div className='flex w-full max-w-[760px] flex-col items-center gap-12 md:gap-[50px]'>
+        <div className='flex w-full max-w-190 flex-col items-center gap-12 md:gap-12.5'>
           {/* Title */}
           <FadeInWhenVisible delay={0} y={20}>
             <div className='flex w-full justify-center'>
-              <h2 className='font-cinzel max-w-[641px] text-center text-4xl leading-[110%] font-normal text-white uppercase md:text-[60px]'>
+              <h2 className='font-cinzel max-w-160.25 text-center text-4xl leading-[110%] font-normal text-white uppercase md:text-[60px]'>
                 Frequently Asked{' '}
                 <span className='relative inline-block'>
                   Questions
@@ -98,9 +98,9 @@ export default function FAQSection() {
       </div>
 
       {/* Bottom shadow overlay */}
-      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-80 bg-gradient-to-t from-[#040211] to-transparent md:h-60' />
+      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-80 bg-linear-to-t from-[#040211] to-transparent md:h-60' />
       {/* Top shadow overlay */}
-      <div className='pointer-events-none absolute top-0 right-0 left-0 h-80 bg-gradient-to-b from-[#040211] to-transparent md:h-60' />
+      <div className='pointer-events-none absolute top-0 right-0 left-0 h-80 bg-linear-to-b from-[#040211] to-transparent md:h-60' />
     </section>
   );
 }

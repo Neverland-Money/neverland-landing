@@ -27,7 +27,7 @@ function SecurityCard({
 }) {
   return (
     <div
-      className='relative flex aspect-[588/394] w-[340px] flex-col items-center justify-center gap-2.5 overflow-hidden rounded-2xl border border-[#402262] p-12 backdrop-blur-sm sm:w-[350px] sm:p-13 lg:w-[480px] lg:p-28 xl:w-[588px]'
+      className='relative flex aspect-588/394 w-85 flex-col items-center justify-center gap-2.5 overflow-hidden rounded-2xl border border-[#402262] p-12 backdrop-blur-sm sm:w-87.5 sm:p-13 lg:w-120 lg:p-28 xl:w-147'
       style={
         glarePosition && glareOpacity
           ? ({
@@ -74,7 +74,7 @@ function SecurityCard({
             href={href}
             target={href.startsWith('http') ? '_blank' : undefined}
             rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-            className='flex h-4 w-[100px] items-center justify-center transition-all duration-300 hover:scale-110 hover:brightness-125 sm:h-5 sm:w-[140px]'
+            className='flex h-4 w-25 items-center justify-center transition-all duration-300 hover:scale-110 hover:brightness-125 sm:h-5 sm:w-35'
           >
             <svg
               width='140'
@@ -183,14 +183,14 @@ export default function SecuritySection() {
   return (
     <section
       ref={sectionRef}
-      className='mx-auto flex w-full max-w-[1280px] flex-col items-center gap-16 px-10 py-[100px] md:py-[120px] lg:gap-[100px]'
+      className='mx-auto flex w-full max-w-7xl flex-col items-center gap-16 px-10 py-25 md:py-30 lg:gap-25'
     >
       <FadeInWhenVisible delay={0} y={20}>
-        <div className='flex w-full max-w-[539px] flex-col items-center gap-3 px-2'>
+        <div className='flex w-full max-w-134.75 flex-col items-center gap-3 px-2'>
           <h2 className='font-cinzel w-full text-center text-4xl leading-[110%] font-normal text-white uppercase lg:text-[60px]'>
             Lost Boys&apos; Safeguard
           </h2>
-          <p className='font-quicksand w-full max-w-[326px] text-center text-base leading-[140%] text-white lg:text-lg'>
+          <p className='font-quicksand w-full max-w-81.5 text-center text-base leading-[140%] text-white lg:text-lg'>
             Our smart contracts have undergone rigorous audits to ensure the
             highest level of security
           </p>

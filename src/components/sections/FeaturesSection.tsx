@@ -132,7 +132,7 @@ export default function FeaturesSection() {
       <div className='relative z-10 flex min-h-screen w-full flex-col items-center px-4 pt-28 pb-16 sm:px-6 lg:px-8 lg:pt-36'>
         {/* Header Section */}
         <FadeInWhenVisible delay={0} y={20}>
-          <div className='mb-16 flex w-[329px] max-w-sm flex-col items-center gap-3 text-center lg:mb-25'>
+          <div className='mb-16 flex w-82.25 max-w-sm flex-col items-center gap-3 text-center lg:mb-25'>
             <h2 className='font-cinzel text-4xl leading-[110%] font-normal text-white uppercase sm:text-5xl lg:text-6xl'>
               Key Features
             </h2>
@@ -148,7 +148,7 @@ export default function FeaturesSection() {
           <div className='flex w-full max-w-6xl flex-col items-center gap-5 lg:flex-row lg:justify-center'>
             {/* Capital Efficiency Card with dynamic glare */}
             <div
-              className='group relative flex h-[250px] w-[375px] flex-col items-center gap-2 rounded-[16px] border border-white/20 px-[45px] py-[75px] backdrop-blur-[6px] transition-all duration-300 hover:border-white/30 lg:h-[370px] lg:w-[370px] lg:py-[122px]'
+              className='group relative flex h-62.5 w-93.75 flex-col items-center gap-2 rounded-2xl border border-white/20 px-11.25 py-18.75 backdrop-blur-[6px] transition-all duration-300 hover:border-white/30 lg:h-92.5 lg:w-92.5 lg:py-30.5'
               style={
                 {
                   '--glare-x-position': `${glarePosition.x * 100}%`,
@@ -158,10 +158,10 @@ export default function FeaturesSection() {
               }
             >
               {/* Card Background Frame */}
-              <div className='absolute inset-0 overflow-hidden rounded-[16px]'>
+              <div className='absolute inset-0 overflow-hidden rounded-2xl'>
                 {/* Dynamic Glare */}
                 <div
-                  className='pointer-events-none absolute z-10 rounded-[16px] transition-all duration-500 ease-out'
+                  className='pointer-events-none absolute z-10 rounded-2xl transition-all duration-500 ease-out'
                   style={{
                     top: '-50%',
                     left: '-50%',
@@ -190,11 +190,11 @@ export default function FeaturesSection() {
               </div>
 
               {/* Content */}
-              <div className='relative z-10 flex flex-col items-center gap-[8px] text-center'>
+              <div className='relative z-10 flex flex-col items-center gap-2 text-center'>
                 <h3 className='font-cinzel text-xl leading-[110%] font-normal text-white uppercase sm:text-2xl lg:text-[24px]'>
                   Capital Efficiency
                 </h3>
-                <p className='font-quicksand max-w-[280px] text-sm leading-[140%] text-white/80 sm:text-base'>
+                <p className='font-quicksand max-w-70 text-sm leading-[140%] text-white/80 sm:text-base'>
                   Advanced automated looping strategies ensure users leverage
                   low-utilization pools to maximize earnings.
                 </p>
@@ -203,7 +203,7 @@ export default function FeaturesSection() {
 
             {/* Self-Repaying Loans Card with dynamic glare */}
             <div
-              className='group relative flex h-[250px] w-[375px] flex-col items-center gap-2 rounded-[16px] border border-white/20 px-[45px] py-[75px] backdrop-blur-[6px] transition-all duration-300 hover:border-white/30 lg:h-[370px] lg:w-[370px] lg:py-[122px]'
+              className='group relative flex h-62.5 w-93.75 flex-col items-center gap-2 rounded-2xl border border-white/20 px-11.25 py-18.75 backdrop-blur-[6px] transition-all duration-300 hover:border-white/30 lg:h-92.5 lg:w-92.5 lg:py-30.5'
               style={
                 {
                   '--glare-x-position': `${(1 - glarePosition.x) * 100}%`, // Inverse effect for this card
@@ -213,10 +213,10 @@ export default function FeaturesSection() {
               }
             >
               {/* Card Background Frame */}
-              <div className='absolute inset-0 overflow-hidden rounded-[16px]'>
+              <div className='absolute inset-0 overflow-hidden rounded-2xl'>
                 {/* Dynamic Glare */}
                 <div
-                  className='pointer-events-none absolute z-10 rounded-[16px] transition-all duration-500 ease-out'
+                  className='pointer-events-none absolute z-10 rounded-2xl transition-all duration-500 ease-out'
                   style={{
                     top: '-50%',
                     left: '-50%',
@@ -245,11 +245,11 @@ export default function FeaturesSection() {
               </div>
 
               {/* Content */}
-              <div className='relative z-10 flex flex-col items-center gap-[8px] text-center'>
+              <div className='relative z-10 flex flex-col items-center gap-2 text-center'>
                 <h3 className='font-cinzel text-xl leading-[110%] font-normal text-white uppercase sm:text-2xl lg:text-[24px]'>
                   Self-Repaying Loans
                 </h3>
-                <p className='font-quicksand max-w-[299px] text-sm leading-[140%] text-white/80 sm:text-base'>
+                <p className='font-quicksand max-w-74.75 text-sm leading-[140%] text-white/80 sm:text-base'>
                   Set-and-forget feature to automatically leverage platform
                   incentives into loan repayments, providing a carefree, magical
                   experience.
