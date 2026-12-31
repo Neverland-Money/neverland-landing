@@ -2,11 +2,10 @@
 
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
   useState,
-  type ReactNode,
-  useRef,
 } from 'react';
 
 const TVL_ENDPOINT =
@@ -15,9 +14,6 @@ const TVL_ENDPOINT =
 const ENVIO_GRAPHQL_URL =
   process.env.NEXT_PUBLIC_ENVIO_GRAPHQL_URL ||
   'https://index.neverland.money/v1/graphql';
-
-// Cache for 5 minutes
-const CACHE_DURATION = 5 * 60 * 1000;
 
 interface TvlData {
   // The endpoint answers 200 with nulls when the market totals are
@@ -45,10 +41,9 @@ interface UserbaseContextType {
   data: CombinedStats | null;
   loading: boolean;
   error: Error | null;
-  refetch: () => Promise<void>;
 }
 
-const UserbaseContext = createContext<UserbaseContextType | undefined>(
+export const UserbaseContext = createContext<UserbaseContextType | undefined>(
   undefined,
 );
 
@@ -56,7 +51,6 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<CombinedStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const lastFetchTime = useRef<number>(0);
 
   const fetchTvlData = async (): Promise<TvlData> => {
     const response = await fetch(TVL_ENDPOINT);
@@ -100,16 +94,7 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
     };
   };
 
-  const fetchData = async (forceRefresh = false) => {
-    // Check cache
-    const now = Date.now();
-    if (!forceRefresh && data && now - lastFetchTime.current < CACHE_DURATION) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-
+  const fetchData = async () => {
     // Settled rather than all: one failing source must only cost its own
     // stats, never drag the figures that did arrive back behind the blur.
     const [tvlResult, statsResult] = await Promise.allSettled([
@@ -121,9 +106,9 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
       .filter((result) => result.status === 'rejected')
       .map((result) => result.reason);
 
-    failures.forEach((reason) =>
-      console.error('Error fetching stats:', reason),
-    );
+    failures.forEach((reason) => {
+      console.error('Error fetching stats:', reason);
+    });
 
     if (tvlResult.status === 'rejected' && statsResult.status === 'rejected') {
       setError(
@@ -144,21 +129,18 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
           ? failures[0]
           : new Error('Unknown error'),
     );
-    lastFetchTime.current = now;
     setLoading(false);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch once, on mount
   useEffect(() => {
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <UserbaseContext.Provider
-      value={{ data, loading, error, refetch: () => fetchData(true) }}
-    >
+    <UserbaseContext value={{ data, loading, error }}>
       {children}
-    </UserbaseContext.Provider>
+    </UserbaseContext>
   );
 }
 

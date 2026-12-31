@@ -23,7 +23,7 @@ export default function StatsCard({
   if (isMobile) {
     return (
       <div
-        className={`flex w-[126px] flex-col items-start justify-center gap-1 ${className}`}
+        className={`flex w-31.5 flex-col items-start justify-center gap-1 ${className}`}
       >
         <BlurredLoadingText
           text={value}
@@ -44,7 +44,7 @@ export default function StatsCard({
 
   return (
     <div
-      className={`relative h-[118px] w-[255px] rounded-3xl backdrop-blur-sm ${className}`}
+      className={`relative h-29.5 w-63.75 rounded-3xl backdrop-blur-sm ${className}`}
     >
       {/* Dark overlay with subtle background-blur matching */}
       <div className='absolute inset-0 rounded-3xl bg-[#45016d]/50' />
@@ -53,7 +53,7 @@ export default function StatsCard({
       <div className='absolute inset-0 overflow-hidden rounded-3xl border border-white/20'>
         {/* Ultra-subtle top-left edge highlight */}
         <div
-          className='absolute top-0 left-0 h-full w-full'
+          className='absolute top-0 left-0 size-full'
           style={{
             background:
               'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 40%)',
@@ -62,7 +62,7 @@ export default function StatsCard({
 
         {/* Almost imperceptible bottom-right edge */}
         <div
-          className='absolute right-0 bottom-0 h-full w-full'
+          className='absolute right-0 bottom-0 size-full'
           style={{
             boxShadow: 'inset -1px -1px 0 0 rgba(255, 255, 255, 0.08)',
             background:
@@ -78,7 +78,7 @@ export default function StatsCard({
         </div>
 
         {/* Value */}
-        <div className='mt-[38px]'>
+        <div className='mt-9.5'>
           <BlurredLoadingText
             text={value}
             className='font-cinzel text-[28px] leading-[110%] font-normal text-white md:text-[40px]'
@@ -95,7 +95,9 @@ export default function StatsCard({
           </div>
         }
         position='top'
-        className='absolute -top-10 left-56 z-[99999] cursor-pointer'
+        trigger={['hover', 'focus']}
+        label={tooltipContent}
+        className='-top-10 left-56 z-99999 cursor-pointer'
       >
         <svg
           width='18'

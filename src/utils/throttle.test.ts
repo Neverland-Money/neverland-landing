@@ -1,16 +1,15 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { throttle } from './throttle';
 
 describe('throttle utility', () => {
   beforeEach(() => {
-    // Setup fake timers
+    // Set up fake timers
     vi.useFakeTimers();
   });
 
   afterEach(() => {
-    // Clean up
-    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('should call the function immediately on first call', () => {
@@ -70,8 +69,11 @@ describe('throttle utility', () => {
     expect(mockFn).toHaveBeenCalledTimes(2);
     expect(mockFn).toHaveBeenLastCalledWith(2);
 
-    // Call again immediately after wait period
+    // The delayed call started a new wait period, so this one is delayed too
     throttled(3);
+    expect(mockFn).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(100);
     expect(mockFn).toHaveBeenCalledTimes(3);
     expect(mockFn).toHaveBeenLastCalledWith(3);
   });

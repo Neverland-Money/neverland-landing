@@ -8,9 +8,6 @@ const meta = {
   component: ScrollToTopButton,
   parameters: {
     layout: 'fullscreen',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ScrollToTopButton>;
@@ -33,7 +30,7 @@ const ScrollableDecorator = (Story: React.ComponentType) => {
   }, []);
 
   return (
-    <div className='bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+    <div className='bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
       {/* First section to create scrollable height */}
       <div className='flex h-screen items-center justify-center'>
         <div className='text-center text-white'>
@@ -48,6 +45,7 @@ const ScrollableDecorator = (Story: React.ComponentType) => {
           <h2 className='mb-4 text-3xl font-bold'>Bottom Section</h2>
           <p className='mb-8 text-lg'>The button should be visible now</p>
           <button
+            type='button'
             className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
@@ -68,34 +66,20 @@ export const Default: Story = {
 
 // This story shows the button with a custom container and scroll simulation
 export const WithScrollSimulation = () => {
-  // Toggle visibility in story
+  // Alternate scroll positions to demonstrate the button's visibility
   useEffect(() => {
+    const screens = [0.8, 0.2, 1, 0];
+    let i = 0;
     const interval = setInterval(() => {
-      // Alternating scroll positions to demonstrate the button's visibility
-      const positions = [
-        0,
-        window.innerHeight * 0.8,
-        window.innerHeight * 0.2,
-        window.innerHeight,
-      ];
-
-      let i = 0;
-      const scrollInterval = setInterval(() => {
-        window.scrollTo(0, positions[i % positions.length]);
-        window.dispatchEvent(new Event('scroll'));
-        i++;
-
-        if (i >= positions.length) {
-          clearInterval(scrollInterval);
-        }
-      }, 1500);
-    }, 6000);
+      window.scrollTo(0, window.innerHeight * screens[i % screens.length]);
+      i++;
+    }, 1500);
 
     return () => clearInterval(interval);
   }, []);
 
   return (
-    <div className='bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+    <div className='bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
       <div className='flex h-screen items-center justify-center p-4'>
         <div className='rounded-lg border border-white/10 bg-black/30 p-8 text-center text-white backdrop-blur-sm'>
           <h2 className='mb-4 text-2xl font-bold'>Interactive Demo</h2>
@@ -105,6 +89,7 @@ export const WithScrollSimulation = () => {
           </p>
           <div className='flex justify-center space-x-4'>
             <button
+              type='button'
               className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
               onClick={() => {
                 window.scrollTo({
@@ -116,6 +101,7 @@ export const WithScrollSimulation = () => {
               Scroll Down
             </button>
             <button
+              type='button'
               className='rounded bg-white/10 px-4 py-2 text-white hover:bg-white/20'
               onClick={() => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,3 +1,5 @@
+<!-- Outside pull requests are closed unless agreed in an issue first. See CONTRIBUTING.md. -->
+
 ## Description
 
 <!-- Describe the changes you've made -->

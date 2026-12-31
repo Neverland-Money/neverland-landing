@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 
 interface BlurredLoadingTextProps {
   text: string;
@@ -32,7 +32,7 @@ export const BlurredLoadingText = ({
       }}
       transition={{
         duration: duration,
-        repeat: Infinity,
+        repeat: Number.POSITIVE_INFINITY,
         ease: 'easeInOut',
       }}
     >

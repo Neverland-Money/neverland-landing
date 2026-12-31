@@ -41,17 +41,9 @@ export const InContainer: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };

@@ -8,11 +8,10 @@ const meta: Meta<typeof StatsCard> = {
   parameters: {
     layout: 'centered',
     backgrounds: {
-      default: 'dark',
-      values: [
-        { name: 'dark', value: '#1a1a2e' },
-        { name: 'purple', value: '#16213e' },
-      ],
+      options: {
+        dark: { name: 'dark', value: '#1a1a2e' },
+        purple: { name: 'purple', value: '#16213e' },
+      },
     },
   },
   tags: ['autodocs'],
@@ -157,25 +156,25 @@ export const MobileLayout: Story = {
         title='Total Users'
         value='1.2M'
         tooltipContent='Total registered users'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Daily Volume'
         value='$45.6M'
         tooltipContent='24h trading volume'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Active Traders'
         value='12.3K'
         tooltipContent='Currently active traders'
-        isMobile={true}
+        isMobile
       />
       <StatsCard
         title='Success Rate'
         value='99.8%'
         tooltipContent='Transaction success rate'
-        isMobile={true}
+        isMobile
       />
     </div>
   ),

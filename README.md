@@ -1,258 +1,158 @@
-# Neverland Money - Landing Page
+<p>
+  <a id="readme-top"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
+    <img src=".github/assets/hero-light.svg" alt="Neverland Landing: the public website for Neverland on Monad, with the Neverland stars and a schematic landing page" width="100%">
+  </picture>
+</p>
 
-A Next.js 15.3 landing page with TypeScript and Tailwind CSS 4. Features animated starfield backgrounds, responsive design, and smooth scroll animations.
+<p>
+  <a href="./README.md"><img src="https://img.shields.io/badge/Neverland%20Landing-v1.1.0%20%C2%B7%20Next.js%2016%20%C2%B7%20React%2019-1C4192?style=for-the-badge&labelColor=4B1F7A" alt="Neverland Landing v1.1.0 · Next.js 16 · React 19"></a>
+</p>
 
-## Quick Start
+<p>
+  <img src="https://img.shields.io/badge/Next.js-%234B1F7A.svg?style=for-the-badge&logo=nextdotjs&logoColor=white" height="22" alt="Next.js"/>
+  <img src="https://img.shields.io/badge/React-%234B1F7A.svg?style=for-the-badge&logo=react&logoColor=white" height="22" alt="React"/>
+  <img src="https://img.shields.io/badge/TypeScript-%234B1F7A.svg?style=for-the-badge&logo=typescript&logoColor=white" height="22" alt="TypeScript"/>
+  <img src="https://img.shields.io/badge/Tailwind_CSS-%234B1F7A.svg?style=for-the-badge&logo=tailwindcss&logoColor=white" height="22" alt="Tailwind CSS"/>
+  <br>
+  <img src="https://img.shields.io/badge/Storybook-%234B1F7A.svg?style=for-the-badge&logo=storybook&logoColor=white" height="22" alt="Storybook"/>
+  <img src="https://img.shields.io/badge/pnpm-%234B1F7A.svg?style=for-the-badge&logo=pnpm&logoColor=white" height="22" alt="pnpm"/>
+  <img src="https://img.shields.io/badge/Vercel-%234B1F7A.svg?style=for-the-badge&logo=vercel&logoColor=white" height="22" alt="Vercel"/>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-BUSL--1.1-1C4192?style=for-the-badge&labelColor=4B1F7A" height="22" alt="License: BUSL-1.1"/></a>
+</p>
 
-### Prerequisites
+<p>
+  <a href="#explore-the-site"><b>Site</b></a> ·
+  <a href="#how-it-works"><b>How it works</b></a> ·
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#development"><b>Development</b></a> ·
+  <a href="#documentation"><b>Docs</b></a> ·
+  <a href="#license-and-notices"><b>License</b></a>
+</p>
 
-- **Node.js 20+**
-- **pnpm** (package manager)
-- **React 19** compatible dependencies
-- **Windows users**: **WSL** (Windows Subsystem for Linux) recommended
+The public website for Neverland on Monad: what the protocol does, live protocol totals, the brand kit and the legal pages.
 
-### Install pnpm
+This repository contains the Next.js site served at [neverland.money](https://neverland.money). Lending, veDUST locks and wallet connections live in the [Neverland app](https://app.neverland.money). The protocol totals come from the app's public API and the [Neverland indexer](https://github.com/Neverland-Money/neverland-hyperindex).
 
-If you don't have pnpm installed:
+## Explore the site
+
+| Route                                  | What it shows                                                                                               |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/`                                    | The landing page: hero, about, features, how it works, protocol stats, security, FAQ, partners and contact. |
+| `/brand`                               | The brand kit: logos, colors, typography, usage rules and downloads.                                        |
+| `/privacy-policy`, `/terms-of-service` | The legal pages.                                                                                            |
+
+`/about`, `/features`, `/explore`, `/stats`, `/security`, `/faq`, `/partners` and `/contact` redirect to the matching landing page section.
+
+> [!TIP]
+> To use the protocol, open the [Neverland app](https://app.neverland.money). To learn how it works, read the [Neverland docs](https://docs.neverland.money).
+
+## How it works
+
+```mermaid
+flowchart LR
+  app["Neverland app API<br/>total deposits"]
+  index["Neverland indexer<br/>revenue, users, transactions"]
+  subgraph landing [Landing site, in the browser]
+    direction TB
+    stats["Stats provider<br/>UserbaseContext"]
+    pages["Next.js pages<br/>sections and brand kit"]
+  end
+  vercel["Vercel Analytics<br/>and Speed Insights"]
+  app --> stats
+  index --> stats
+  stats --> pages
+  pages --> vercel
+
+  classDef step fill:#12002C,stroke:#862FE2,stroke-width:2px,color:#F5F5F7
+  class app,index,stats,pages,vercel step
+  style landing fill:none,stroke:#862FE2,stroke-width:1.5px,stroke-dasharray:4 3,color:#862FE2
+  linkStyle default stroke:#862FE2,stroke-width:2px
+```
+
+The browser reads two public endpoints when a page loads, without credentials:
+
+| Data                                         | Default source                                                            | Override                        |
+| -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| Total deposits                               | `https://app.neverland.money/api/neverland/tvl`                           | `NEXT_PUBLIC_TVL_ENDPOINT`      |
+| Total revenue, unique users and transactions | `ProtocolStats` (`id: "1"`) at `https://index.neverland.money/v1/graphql` | `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` |
+
+The two requests settle independently, so a failed request hides only the figures it carries. Both sources rely on the same indexer, so a long indexer outage can hide total deposits too. A missing, malformed or zero figure stays blurred on the page instead of appearing as a real number.
+
+Vercel Analytics records page views, header and button clicks, FAQ toggles and one view event for each section a visitor sees for at least two seconds, which the `SectionTracker` component sends. Speed Insights records page performance.
+
+## Quick start
+
+Use the Node version in [`.nvmrc`](./.nvmrc) and pnpm 12, as CI does. pnpm then runs the exact version that `packageManager` pins:
 
 ```bash
-# Using npm
-npm install -g pnpm
-
-# Using Homebrew (macOS)
-brew install pnpm
-
-# Using Scoop (Windows)
-scoop install pnpm
-
-# Or using the installation script
-curl -fsSL https://get.pnpm.io/install.sh | sh -
+git clone https://github.com/Neverland-Money/neverland-landing.git
+cd neverland-landing
+npm install -g pnpm@12
+pnpm install
+pnpm dev
 ```
 
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone <repository-url>
-   cd neverland-landing-v2
-   ```
-
-2. **Install dependencies and initialize Husky**
-
-   ```bash
-   pnpm install
-   ```
-
-   The installation automatically initializes Husky via the `prepare` script in package.json.
-
-3. **Set up environment variables** (optional)
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   All variables have production defaults; see `.env.example` for available overrides.
-
-4. **Run the development server**
-
-   ```bash
-   pnpm dev
-   ```
-
-5. **Open your browser**
-
-   Navigate to [http://localhost:3000](http://localhost:3000)
-
-## Development Commands
-
-- `pnpm dev` - Start development server with Turbopack
-- `pnpm dev:hostname` - Start development server with specific hostname (0.0.0.0)
-- `pnpm build` - Build for production
-- `pnpm start` - Start production server
-- `pnpm lint` - Run ESLint
-- `pnpm format` - Format code with Prettier
-- `pnpm clean` - Clean .next, storybook-static, coverage and node_modules directories, then reinstall dependencies
-- `pnpm build-storybook` - Build Storybook for production
-- `pnpm storybook` - Start Storybook component library
-
-## Analytics
-
-This project uses Vercel Analytics for tracking user interactions and engagement:
-
-### Implemented Tracking Features
-
-- **Page Tracking**: Automatic page view tracking via Vercel Analytics
-- **User Interaction Tracking**:
-  - Header navigation and social icon clicks
-  - Footer navigation and social link clicks
-  - Hero and Footer section CTA button interactions
-  - Scroll to Top button interactions
-  - FAQ accordion expand/collapse actions
-- **Section Time Tracking**: Measures how long users spend viewing each section of the page using the `SectionTracker` component
-
-### Analytics Component
-
-The `SectionTracker` component uses the Intersection Observer API (via `react-intersection-observer`) to monitor user engagement with different page sections. It sends periodic analytics events with section ID, name, and accumulated view duration.
-
-## Project Structure
-
-```
-src/                         # Source code directory
-├── app/                     # Next.js App Router pages
-│   ├── about/               # About us page (redirect)
-│   ├── brand/               # Brand assets and guidelines page
-│   ├── contact/             # Contact page (redirect)
-│   ├── explore/             # Explore features page (redirect)
-│   ├── faq/                 # FAQ page (redirect)
-│   ├── features/            # Feature details page (redirect)
-│   ├── partners/            # Partners page (redirect)
-│   ├── privacy-policy/      # Privacy policy page
-│   ├── security/            # Security page (redirect)
-│   ├── stats/               # Statistics page (redirect)
-│   └── terms-of-service/    # Terms of service page
-├── components/              # Reusable component directory
-│   ├── hooks/               # Custom React hooks
-│   ├── layout/              # Structural layout components
-│   ├── sections/            # Page-specific content sections
-│   │   └── brand/           # Brand page components
-│   └── ui/                  # Core UI primitives and elements
-├── lib/                     # Core utility functions
-└── utils/                   # Helper utilities for specific features
-```
-
-## Key Components
-
-### StarrySky Component
-
-Dynamic animated starfield with customizable:
-
-- Star count and density
-- Shooting star effects
-- Glow effects
-- Full page vs viewport sizing
-- Z-index layering
-- GSAP-powered animations
-
-### Smooth Scrolling
-
-- Lenis smooth scrolling integration
-- Optimized performance
-- Custom scroll triggers and animations
-- Enhanced user experience
-
-### Responsive Design
-
-- Mobile-first approach
-- Tailwind CSS utility classes
-- Custom breakpoints
-- Smooth animations
-
-## Configuration
-
-### Tailwind CSS 4
-
-Custom configuration with:
-
-- Extended color palette
-- Custom fonts (Cinzel, Lexend)
-- Animation utilities
-- Responsive breakpoints
-- Advanced utility classes
-- Optimized for React 19
-
-### Next.js Config
-
-- Image optimization for external sources
-- TypeScript strict mode
-- ESLint integration
-- Path aliases (@/\*)
-
-### ESLint, Prettier & Husky
-
-- Strict TypeScript rules
-- Import ordering
-- Tailwind class sorting
-- Auto-formatting on save
-- Git hooks with Husky to enforce code quality:
-  - Pre-commit hook runs linting and formatting on staged files
-  - Prevents committing code that doesn't meet quality standards
-
-## Storybook Component Library (v9)
-
-This project includes a comprehensive Storybook setup for developing and testing UI components in isolation.
-
-### Features
-
-- **Component Documentation**: Auto-generated docs for all components
-- **Interactive Controls**: Live editing of component props
-- **Accessibility Testing**: Built-in a11y testing with @storybook/addon-a11y
-- **Visual Testing**: Component testing with Vitest integration
-- **Responsive Design**: Test components across different viewport sizes
-- **Next.js Vite Integration**: Optimized for faster development experience
-
-### Available Stories
-
-- **UI Components**: Button, StarrySky, StarIcon, Tooltip, etc.
-- **Layout Components**: Header, sections, and page layouts
-
-### Running Storybook
-
-```bash
-# Build static Storybook for deployment
-pnpm build-storybook
-
-# Start Storybook development server
-pnpm storybook
-```
-
-Access Storybook at [http://localhost:6006](http://localhost:6006)
-
-## Deployment
-
-### Vercel
-
-1. Connect your GitHub repository to Vercel
-2. Add environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
-
-### Other Platforms
-
-The app can be deployed to any platform supporting Node.js:
-
-- Netlify
-- Railway
-- DigitalOcean App Platform
-- AWS Amplify
-
-### Environment Variables for Production
-
-No environment variables are required; all data sources have production defaults. See `.env.example` for optional overrides.
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the [Business Source License 1.1](./LICENSE) (BSL 1.1). The source code is made available for inspection and auditing, but you may not use this software or deploy it in production or commercial environments outside of the Neverland Foundation without explicit permission.
-
-After July 20, 2028 (the Change Date), the project will transition to the MIT license.
-
-This is a source-available license, not an open-source license as defined by the Open Source Initiative. The primary goal is to provide transparency while protecting Neverland's intellectual property.
-
-## Acknowledgments
-
-- Built with [Next.js 15.3](https://nextjs.org/)
-- [React 19](https://react.dev/) for improved performance
-- Styled with [Tailwind CSS 4](https://tailwindcss.com/)
-- Animated with [Framer Motion](https://www.framer.com/motion/) and [GSAP](https://greensock.com/gsap/)
-- Smooth scrolling with [Lenis](https://github.com/studio-freight/lenis)
-- Enhanced scrolling with [OverlayScrollbars](https://kingsora.github.io/OverlayScrollbars/)
-- Icons by [Lucide](https://lucide.dev/)
-- Parallax effects with [React Parallax Tilt](https://www.npmjs.com/package/react-parallax-tilt)
-- Analytics by [Vercel Analytics](https://vercel.com/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights)
+The development server uses Turbopack at `http://localhost:3000`. No environment variables are required. To read the stats from other endpoints, copy [`.env.example`](./.env.example) to `.env` and set the overrides above. On Windows, use WSL.
+
+## Development
+
+| Command                  | Purpose                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `pnpm dev`               | Run the development server with Turbopack.                                         |
+| `pnpm dev:hostname`      | Run it on `0.0.0.0`, so other devices on the network can open it.                  |
+| `pnpm build`             | Create the production build.                                                       |
+| `pnpm start`             | Serve the production build.                                                        |
+| `pnpm lint`              | Check lint rules, formatting and import order with Biome.                          |
+| `pnpm exec tsc --noEmit` | Check TypeScript, as CI does.                                                      |
+| `pnpm format`            | Format code, JSON and CSS with Biome.                                              |
+| `pnpm storybook`         | Open the component library at `http://localhost:6006`.                             |
+| `pnpm build-storybook`   | Build the static Storybook.                                                        |
+| `pnpm test`              | Run the story and unit tests in headless Chromium.                                 |
+| `pnpm test:coverage`     | Run the same tests once with a coverage report.                                    |
+| `pnpm clean`             | Delete `.next`, `storybook-static`, `coverage` and `node_modules`, then reinstall. |
+
+The tests need Playwright's Chromium; install it once with `pnpm exec playwright install chromium`.
+
+| Path                       | Contents                                                    |
+| -------------------------- | ----------------------------------------------------------- |
+| `src/app/`                 | App Router pages, metadata, fonts and global styles.        |
+| `src/components/sections/` | Landing page sections, with the brand kit under `brand/`.   |
+| `src/components/layout/`   | The site header.                                            |
+| `src/components/ui/`       | Shared interface elements and effects, such as `StarrySky`. |
+| `src/components/hooks/`    | Shared React hooks.                                         |
+| `src/lib/`                 | Protocol stats providers and formatters.                    |
+| `src/utils/`               | Analytics, section tracking, shared links and helpers.      |
+| `public/`                  | Images, icons and the brand kit downloads.                  |
+| `.storybook/`              | Storybook configuration.                                    |
+
+Maintainers open pull requests into `staging`; a release is a pull request from `staging` into `main`. Urgent fixes use a `hotfix/*` branch from `main`, open their pull request into `main`, and are then merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/*` branches. The Husky pre-commit hook runs Biome on staged files, and CI runs lint, type-checking and the production build.
+
+## Documentation
+
+| Guide                                                                        | Read it for                                           |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------- |
+| [Contributing](./CONTRIBUTING.md)                                            | How to report a bug or suggest a change.              |
+| [Security policy](./SECURITY.md)                                             | How to report a vulnerability privately.              |
+| [Support](./SUPPORT.md)                                                      | Where to ask for help and whom to contact.            |
+| [Neverland docs](https://docs.neverland.money)                               | How the protocol, DUST and veDUST work.               |
+| [Brand kit](https://neverland.money/brand)                                   | Logos, colors, typography and usage rules.            |
+| [Security audits](https://github.com/Neverland-Money/security-audits)        | Published audits of the protocol.                     |
+| [Neverland indexer](https://github.com/Neverland-Money/neverland-hyperindex) | The GraphQL schema and the meaning of each statistic. |
+
+Security researchers should disclose vulnerabilities to `security@neverland.money`, never in a public issue.
+
+## License and notices
+
+See [LICENSE](./LICENSE) for the Business Source License 1.1 terms. It is a source-available license, not an open-source one. It permits copying, modification, redistribution and non-production use. There is no Additional Use Grant, so production use needs a commercial license from the Neverland Foundation. The Change License is MIT, effective on the Change Date of December 27, 2028. Alternative licensing inquiries can be sent to `legal@neverland.money`. The license grants no rights to Neverland trademarks or logos beyond what it requires, and dependencies keep their own licenses and notices. Partner and token names and logos belong to their owners.
+
+<p>
+  <a href="https://neverland.money"><img src="https://img.shields.io/badge/Website-neverland.money-1C4192?style=for-the-badge&labelColor=4B1F7A&logo=safari&logoColor=white" height="22" alt="Website"/></a>
+  <a href="https://app.neverland.money"><img src="https://img.shields.io/badge/App-app.neverland.money-1C4192?style=for-the-badge&labelColor=4B1F7A&logo=ethereum&logoColor=white" height="22" alt="App"/></a>
+  <a href="https://discord.com/invite/neverland"><img src="https://img.shields.io/badge/Discord-Join%20Server-1C4192?style=for-the-badge&labelColor=4B1F7A&logo=discord&logoColor=white" height="22" alt="Discord"/></a>
+  <a href="https://x.com/Neverland_Money"><img src="https://img.shields.io/badge/X-%40Neverland__Money-1C4192?style=for-the-badge&labelColor=4B1F7A&logo=x&logoColor=white" height="22" alt="X"/></a>
+</p>
+
+<p><sub><a href="#readme-top">Back to top</a></sub></p>

@@ -3,3 +3,6 @@ contact_links:
   - name: Neverland Money Community Support
     url: https://discord.gg/neverland
     about: Please ask and answer questions about Neverland Money here
+  - name: Report a security vulnerability
+    url: https://github.com/Neverland-Money/neverland-landing/security/policy
+    about: Do not open a public issue. Follow the security policy instead.

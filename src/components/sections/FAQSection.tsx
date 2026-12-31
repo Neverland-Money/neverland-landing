@@ -12,7 +12,7 @@ const faqData: FAQItem[] = [
     id: 1,
     question: 'What is Neverland?',
     answer:
-      "**Neverland** is a *next-generation* DeFi lending protocol combining **Aave V3's** battle-tested security with sustainable vote escrow tokenomics. Featuring ~self-repaying loans~, deflationary token mechanics and advanced automated yield strategies to maximize capital efficiency.\n\nUsers can supply or borrow assets while earning rewards through governance participation or liquidity provision.",
+      "**Neverland** is a *next-generation* DeFi lending protocol combining **Aave V3's** battle-tested security with sustainable vote-escrow tokenomics. It features ~self-repaying loans~, deflationary token mechanics and advanced automated yield strategies to maximize capital efficiency.\n\nUsers can supply or borrow assets while earning rewards through governance participation or liquidity provision.",
   },
   {
     id: 2,
@@ -24,7 +24,7 @@ const faqData: FAQItem[] = [
     id: 3,
     question: 'What is veDUST?',
     answer:
-      '**veDUST** is the *vote-escrowed* version of Neverland\'s native token, "DUST". Users can lock their DUST to receive veDUST, which grants them:\n\n• **Voting power**\n• **Governance rewards**\n• **Access to self-repaying loan features**\n\nThe longer the lock, the more veDUST that is received - encouraging long-term alignment and active participation in the protocol\'s future.',
+      '**veDUST** is the *vote-escrowed* version of Neverland\'s native token, "DUST". Users can lock their DUST to receive veDUST, which grants them:\n\n• **Voting power**\n• **Governance rewards**\n• **Access to self-repaying loan features**\n\nThe longer the lock, the more veDUST is received - encouraging long-term alignment and active participation in the protocol\'s future.',
   },
   {
     id: 4,
@@ -36,7 +36,7 @@ const faqData: FAQItem[] = [
     id: 5,
     question: 'How do the automated yield strategies work?',
     answer:
-      'Neverland\'s **automated strategies** optimize yield by looping assets from low-utilization *pools* into higher-yielding ones. By borrowing an asset at **low interest rates** and redepositing them into pools offering higher "APR" or emissions, users amplify their returns.\n\nThe system self-balances liquidity across markets - maximizing yield with minimal manual effort.',
+      'Neverland\'s **automated strategies** optimize yield by looping assets from low-utilization *pools* into higher-yielding ones. By borrowing an asset at **low interest rates** and redepositing it into pools offering higher "APR" or emissions, users amplify their returns.\n\nThe system self-balances liquidity across markets - maximizing yield with minimal manual effort.',
   },
 ];
 
@@ -48,13 +48,10 @@ export default function FAQSection() {
   };
 
   return (
-    <section
-      id='faq'
-      className='relative h-[1100px] min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#1a0b2e] via-[#2d1b69] to-[#1a0b2e] md:h-[1220px]'
-    >
+    <section className='relative h-275 min-h-screen w-full overflow-hidden bg-linear-to-b from-[#1a0b2e] via-[#2d1b69] to-[#1a0b2e] md:h-305'>
       {/* Background Image */}
       <div
-        className='absolute inset-0 h-full w-full'
+        className='absolute inset-0 size-full'
         style={{
           backgroundImage: 'url(/assets/images/faq/background.webp)',
           backgroundSize: 'cover',
@@ -65,24 +62,24 @@ export default function FAQSection() {
       {/* Content Container */}
 
       <div className='relative z-10 flex min-h-full items-center justify-center px-4 py-12'>
-        <div className='flex w-full max-w-[760px] flex-col items-center gap-12 md:gap-[50px]'>
+        <div className='flex w-full max-w-190 flex-col items-center gap-12 md:gap-12.5'>
           {/* Title */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <div className='flex w-full justify-center'>
-              <h2 className='font-cinzel max-w-[641px] text-center text-4xl leading-[110%] font-normal text-white uppercase md:text-[60px]'>
+              <h2 className='font-cinzel max-w-160.25 text-center text-4xl leading-[110%] font-normal text-white uppercase md:text-[60px]'>
                 Frequently Asked{' '}
                 <span className='relative inline-block'>
                   Questions
-                  <div className='absolute top-[35%] left-[7%] h-4 w-4 -translate-x-1/2 -translate-y-1/2 transform md:top-[45%] md:left-[7.5%] md:h-6 md:w-6'>
+                  <span className='absolute top-[35%] left-[7%] size-4 -translate-1/2 transform md:top-[45%] md:left-[7.5%] md:size-6'>
                     <StarIcon />
-                  </div>
+                  </span>
                 </span>
               </h2>
             </div>
           </FadeInWhenVisible>
 
           {/* FAQ Items */}
-          <FadeInWhenVisible delay={0} y={20}>
+          <FadeInWhenVisible y={20}>
             <div className='flex w-full flex-col gap-2'>
               {faqData.map((item) => (
                 <AccordionItem
@@ -98,9 +95,9 @@ export default function FAQSection() {
       </div>
 
       {/* Bottom shadow overlay */}
-      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-80 bg-gradient-to-t from-[#040211] to-transparent md:h-60' />
+      <div className='pointer-events-none absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-[#040211] to-transparent md:h-60' />
       {/* Top shadow overlay */}
-      <div className='pointer-events-none absolute top-0 right-0 left-0 h-80 bg-gradient-to-b from-[#040211] to-transparent md:h-60' />
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-80 bg-linear-to-b from-[#040211] to-transparent md:h-60' />
     </section>
   );
 }

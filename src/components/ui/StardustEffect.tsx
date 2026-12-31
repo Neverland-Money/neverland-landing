@@ -1,7 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { useEffect, useState } from 'react';
 
 // Stardust Effect Component
 export const StardustEffect = () => {
@@ -18,8 +18,10 @@ export const StardustEffect = () => {
   >([]);
 
   useEffect(() => {
+    let timeout: NodeJS.Timeout | undefined;
+
     const handleTrigger = () => {
-      // Create 15-40 particles for a more dramatic effect
+      // Create 15-39 particles for a more dramatic effect
       const particleCount = Math.floor(Math.random() * 25) + 15;
       const newParticles = [];
 
@@ -35,7 +37,7 @@ export const StardustEffect = () => {
 
       for (let i = 0; i < particleCount; i++) {
         // Calculate distance - some particles go further than others
-        const distance = Math.random() * 500 + 200; // 200px to 500px
+        const distance = Math.random() * 500 + 200; // 200px to 700px
         const angle = Math.random() * Math.PI * 2; // 0 to 2π (full circle)
 
         newParticles.push({
@@ -52,7 +54,8 @@ export const StardustEffect = () => {
       setParticles(newParticles);
 
       // Remove particles after animation completes (longer duration)
-      setTimeout(() => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
         setParticles([]);
       }, 3000);
     };
@@ -61,6 +64,7 @@ export const StardustEffect = () => {
     document.addEventListener('triggerStardust', handleTrigger);
 
     return () => {
+      clearTimeout(timeout);
       document.removeEventListener('triggerStardust', handleTrigger);
     };
   }, []);
@@ -70,7 +74,7 @@ export const StardustEffect = () => {
       {particles.map((particle) => (
         <motion.div
           key={particle.id}
-          className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
+          className='absolute top-1/2 left-1/2 -translate-1/2'
           initial={{
             x: 0,
             y: 0,

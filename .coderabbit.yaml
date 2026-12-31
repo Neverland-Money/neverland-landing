@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://docs.coderabbit.ai/schema/schema.v3.json
+# CodeRabbit V3: https://docs.coderabbit.ai/reference/configuration-v3
+# Settings only. Guidance lives in .coderabbit/instructions/. There are no
+# custom pre-merge checks. Learnings, early access and finishing touches are web
+# settings; finishing touches stay off, the bot never pushes.
+version: 3
+inheritance: false
+language: en-US
+
+reviews:
+  behavior:
+    profile: chill
+    status:
+      progress_updates: true
+      fail_on_error: true
+    # CodeRabbit can supply one of the two required approvals. Code owner review
+    # still needs a person.
+    auto_approvals:
+      enabled: true
+      allow_author_approval: true
+      approve_on_skipped_review: true
+      min_blocking_severity: major
+    code_guidelines:
+      enabled: true
+      filePatterns:
+        # Names both stats sources and how missing figures behave.
+        - files: README.md
+          applyTo: 'src/lib/**,.env.example,package.json,.github/workflows/**'
+    # Automatic linking stays off: this repository is public, so its reviews
+    # must not draw on private repositories.
+    multi_repo_analysis:
+      automatic_linking_mode: disabled
+      linked_repositories:
+        - repository: Neverland-Money/neverland-hyperindex
+          instructions: >-
+            src/lib/UserbaseContext.tsx reads the ProtocolStats entity with id
+            "1" as the public role and needs totalRevenueUsd, totalTransactions
+            and uniqueUsers. Compare names and types with schema.graphql.
+    merge_risk_instructions: >-
+      Rate merge risk higher for changes to the stats sources or their guards in
+      src/lib, the legal pages, LICENSE, vercel.json and the workflows. Rate it
+      lower for documentation, stories and styling.
+
+  auto_review:
+    enabled: true
+    incremental_review: true
+    pause_after_reviewed_commits: 0
+    # A skipped review can approve, so drafts are reviewed instead of skipped.
+    drafts: true
+    # main is the default branch and is always reviewed.
+    base_branches:
+      - '^staging$'
+
+  output:
+    review_details: true
+    review_info: true
+    summary:
+      placement: walkthrough
+    chat:
+      allow_non_org_members: false
+    metadata:
+      labels:
+        mode: apply
+        instructions:
+          - label: ui
+            instructions: Components, layout, styling, animation, responsive behavior or accessibility.
+          - label: content
+            instructions: User-facing copy, including page text, FAQ answers, partners and the legal pages.
+          - label: brand
+            instructions: The brand kit page, logos, colors, typography or downloadable brand assets.
+          - label: data
+            instructions: Protocol stats sources, providers, guards or number formatting (src/lib).
+          - label: analytics
+            instructions: Vercel Analytics or Speed Insights, tracked events or section tracking.
+          - label: seo
+            instructions: Page metadata, Open Graph and Twitter images, icons, redirects or indexing.
+          - label: infra
+            instructions: CI, Next.js or Vercel configuration, Storybook setup, lint or repository tooling.
+          - label: dependencies
+            instructions: Dependency, lockfile or GitHub Actions version updates.
+          - label: docs
+            instructions: README, license, templates or other repository documentation.
+          - label: tests
+            instructions: Tests, stories used as tests, fixtures or test configuration.
+          - label: security
+            instructions: Vulnerability fixes, headers, external scripts, secrets or workflow permissions.
+          - label: breaking-change
+            instructions: >-
+              Changes that need coordination around the merge, such as a removed
+              route, a changed env var or a new stats source.
+
+  # Unlisted tools keep their default: on.
+  tools:
+    # Biome is the lint authority (biome.json). ESLint and oxc would report with
+    # rules this repository does not use.
+    eslint:
+      enabled: false
+    biome:
+      enabled: true
+    oxc:
+      enabled: false
+
+fun:
+  tone_instructions: >-
+    Write in US English. Be concise and technical. No praise or filler.
+    Prefer behavior and security over style.
+  in_progress_fortune: false
+  art: false

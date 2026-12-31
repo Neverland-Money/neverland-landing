@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useScrollContext } from '../SmoothScroll';
 
@@ -21,14 +21,7 @@ export function CustomScrollIndicator({
   // Get scroll progress from context
   const { scrollProgress } = useScrollContext();
 
-  // Client-side only mounting state
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Using a single useEffect for all initialization and cleanup
   useEffect(() => {
-    // Mark as mounted on client-side
-    setIsMounted(true);
-
     // Function to update scrollbar thumb position
     const updateThumbPosition = () => {
       if (!thumbRef.current || !scrollbarRef.current) return;
@@ -53,7 +46,6 @@ export function CustomScrollIndicator({
       thumbRef.current.style.transform = `translateY(${thumbPosition}px)`;
     };
 
-    // Only run scroll position logic on client
     updateThumbPosition();
 
     // Add resize listener to recalculate thumb height
@@ -84,21 +76,10 @@ export function CustomScrollIndicator({
     const targetScrollPosition =
       targetScrollPercentage * (documentHeight - viewportHeight);
 
-    // Use the custom window.lenis if available for smooth scrolling
-    const customWindow = window as unknown as {
-      lenis?: { scrollTo: (position: number) => void };
-    };
-    if (
-      customWindow.lenis &&
-      typeof customWindow.lenis.scrollTo === 'function'
-    ) {
-      customWindow.lenis.scrollTo(targetScrollPosition);
-    } else {
-      window.scrollTo({
-        top: targetScrollPosition,
-        behavior: 'smooth',
-      });
-    }
+    window.scrollTo({
+      top: targetScrollPosition,
+      behavior: 'smooth',
+    });
   };
 
   // Scroll to position when clicking on the scrollbar track
@@ -121,7 +102,7 @@ export function CustomScrollIndicator({
     const currentThumbPosition =
       scrollProgress * (viewportHeight - thumbHeight);
 
-    let newPosition = currentThumbPosition;
+    let newPosition: number;
     const step = 50; // Pixels to move per key press
 
     switch (e.key) {
@@ -151,11 +132,6 @@ export function CustomScrollIndicator({
 
     scrollToPosition(newPosition);
   };
-
-  // Only render on client-side to prevent hydration mismatch
-  if (!isMounted) {
-    return null;
-  }
 
   return (
     <div

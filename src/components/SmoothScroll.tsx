@@ -3,12 +3,13 @@
 import Lenis from 'lenis';
 import {
   createContext,
-  ReactNode,
+  type ReactNode,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from 'react';
+
+import { CustomScrollIndicator } from './ui/CustomScrollIndicator';
 
 interface ScrollContextType {
   lenis: Lenis | null;
@@ -22,46 +23,38 @@ const ScrollContext = createContext<ScrollContextType>({
 
 export const useScrollContext = () => useContext(ScrollContext);
 
-import { CustomScrollIndicator } from './ui/CustomScrollIndicator';
-import { ScrollProgressBar } from './ui/ScrollProgressBar';
-
 interface SmoothScrollProps {
   children: ReactNode;
-  showProgressBar?: boolean;
   showCustomScrollbar?: boolean;
 }
 
 export default function SmoothScroll({
   children,
-  showProgressBar = true,
   showCustomScrollbar = true,
 }: SmoothScrollProps) {
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   // Store lenis instance in state to trigger re-renders
   const [lenis, setLenis] = useState<Lenis | null>(null);
-  const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 1, // Increased duration for smoother scrolling
+      duration: 1, // Scroll animation length in seconds
       easing: (t) => Math.min(1, 1 - Math.pow(2, -10 * t)), // exponential easing function
       smoothWheel: true, // Enable smooth scrolling for mouse wheel
-      touchMultiplier: 1.5, // Make touch scrolling more responsive
-      wheelMultiplier: 1, // Even lower value for smoother mouse wheel scrolling
-      lerp: 0.1, // Linear interpolation - lower = smoother (0.1 is default)
+      wheelMultiplier: 1, // Default wheel speed
+      lerp: 0.1, // Unused while duration and easing are set
       orientation: 'vertical',
     });
 
-    // Add event delegations to exclude the chat window from Lenis
+    // Add a wheel listener so Lenis ignores dialogs
     const wheelEventListener = (event: WheelEvent) => {
-      // Check if the event target is within the chat component
-      const chatWindow = document.querySelector('[role="dialog"]');
+      // Check if the event target is inside a dialog
+      const dialog = document.querySelector('[role="dialog"]');
       if (
-        chatWindow &&
-        (chatWindow === event.target ||
-          chatWindow.contains(event.target as Node))
+        dialog &&
+        (dialog === event.target || dialog.contains(event.target as Node))
       ) {
-        // If within chat window, prevent Lenis from handling it
+        // If inside a dialog, prevent Lenis from handling it
         event.stopPropagation();
       }
     };
@@ -72,39 +65,39 @@ export default function SmoothScroll({
       setScrollProgress(progress);
     });
 
-    // Set both ref and state to ensure context updates
-    lenisRef.current = lenis;
+    // Set state so the context updates
     setLenis(lenis);
 
+    let frame = 0;
     function raf(time: number) {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      frame = requestAnimationFrame(raf);
     }
 
-    requestAnimationFrame(raf);
+    frame = requestAnimationFrame(raf);
 
     return () => {
       // Clean up the wheel event listener to prevent memory leaks
       document.removeEventListener('wheel', wheelEventListener, {
         capture: true,
       });
+      cancelAnimationFrame(frame);
       // Destroy the Lenis instance
       lenis.destroy();
     };
   }, []);
 
   return (
-    <ScrollContext.Provider
+    <ScrollContext
       value={{
         lenis,
         scrollProgress,
       }}
     >
-      <div className='smooth-scroll-container'>
+      <div id='scroll-container' className='smooth-scroll-container'>
         {children}
-        {showProgressBar && <ScrollProgressBar progress={scrollProgress} />}
         {showCustomScrollbar && <CustomScrollIndicator />}
       </div>
-    </ScrollContext.Provider>
+    </ScrollContext>
   );
 }

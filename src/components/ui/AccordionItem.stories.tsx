@@ -1,16 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { useState } from 'react';
 
-import AccordionItem, { FAQItem } from './AccordionItem';
+import AccordionItem, { type FAQItem } from './AccordionItem';
 
 const meta: Meta<typeof AccordionItem> = {
   title: 'UI/AccordionItem',
   component: AccordionItem,
   parameters: {
     layout: 'centered',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -77,7 +74,7 @@ export const RichContent: Story = {
       id: 4,
       question: 'How does markdown formatting work?',
       answer:
-        'Neverland supports various markdown formatting options:\n\n**Bold text** for emphasis\n*Italic text* for subtle emphasis\n~Underlined text~ for highlighting\n`Code blocks` for technical details\n\nYou can combine **bold *and italic*** formatting too!',
+        'Neverland supports various markdown formatting options:\n\n**Bold text** for emphasis\n*Italic text* for subtle emphasis\n~Underlined text~ for highlighting\n`Code blocks` for technical details',
     },
     isOpen: true,
   },
@@ -92,7 +89,7 @@ export const AccordionGroup = () => {
   };
 
   return (
-    <div className='w-[600px] space-y-4 p-8'>
+    <div className='w-150 space-y-4 p-8'>
       {exampleFAQs.map((faq) => (
         <AccordionItem
           key={faq.id}

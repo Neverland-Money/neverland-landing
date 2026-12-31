@@ -21,18 +21,9 @@ export const trackEvent = (
  */
 export const EventNames = {
   // Navigation events
-  PAGE_VIEW: 'page_view',
   SECTION_VIEW: 'section_view',
 
   // Interaction events
   BUTTON_CLICK: 'button_click',
   EXTERNAL_LINK_CLICK: 'external_link_click',
-
-  // Form events
-  FORM_START: 'form_start',
-  FORM_SUBMIT: 'form_submit',
-  FORM_ERROR: 'form_error',
-
-  // Custom events
-  STARRY_SKY_INTERACTION: 'starry_sky_interaction',
 } as const;
