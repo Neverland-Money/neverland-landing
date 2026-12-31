@@ -26,6 +26,11 @@ section. Any of them can change without a change in this repository.
   wrong there: a reload would then show another total than an open page.
 - That count is linear, like the suppliers' interest in the pool. The treasury's
   part compounds there, which usually makes less than a second of counting.
+- The API's unclaimed revenue is what the pool has stored for the treasury. That
+  leaves out the interest since each reserve's last event, so adding all of that
+  interest counts nothing twice.
+- The API and the indexer must agree on the claimed revenue exactly,
+  since the API reads it from that indexer and only a claim changes it.
 - Between two answers of the API, the treasury's part of newly booked interest
   is an estimate from what the reserves earn now. Over eight days of real events
   in December 2026 it was off by 20 minutes of counting at worst, and mostly not
@@ -45,8 +50,8 @@ section. Any of them can change without a change in this repository.
 - Two cases are not estimated, so the answer counts as failed until the API's
   next one. One is a reserve that has just lost its last loan, while reserves with
   another reserve factor have events too: nothing tells its share then. A reserve
-  that never earned interest is no such case. The other is when all reserves with
-  events give all of their interest to the treasury, which none does today.
+  that never earned interest is no such case. The other is an event of a
+  reserve that gives the treasury all of its interest, which none does today.
 - When new answers fail, the count goes on from the last good one for a day.
   Then the number goes back behind its blur, until the next good answer. That
   one starts afresh, without the amount that was shown before.

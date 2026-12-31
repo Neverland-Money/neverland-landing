@@ -102,9 +102,9 @@ interface IndexerAnswer {
  *
  * When one of them has just lost its last loan, that tells nothing, and unless
  * they all pay the treasury the same share, only the API's next answer does.
- * Nor does the suppliers' part tell anything when the treasury gets it all. And
- * right after a claim, the API's claimed and unclaimed revenue can be from
- * different sides of it.
+ * Nor does the suppliers' part tell anything about a reserve that gives the
+ * treasury all of its interest. And right after a claim, the API's claimed and
+ * unclaimed revenue can be from different sides of it.
  *
  * Null when any part is missing, malformed or unclear like that, so no made-up
  * total is shown.
@@ -141,6 +141,8 @@ export function parseRevenue(
     latest.updatedAt < earlier.updatedAt ||
     // It only ever grows, so one of the two answers is wrong
     latest.supplyRevenueUsd < earlier.supplyRevenueUsd ||
+    // Only a claim changes it, and there was none since the API's reading
+    latest.protocolRevenueUsd !== earlier.protocolRevenueUsd ||
     // An indexer that starts over needs a while to catch up
     now - latest.updatedAt > DAY
   ) {
@@ -167,8 +169,11 @@ export function parseRevenue(
       'variableBorrowRate',
     );
     if (!reserve) return null;
-    // Only a reserve that nobody borrows from can do without a price
-    if (reserve.priceInUsd === 0 && reserve.totalScaledDebt > 0) return null;
+    // Only a reserve that nobody borrows from can do without any of these
+    const { priceInUsd, lastUpdateTimestamp, variableBorrowIndex } = reserve;
+    const isComplete = priceInUsd && lastUpdateTimestamp && variableBorrowIndex;
+    if (reserve.totalScaledDebt > 0 && !isComplete) return null;
+    if (reserve.reserveFactor > FULL_FACTOR) return null;
 
     const debt =
       (reserve.totalScaledDebt / 10 ** reserve.decimals) *
@@ -178,9 +183,12 @@ export function parseRevenue(
     perSecond += interest;
     sinceLastEvents +=
       interest * Math.max(0, now - reserve.lastUpdateTimestamp);
+    if (reserve.lastUpdateTimestamp <= earlier.updatedAt) continue;
+
+    // What it has booked shows nowhere, not even whether it ever had a loan
+    if (reserve.reserveFactor === FULL_FACTOR) return null;
     // A deposit where nobody has ever borrowed has booked nothing
-    const canEarn = interest > 0 || reserve.lifetimeSuppliersInterestEarned > 0;
-    if (canEarn && reserve.lastUpdateTimestamp > earlier.updatedAt) {
+    if (interest > 0 || reserve.lifetimeSuppliersInterestEarned > 0) {
       newFactors.add(reserve.reserveFactor);
       isRepaid ||= interest === 0;
       // Without loans any weight will do, as it counts only if all of these
@@ -192,7 +200,6 @@ export function parseRevenue(
     }
   }
   if (isRepaid && newFactors.size > 1) return null;
-  if (newToTreasury > 0 && newToSuppliers === 0) return null;
 
   const newlyBooked = latest.supplyRevenueUsd - earlier.supplyRevenueUsd;
   const newlyAccrued =
@@ -254,7 +261,7 @@ export function nextShown(
 }
 
 export async function fetchRevenue(): Promise<LiveRevenue> {
-  const url = new URL(REVENUE_ENDPOINT);
+  const url = new URL(REVENUE_ENDPOINT, document.baseURI);
   url.searchParams.set('epochTimestamp', String(epochStart(Date.now())));
   const [api, indexer] = await Promise.all([
     fetchJson(url.href),

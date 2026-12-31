@@ -23,8 +23,8 @@ const MockProviders = ({ children }: { children: React.ReactNode }) => {
     <div className='relative'>
       <div className='border-b border-yellow-200 bg-yellow-50 p-2 text-center'>
         <p className='text-xs text-yellow-700'>
-          <strong>Note:</strong> Header requires SmoothScroll context and
-          Next.js router in production
+          <strong>Note:</strong> Header requires the Next.js router in
+          production
         </p>
       </div>
       {children}
@@ -181,8 +181,8 @@ export const ComponentBreakdown: Story = {
                   and Image
                 </li>
                 <li>
-                  • <strong>Scroll Context:</strong> Integrates with
-                  SmoothScroll component
+                  • <strong>Navigation:</strong> Scrolls to the sections of the
+                  page
                 </li>
                 <li>
                   • <strong>State Management:</strong> Mobile menu and scroll
@@ -198,7 +198,6 @@ export const ComponentBreakdown: Story = {
               <h4 className='mb-2 font-semibold text-blue-900'>Dependencies</h4>
               <ul className='space-y-1 text-sm text-blue-800'>
                 <li>• Next.js (Image, Link, usePathname)</li>
-                <li>• SmoothScroll context (Lenis)</li>
                 <li>• Analytics utilities</li>
                 <li>• React hooks (useState, useEffect)</li>
               </ul>

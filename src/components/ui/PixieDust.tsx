@@ -10,6 +10,8 @@ const MAX_GRAINS = 220;
 const TAIL = { x: 4, y: 7 };
 /** How long some dust still falls off a mouse at rest, in milliseconds */
 const LINGER = 650;
+/** After this long without a move, the way between two points is unknown */
+const PAUSE = 200;
 const FRAME = 1000 / 60;
 
 type Grain = {
@@ -93,9 +95,11 @@ function scatterDust(canvas: HTMLCanvasElement) {
   const onPointerMove = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') return;
     const to = { x: event.clientX + TAIL.x, y: event.clientY + TAIL.y };
-    const from = last ?? to;
+    const now = performance.now();
+    // It may come from anywhere then, like from outside the window
+    const from = last && now - movedAt < PAUSE ? last : to;
     last = to;
-    movedAt = performance.now();
+    movedAt = now;
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const distance = Math.hypot(dx, dy);

@@ -35,7 +35,7 @@ export default function AccordionItem({
 
   return (
     <div
-      className={`w-full rounded-2xl border backdrop-blur-[10px] transition-colors duration-300 ${
+      className={`w-full rounded-2xl border transition-colors duration-300 ${
         isOpen
           ? 'border-[#e9c8ff]/70 bg-[#4a1096]/78'
           : 'border-white/20 bg-[#320263]/60'

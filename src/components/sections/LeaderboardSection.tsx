@@ -143,7 +143,8 @@ const WinnersMoon = ({ group }: { group: number | null }) => (
         />
       ))}
     </svg>
-    <div className='absolute inset-[18.5%] overflow-hidden rounded-full'>
+    {/* Isolated, or the blending below would involve the whole page */}
+    <div className='absolute inset-[18.5%] isolate overflow-hidden rounded-full'>
       {/* The picture is larger than the moon in it, so it is moved to fit */}
       <Image
         src='/assets/images/lunar/moon.png'

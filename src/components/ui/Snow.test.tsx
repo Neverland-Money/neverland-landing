@@ -223,8 +223,9 @@ it('rolls a bigger ball where there is more snow', async () => {
 });
 
 it('makes a ball as big as all the snow it has gathered', async () => {
+  // No new snow meanwhile, with all flakes falling beside the ledge
+  vi.spyOn(Math, 'random').mockReturnValue(0.999);
   await startSnow();
-  vi.spyOn(Math, 'random').mockReturnValue(0.999); // No new snow meanwhile
   await nextFrames(2);
   const snowLeft = () => pile.heights.reduce((sum, x) => sum + x, 0) * 3;
   const before = snowLeft();
@@ -356,6 +357,35 @@ it('sheds the snow on a button that the keyboard clicks', async () => {
   button.click();
   await nextFrames();
   expect(balls.length).toBeGreaterThan(3);
+});
+
+it('draws the snow on the page again when it changes, not on every frame', async () => {
+  await startSnow('absolute');
+  const ground = document.querySelectorAll('canvas')[1];
+  const { clearRect } = CanvasRenderingContext2D.prototype;
+  const drawnIn = async (frames: number, act: (frame: number) => void) => {
+    vi.mocked(clearRect).mockClear();
+    for (let i = 1; i <= frames; i++) {
+      act(i);
+      await nextFrames(1);
+    }
+    const contexts = vi.mocked(clearRect).mock
+      .contexts as CanvasRenderingContext2D[];
+    return contexts.filter(({ canvas }) => canvas === ground).length;
+  };
+  // Once it has faded in, scrolling moves it along with the page
+  await waitFor(
+    async () =>
+      expect(
+        await drawnIn(20, (i) => window.scrollTo(0, (i % 10) * 8)),
+      ).toBeLessThan(10),
+    { timeout: 5000 },
+  );
+  window.scrollTo(0, 0);
+  await nextFrames();
+  expect(
+    await drawnIn(10, (i) => stroke(i * 10, i * 10 + 10)),
+  ).toBeGreaterThanOrEqual(9);
 });
 
 it('marks the page for brushing only while snow falls', async () => {

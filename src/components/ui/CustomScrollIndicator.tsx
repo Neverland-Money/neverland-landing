@@ -2,14 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 
-import { useScrollContext } from '../SmoothScroll';
+import { scrollPage } from '@/utils/scrollPage';
 
 interface CustomScrollIndicatorProps {
   barWidth?: number;
   className?: string;
 }
 
-// This component provides a custom scrollbar indicator that works with Lenis smooth scrolling
+/** How far down the page is, from 0 to 1 even while it bounces at an end */
+const getProgress = () => {
+  const { scrollHeight } = document.documentElement;
+  const end = Math.max(1, scrollHeight - window.innerHeight);
+  return Math.min(1, Math.max(0, window.scrollY / end));
+};
+
+/** The page's scrollbar, in the site's colors; globals.css hides the native one. */
 export function CustomScrollIndicator({
   barWidth = 6,
   className = '',
@@ -18,12 +25,9 @@ export function CustomScrollIndicator({
   const scrollbarRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
 
-  // Get scroll progress from context
-  const { scrollProgress } = useScrollContext();
-
   useEffect(() => {
-    // Function to update scrollbar thumb position
-    const updateThumbPosition = () => {
+    // Writes to the page itself, since rendering on every scrolled frame is slow
+    const updateThumb = () => {
       if (!thumbRef.current || !scrollbarRef.current) return;
 
       // Get viewport and document heights
@@ -42,20 +46,28 @@ export function CustomScrollIndicator({
 
       // Calculate and set the thumb position
       const availableTrackSpace = viewportHeight - thumbHeight;
-      const thumbPosition = scrollProgress * availableTrackSpace;
+      const progress = getProgress();
+      const thumbPosition = progress * availableTrackSpace;
       thumbRef.current.style.transform = `translateY(${thumbPosition}px)`;
+      scrollbarRef.current.setAttribute(
+        'aria-valuenow',
+        `${Math.round(progress * 100)}`,
+      );
     };
 
-    updateThumbPosition();
+    updateThumb();
+    window.addEventListener('scroll', updateThumb, { passive: true });
+    window.addEventListener('resize', updateThumb);
+    // The page also grows and shrinks by itself, as when a question opens
+    const pageSize = new ResizeObserver(updateThumb);
+    pageSize.observe(document.body);
 
-    // Add resize listener to recalculate thumb height
-    window.addEventListener('resize', updateThumbPosition);
-
-    // Cleanup
     return () => {
-      window.removeEventListener('resize', updateThumbPosition);
+      pageSize.disconnect();
+      window.removeEventListener('scroll', updateThumb);
+      window.removeEventListener('resize', updateThumb);
     };
-  }, [scrollProgress]);
+  }, []);
 
   // Handle scrolling by mouse or keyboard
   const scrollToPosition = (positionY: number) => {
@@ -76,10 +88,7 @@ export function CustomScrollIndicator({
     const targetScrollPosition =
       targetScrollPercentage * (documentHeight - viewportHeight);
 
-    window.scrollTo({
-      top: targetScrollPosition,
-      behavior: 'smooth',
-    });
+    scrollPage(targetScrollPosition);
   };
 
   // Scroll to position when clicking on the scrollbar track
@@ -99,8 +108,7 @@ export function CustomScrollIndicator({
 
     const viewportHeight = window.innerHeight;
     const thumbHeight = thumbRef.current?.offsetHeight || 50;
-    const currentThumbPosition =
-      scrollProgress * (viewportHeight - thumbHeight);
+    const currentThumbPosition = getProgress() * (viewportHeight - thumbHeight);
 
     let newPosition: number;
     const step = 50; // Pixels to move per key press
@@ -144,7 +152,7 @@ export function CustomScrollIndicator({
       aria-orientation='vertical'
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={Math.round(scrollProgress * 100)}
+      aria-valuenow={0} // Kept up to date by updateThumb
       aria-controls='scroll-container'
       style={{
         position: 'fixed',

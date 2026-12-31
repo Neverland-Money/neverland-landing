@@ -182,7 +182,7 @@ function letItFlow(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
   // Only while the water is stirred: when that began, and the steps since then
   let stirred: { water: Ripples; from: number; steps: number } | null = null;
   let pressedAt = 0;
-  let last: { x: number; y: number } | null = null;
+  let last: { x: number; y: number; time: number } | null = null;
   let loads = 0;
   let isLoaded = false;
   let isInView = false;
@@ -268,8 +268,14 @@ function letItFlow(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   };
 
-  const onPointerMove = ({ clientX, clientY }: PointerEvent) => {
-    if (!isInView || !isLoaded) return;
+  /** A new touch starts its own stroke, wherever the last one ended. */
+  const onPointerDown = ({ isPrimary }: PointerEvent) => {
+    if (isPrimary) last = null;
+  };
+
+  const onPointerMove = ({ clientX, clientY, isPrimary }: PointerEvent) => {
+    // Only the first finger stirs, or waves would run from one to the other
+    if (!isInView || !isLoaded || !isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     const scale = WIDTH / rect.width;
     const x = (clientX - rect.left) * scale;
@@ -279,11 +285,12 @@ function letItFlow(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
       last = null;
       return;
     }
-    const from = last;
-    last = { x, y };
-    if (!from) return;
-
     const now = performance.now() / 1000;
+    const from = last;
+    last = { x, y, time: now };
+    // After a pause it may come from anywhere, like from outside the window
+    if (!from || now - from.time > 0.2) return;
+
     pressedAt = now;
     stirred ??= { water: createRipples(WIDTH, DEPTH), from: now, steps: 0 };
     const moved = Math.hypot(x - from.x, y - from.y);
@@ -312,6 +319,7 @@ function letItFlow(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
   // Again for each larger version that the browser picks later
   picture.addEventListener('load', load);
   canvas.addEventListener('webglcontextlost', giveUp);
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   if (picture.complete) load();
 
@@ -322,6 +330,7 @@ function letItFlow(canvas: HTMLCanvasElement, picture: HTMLImageElement) {
     size.disconnect();
     picture.removeEventListener('load', load);
     canvas.removeEventListener('webglcontextlost', giveUp);
+    window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
   };
 }

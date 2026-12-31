@@ -30,6 +30,9 @@ const indexer = {
   ProtocolStats_by_pk: stats(100, 900, 1000),
   Reserve: [reserve(4, 1000), reserve(1, 990)],
 };
+const apiWith = (claimed: unknown) => ({
+  ProtocolStats_by_pk: stats(claimed, 900, 1000),
+});
 const indexerWith = (claimed: unknown, suppliers: unknown) => ({
   ...indexer,
   ProtocolStats_by_pk: stats(claimed, suppliers, 1000),
@@ -140,25 +143,30 @@ it('waits for it as well when the other news is a first loan', () => {
   expect(parseRevenue(api, { ...mixedNews, Reserve }, 1_030_000)).toBeNull();
 });
 
-it('waits for it when a reserve gives all of its interest to the treasury', () => {
-  const Reserve = [
-    { ...reserve(4, 1030), reserveFactor: '10000' },
-    reserve(1, 990),
-  ];
-  const news = {
-    ...indexer,
-    ProtocolStats_by_pk: stats(100, 900, 1030),
-    Reserve,
-  };
-  // Suppliers got nothing, which hides the 120 dollars of the treasury
-  expect(parseRevenue(api, news, 1_030_000)).toBeNull();
+const allToTreasury = {
+  lifetimeSuppliersInterestEarned: '0',
+  reserveFactor: '10000',
+};
+it.each([
+  ['alone', 4, reserve(1, 990), 900, 140],
+  ['after its last loan', 0, reserve(1, 990), 900, 140],
+  ['along with one that shares it', 4, reserve(1, 1030), 930, 150],
+])(
+  'waits for it when a reserve gives all interest to the treasury, %s',
+  (_name, perSecond, other, suppliers, unclaimedUsd) => {
+    const ProtocolStats_by_pk = stats(100, suppliers, 1030);
+    const news = {
+      ...indexer,
+      ProtocolStats_by_pk,
+      Reserve: [{ ...reserve(perSecond, 1030), ...allToTreasury }, other],
+    };
+    // Suppliers got nothing of it, which hides the 120 dollars of the treasury
+    expect(parseRevenue(api, news, 1_030_000)).toBeNull();
 
-  const newerApi = {
-    ProtocolStats_by_pk: stats(100, 900, 1030),
-    unclaimedUsd: 140,
-  };
-  expect(parseRevenue(newerApi, news, 1_030_000)?.total).toBeCloseTo(1180);
-});
+    const newerApi = { ProtocolStats_by_pk, unclaimedUsd };
+    expect(parseRevenue(newerApi, news, 1_030_000)?.total).toBeCloseTo(1180);
+  },
+);
 
 it('needs no such wait when the reserves pay the treasury the same share', () => {
   const Reserve = [reserve(0, 1030), reserve(1, 1030)];
@@ -209,6 +217,9 @@ it.each([
   ['a zero total', api, indexerWith(0, 0)],
   ['a negative total', api, indexerWith(100, -900)],
   ['an indexer that knows less than the API', newApi(100, 50), indexer],
+  ['an API that misses a claim', { ...api, ...apiWith(0) }, indexer],
+  ['an API with another claim', { ...api, ...apiWith(99) }, indexer],
+  ['an indexer that misses a claim', api, indexerWith(0, 900)],
   ['a malformed total', api, indexerWith(100, '12invalid')],
   ['a blank total', api, indexerWith('', 900)],
   ['no reserves', api, { ...indexer, Reserve: [] }],
@@ -227,6 +238,30 @@ it.each([
       ...indexer,
       Reserve: [{ ...reserve(4, 1000), priceInUsd: 0 }, reserve(1, 990)],
     },
+  ],
+  [
+    'debt without the time of its last event',
+    api,
+    {
+      ...indexer,
+      Reserve: [reserve(4, 0), reserve(1, 990)],
+    },
+  ],
+  [
+    'debt without an index',
+    api,
+    {
+      ...indexer,
+      Reserve: [
+        { ...reserve(4, 1000), variableBorrowIndex: '0' },
+        reserve(1, 990),
+      ],
+    },
+  ],
+  [
+    'a reserve factor above 100%',
+    api,
+    { ...indexer, Reserve: [{ ...reserve(4, 1000), reserveFactor: '10001' }] },
   ],
   [
     'a debt that is too large to calculate with',

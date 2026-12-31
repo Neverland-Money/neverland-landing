@@ -2,14 +2,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Link from 'next/link';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import SmoothScroll from '@/components/SmoothScroll';
-
 import { useScrollToSection } from './useScrollToSection';
 
 // Next.js reads process.env, but a test browser has no process.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
 
-const scroll = vi.fn();
 let isPrevented = false;
 
 /** Runs after React, and keeps the test page from following the link. */
@@ -31,26 +28,33 @@ function SectionLink() {
 }
 
 beforeEach(() => {
-  scroll.mockClear();
-  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scroll);
   window.addEventListener('click', onClick);
 });
 
 afterEach(() => {
   window.removeEventListener('click', onClick);
   vi.restoreAllMocks();
+  window.scrollTo(0, 0);
 });
 
-it('scrolls to the section instead of jumping there', () => {
+it.each([
+  ['scrolls to the section instead of jumping there', false, 'smooth'],
+  ['jumps there for visitors who ask for less motion', true, 'instant'],
+])('%s', (_, matches, behavior) => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches } as MediaQueryList);
+  const scroll = vi.spyOn(window, 'scrollTo').mockReturnValue();
   render(<SectionLink />);
   fireEvent.click(screen.getByText('Go there'));
   expect(isPrevented).toBe(true);
-  expect(scroll).toHaveBeenCalledTimes(1);
+  expect(scroll).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ behavior }),
+  );
 });
 
 it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])(
   'leaves a click with %s to the browser',
   (key) => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockReturnValue();
     render(<SectionLink />);
     fireEvent.click(screen.getByText('Go there'), { [key]: true });
     expect(isPrevented).toBe(false);
@@ -60,12 +64,12 @@ it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])(
 
 it('puts the section at the top of the window despite its scroll margin', async () => {
   render(
-    <SmoothScroll showCustomScrollbar={false}>
+    <>
       <SectionLink />
       <style>
         {'#there { margin: 100vh 0; height: 200vh; scroll-margin: 80px }'}
       </style>
-    </SmoothScroll>,
+    </>,
   );
   fireEvent.click(screen.getByText('Go there'));
 

@@ -88,6 +88,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Moves or sets down the pointer, on the water unless told otherwise. */
+const point = (
+  type: string,
+  clientX: number,
+  clientY = 385,
+  options: PointerEventInit = {},
+) =>
+  window.dispatchEvent(
+    new PointerEvent(type, { isPrimary: true, clientX, clientY, ...options }),
+  );
+
 it('covers the sea of the picture, from the horizon down', async () => {
   const canvas = await show();
   const { top, bottom, left, width } = canvas?.getBoundingClientRect() ?? {};
@@ -145,9 +156,7 @@ it('ripples where the pointer passes, but not above the horizon', async () => {
   const passAt = async (clientY: number) => {
     clock.mockReturnValue(5000);
     for (let clientX = 240; clientX <= 360; clientX += 20) {
-      window.dispatchEvent(
-        new PointerEvent('pointermove', { clientX, clientY }),
-      );
+      point('pointermove', clientX, clientY);
     }
     clock.mockReturnValue(5400);
     await frame(canvas);
@@ -155,6 +164,46 @@ it('ripples where the pointer passes, but not above the horizon', async () => {
   };
   expect(await passAt(200)).toBe(0);
   expect(await passAt(385)).toBeGreaterThan(0.3);
+});
+
+/** Waves after the pointer shows up at two places, so many ms apart */
+const wavesBetween = async (pause: number, moveOn: () => void) => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(5400);
+  const canvas = await show();
+  if (!canvas) throw new Error('No sea');
+  const calm = await frame(canvas);
+
+  clock.mockReturnValue(5000 - pause);
+  point('pointermove', 240);
+  clock.mockReturnValue(5000);
+  moveOn();
+  clock.mockReturnValue(5400);
+  await frame(canvas);
+  return difference(calm, await frame(canvas));
+};
+
+it('makes waves all along a stroke', async () => {
+  const waves = await wavesBetween(50, () => point('pointermove', 360));
+  expect(waves).toBeGreaterThan(0);
+});
+
+it.each([
+  ['after a pause', 1000, () => point('pointermove', 360)],
+  [
+    'when a finger is set down anew',
+    50,
+    () => {
+      point('pointerdown', 360);
+      point('pointermove', 360);
+    },
+  ],
+  [
+    'to a second finger',
+    50,
+    () => point('pointermove', 360, 385, { isPrimary: false }),
+  ],
+])('makes no waves from one stroke to the next, %s', async (_, ...stroke) => {
+  expect(await wavesBetween(...stroke)).toBe(0);
 });
 
 /** Whether anything asks for another frame within a while */
@@ -303,9 +352,7 @@ it('makes no waves before the picture is there', async () => {
   if (!canvas) throw new Error('No sea');
   await new Promise((seen) => new IntersectionObserver(seen).observe(canvas));
   for (let clientX = 240; clientX <= 360; clientX += 20) {
-    window.dispatchEvent(
-      new PointerEvent('pointermove', { clientX, clientY: 385 }),
-    );
+    point('pointermove', clientX);
   }
   expect(press).not.toHaveBeenCalled();
 });

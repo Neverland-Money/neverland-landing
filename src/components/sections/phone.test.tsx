@@ -25,8 +25,9 @@ afterEach(async () => {
 it('shows the profile together with all of its themes and titles', () => {
   const { container, getAllByRole } = render(<ProfilesSection />);
   const profile = container.querySelector('[data-snow-ledge]');
+  if (!profile) throw new Error('No profile');
   const choices = getAllByRole('button').map((x) => x.getBoundingClientRect());
-  const { top = 0, bottom = 0 } = profile?.getBoundingClientRect() ?? {};
+  const { top, bottom } = profile.getBoundingClientRect();
   expect(choices).toHaveLength(9);
   expect(Math.min(...choices.map((x) => x.top))).toBeGreaterThan(bottom);
   expect(Math.max(...choices.map((x) => x.bottom)) - top).toBeLessThan(

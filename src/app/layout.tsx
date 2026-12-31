@@ -2,7 +2,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 
-import SmoothScroll from '@/components/SmoothScroll';
+import { CustomScrollIndicator } from '@/components/ui/CustomScrollIndicator';
 import { PixieDust } from '@/components/ui/PixieDust';
 import { UserbaseProvider } from '@/lib/UserbaseContext';
 import { SITE_URL } from '@/utils/links';
@@ -66,12 +66,11 @@ export default function RootLayout({
     <html lang='en'>
       <body className={`${fontVariables} bg-black text-white antialiased`}>
         <UserbaseProvider>
-          <SmoothScroll>
-            {children}
-            <PixieDust />
-            <SpeedInsights />
-            <Analytics />
-          </SmoothScroll>
+          <div id='scroll-container'>{children}</div>
+          <CustomScrollIndicator />
+          <PixieDust />
+          <SpeedInsights />
+          <Analytics />
         </UserbaseProvider>
       </body>
     </html>

@@ -11,6 +11,7 @@ import {
   useUserbaseContext,
 } from '@/lib/UserbaseContext';
 
+// Needs `isolate` around it, or the blending would involve the whole page
 const MOON_OVERLAY_STYLE = {
   background:
     'linear-gradient(295deg, rgba(1, 7, 67, 0.50) 5.29%, rgba(49, 0, 99, 0.50) 45.85%, rgba(105, 11, 124, 0.50) 90.24%)',
@@ -199,7 +200,7 @@ export default function LunarCircleSection() {
                 className='relative z-20 flex size-70 items-center justify-center overflow-hidden rounded-full'
               >
                 <div
-                  className='absolute size-70 overflow-hidden rounded-full'
+                  className='absolute isolate size-70 overflow-hidden rounded-full'
                   style={{
                     flexShrink: 0,
                     aspectRatio: '1/1',
@@ -361,7 +362,7 @@ export default function LunarCircleSection() {
               >
                 {/* Moon with integrated glow */}
                 <div
-                  className='absolute size-100 overflow-hidden rounded-full'
+                  className='absolute isolate size-100 overflow-hidden rounded-full'
                   style={{
                     flexShrink: 0,
                     aspectRatio: '1/1',

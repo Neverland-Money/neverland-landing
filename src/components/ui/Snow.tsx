@@ -35,6 +35,8 @@ const SHAKE = 0.7;
 const FADE = 0.8; // Seconds, as long as a card takes to fade in
 /** A ball falls once the pointer has rested this long, in milliseconds */
 const REST = 300;
+/** Milliseconds between two drawings of piles that only grow, flake by flake */
+const GROWTH = 200;
 
 type Ledge = {
   element: Element;
@@ -47,6 +49,8 @@ type Ledge = {
   shaken: number;
   /** Rises from 0 to 1 once the element shows, since cards fade in too */
   opacity: number;
+  /** Where on the page and how it was last drawn */
+  drawn: number[];
   radius: number;
   /** Fixed on the screen, in front of the page and the piles on it */
   inFront: boolean;
@@ -97,6 +101,7 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
   /** How far the ground reaches past the screen, so a fast scroll stays on it */
   let margin = 0;
   let groundOffset = 0; // From the top of the page
+  let groundDrawn = 0; // When, or 0 to draw it in the next frame
   let flakes: Flake[] = [];
   let powder: Powder[] = [];
   let balls: Ball[] = [];
@@ -121,6 +126,7 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
     ground.height = Math.round((height + margin * 2) * ratio);
     ground.style.height = `${height + margin * 2}px`;
     groundContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    groundDrawn = 0;
     // A phone's address bar only changes the height, so the flakes stay put
     if (isSameWidth) return;
     const count = Math.round(Math.min(80, Math.max(28, width / 18)));
@@ -155,6 +161,7 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
             slope: 0,
             shaken: 0,
             opacity: 0,
+            drawn: [],
             radius,
             inFront: element.closest('.fixed') !== null,
           };
@@ -575,16 +582,49 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
     if (top <= -margin / 2 && bottom >= height + margin / 2) return top;
     groundOffset -= top + margin;
     ground.style.translate = `0 ${groundOffset}px`;
+    groundDrawn = 0;
     return -margin;
   };
 
-  const draw = () => {
+  /** Whether a pile on the page moved, tilted or faded since it was drawn. */
+  const hasChanged = (ledge: Ledge) => {
+    const { rect, slope, drawn } = ledge;
+    const opacity = isShown(ledge) ? ledge.opacity : 0;
+    const now = [rect.left, rect.top + scroll, rect.width];
+    const isSame =
+      drawn[3] === slope &&
+      drawn[4] === opacity &&
+      now.every((value, i) => Math.abs(value - drawn[i]) < 0.5);
+    if (!isSame) ledge.drawn = [...now, slope, opacity];
+    return !isSame;
+  };
+
+  /**
+   * Draws the ground only when its snow changes. Scrolling moves it along with
+   * the page, and a canvas this large is slow to hand to the screen.
+   */
+  const drawGround = (now: number) => {
     const top = moveGround();
+    const isFalling =
+      powder.some(({ inFront }) => !inFront) ||
+      [...balls, ...(roll ? [roll] : [])].some(({ from }) => !from.inFront);
+    // All of them, since each remembers how it is drawn now
+    const changed = ledges.filter(
+      (ledge) => !ledge.inFront && hasChanged(ledge),
+    );
+    const isDue = now - groundDrawn > GROWTH;
+    if (!isFalling && changed.length === 0 && !isDue) return;
+    // What fell is gone from the next frame on, and has to be wiped off
+    groundDrawn = isFalling ? 0 : now;
     groundContext.clearRect(0, 0, width, height + margin * 2);
     groundContext.save();
     groundContext.translate(0, -top); // From the screen to the ground
     drawSnow(groundContext, false);
     groundContext.restore();
+  };
+
+  const draw = (now: number) => {
+    drawGround(now);
 
     context.clearRect(0, 0, width, height);
     drawSnow(context, true);
@@ -647,7 +687,7 @@ function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
       ? Math.max(0, presence - change)
       : Math.min(1, presence + change);
     move(seconds, scrolled, now);
-    draw();
+    draw(now);
     const isOver = presence === 0 && powder.length + balls.length === 0;
     if (isEnding && isOver) stop();
   };

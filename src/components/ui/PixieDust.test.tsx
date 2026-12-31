@@ -11,16 +11,12 @@ vi.mock('@/components/hooks/useReducedMotion', () => ({
 /** Every grain drawn so far */
 let grains: { x: number; y: number }[] = [];
 
-const move = (pointerType = 'mouse') => {
-  for (let x = 100; x <= 300; x += 20) {
-    window.dispatchEvent(
-      new PointerEvent('pointermove', {
-        clientX: x,
-        clientY: 200,
-        pointerType,
-      }),
-    );
-  }
+const moveTo = (clientX: number, pointerType = 'mouse') =>
+  window.dispatchEvent(
+    new PointerEvent('pointermove', { clientX, clientY: 200, pointerType }),
+  );
+const move = (pointerType?: string) => {
+  for (let x = 100; x <= 300; x += 20) moveTo(x, pointerType);
 };
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -50,6 +46,20 @@ it('trails dust along the way of the mouse', async () => {
     expect(x).toBeLessThan(380);
     expect(Math.abs(y - 200)).toBeLessThan(80);
   }
+});
+
+it.each([
+  ['draws its trail along a quick move', 0, true],
+  ['draws none to where the mouse comes back to the page', 300, false],
+])('%s', async (_, pause, hasTrail) => {
+  render(<PixieDust />);
+  moveTo(0);
+  if (pause) await wait(pause);
+  moveTo(600);
+  await wait(100);
+  const between = grains.filter(({ x }) => x > 100 && x < 500);
+  expect(grains.length).toBeGreaterThan(0);
+  expect(between.length > 0).toBe(hasTrail);
 });
 
 it('rests once the dust has settled', async () => {

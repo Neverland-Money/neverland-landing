@@ -1,12 +1,9 @@
 import type { MouseEvent } from 'react';
 
-import { useScrollContext } from '@/components/SmoothScroll';
-import { scrollToEasing } from '@/utils/scrollEasing';
+import { scrollPage } from '@/utils/scrollPage';
 
 /** Click handler for a link to a section of this page. */
 export function useScrollToSection() {
-  const { lenis } = useScrollContext();
-
   return (event: MouseEvent, sectionId: string) => {
     // With one of these the link opens elsewhere, or is saved
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -15,16 +12,7 @@ export function useScrollToSection() {
     event.preventDefault();
     const section = document.getElementById(sectionId);
     if (!section) return;
-
-    if (lenis) {
-      lenis.scrollTo(section, {
-        // Lenis subtracts scroll-margin-top; add it back so the section fills the screen
-        offset: Number.parseFloat(getComputedStyle(section).scrollMarginTop),
-        duration: 1.5,
-        easing: scrollToEasing,
-      });
-    } else {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    // Past its scroll margin, so the section fills the screen
+    scrollPage(window.scrollY + section.getBoundingClientRect().top);
   };
 }

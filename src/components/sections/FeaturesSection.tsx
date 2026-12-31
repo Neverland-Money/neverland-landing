@@ -30,7 +30,7 @@ function FeatureCard({
   return (
     <article
       data-snow-ledge
-      className='relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-[#26084e]/62 backdrop-blur-sm md:min-h-140'
+      className='relative flex items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-[#26084e]/62 md:min-h-140'
     >
       <Image
         src='/assets/images/features/frame.webp'

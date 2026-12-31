@@ -138,7 +138,7 @@ export function RevenueCard({ revenue }: { revenue: LiveRevenue | null }) {
   return (
     <div
       data-snow-ledge
-      className='w-full rounded-3xl border border-white/20 bg-[#45016d]/55 bg-linear-135 from-white/15 to-white/0 to-40% px-4.5 pt-4 pb-4 text-left backdrop-blur-[6px] md:w-auto md:px-6.5 md:pt-4.5 md:pb-5'
+      className='w-full rounded-3xl border border-white/20 bg-[#45016d]/55 bg-linear-135 from-white/15 to-white/0 to-40% px-4.5 pt-4 pb-4 text-left md:w-auto md:px-6.5 md:pt-4.5 md:pb-5'
     >
       <p className='font-cinzel text-base leading-[1.4] text-[#ead5ff] uppercase'>
         Total Revenue
