@@ -10,6 +10,8 @@ import PartnersSection from '@/components/sections/PartnersSection';
 import SecuritySection from '@/components/sections/SecuritySection';
 import { FloatingEnterAppButton } from '@/components/ui/FloatingEnterAppButton';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
+import { Snow } from '@/components/ui/Snow';
+import { WrappedNotice } from '@/components/ui/WrappedNotice';
 import { SectionTracker } from '@/utils/sectionTracker';
 
 export default function Home() {
@@ -45,6 +47,8 @@ export default function Home() {
       </SectionTracker>
       <FloatingEnterAppButton />
       <ScrollToTopButton />
+      <WrappedNotice />
+      <Snow />
     </main>
   );
 }

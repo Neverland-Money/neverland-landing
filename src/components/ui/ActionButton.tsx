@@ -100,6 +100,7 @@ export default function ActionButton({
       {showStardust && <StardustEffect />}
 
       <motion.div
+        data-snow-ledge
         className='relative mx-auto flex cursor-pointer items-center justify-center gap-3 rounded-full px-6 py-4'
         style={{
           background: customBackground,

@@ -37,13 +37,15 @@ CI runs lint, type check and build. It does not run tests.
 
 **Root layout.** `layout.tsx` nests `UserbaseProvider` and `SmoothScroll`. `SmoothScroll` owns the Lenis instance (`useScrollContext`) and draws the custom scrollbar, while `globals.css` hides the native one. Scroll programmatically through Lenis.
 
-**Protocol stats.** `src/lib/UserbaseContext.tsx` fetches two public sources in the browser: total deposits from the app API, and revenue, users and transactions from the indexer's GraphQL (`NEXT_PUBLIC_TVL_ENDPOINT` and `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` override the production defaults). `TvlContext.tsx` holds only the `formatTvl` helper.
+**Protocol stats.** `src/lib/UserbaseContext.tsx` fetches two public sources in the browser: total deposits from the app API, and revenue, users and transactions from the indexer's GraphQL (`NEXT_PUBLIC_TVL_ENDPOINT` and `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` override the production defaults). `pnpm dev` shows the made-up figures in `sampleStats.ts` instead, unless one of those variables is set. `TvlContext.tsx` holds only the `formatTvl` helper.
 
 Rules for displaying a figure:
 
 - Check it with `hasStatValue` and render it with `isLoading={loading || !hasX}`, so a missing, malformed, zero or negative value stays blurred and is never shown as a number. Pass `isLoading` explicitly: `BlurredLoadingText` defaults it to `true`, `StatsCard` to `false`.
 - One failed request must not hide the figures from the other. When both fail, `loading` stays `true` on purpose.
 - The deposits endpoint can answer 200 with `null` totals, and GraphQL numbers can arrive as strings.
+
+**Neverland Wrapped 2026.** `WrappedNotice` invites home page visitors to `WRAPPED_URL` until they open or close it, once per browser. `src/lib/wrapped.ts` holds its phase, which also puts a star in the header after an answer. `Snow` draws the snow on one canvas above the page; it gathers on every element with `data-snow-ledge` (one that tilts also marks its top corners with `data-snow-corner`) and is off under reduced motion. `HeroSection` lays `mountain-snow.webp` over the mountain for the same season; it must keep the size and framing of `background.webp`. Everything stops by itself after January 7, 2027, and can then be deleted.
 
 **Styling.** Tailwind v4: the theme is the `@theme inline` block in `src/app/globals.css`. Fonts are declared with `next/font` in `src/app/fonts.ts`, which the layout and Storybook share, and mapped to utilities in `@theme`; a new font needs both.
 

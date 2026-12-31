@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useScrollContext } from '@/components/SmoothScroll';
@@ -10,6 +11,7 @@ import {
   BUTTON_SHADOW_ACTIVE,
   BUTTON_SPRING,
 } from '@/components/ui/buttonStyles';
+import { useWrappedPhase } from '@/lib/wrapped';
 import { EventNames, trackEvent } from '@/utils/analytics';
 import { scrollToEasing } from '@/utils/scrollEasing';
 
@@ -17,6 +19,9 @@ export default function ScrollToTopButton() {
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const { lenis } = useScrollContext();
+  // The Wrapped card sits in the same corner of the home page
+  const isHomePage = usePathname() === '/';
+  const isCornerTaken = useWrappedPhase() === 'card' && isHomePage;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,7 +69,7 @@ export default function ScrollToTopButton() {
     }, 1200);
   };
 
-  const isShown = showScrollButton && !isScrolling;
+  const isShown = showScrollButton && !isScrolling && !isCornerTaken;
 
   return (
     <motion.button

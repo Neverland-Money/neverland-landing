@@ -206,6 +206,7 @@ export default function HowItWorksSection() {
           {isActive && (
             <div className='mt-6 flex w-full justify-center px-2'>
               <div
+                data-snow-ledge
                 className='relative top-7 flex flex-col items-center gap-2 rounded-2xl border border-white/20'
                 style={{
                   width: 328,

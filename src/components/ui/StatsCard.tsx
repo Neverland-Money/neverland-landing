@@ -44,6 +44,7 @@ export default function StatsCard({
 
   return (
     <div
+      data-snow-ledge
       className={`relative h-29.5 w-63.75 rounded-3xl backdrop-blur-sm ${className}`}
     >
       {/* Dark overlay with subtle background-blur matching */}
