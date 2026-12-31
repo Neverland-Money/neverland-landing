@@ -30,7 +30,7 @@ const STEPS: Step[] = [
   {
     title: 'Supply',
     description:
-      'Deposit crypto and earn interest from borrowers. You can withdraw it later.',
+      'Deposit crypto and earn interest from borrowers. Withdraw any time.',
     image: '/assets/images/how-it-works/supply.webp',
     picture: { left: 68, top: 42, size: 184 },
     number: { left: 74, top: 62 },

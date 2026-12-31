@@ -187,17 +187,17 @@ export function parseRevenue(
 
     // What it has booked shows nowhere, not even whether it ever had a loan
     if (reserve.reserveFactor === FULL_FACTOR) return null;
-    // A deposit where nobody has ever borrowed has booked nothing
-    if (interest > 0 || reserve.lifetimeSuppliersInterestEarned > 0) {
-      newFactors.add(reserve.reserveFactor);
-      isRepaid ||= interest === 0;
-      // Without loans any weight will do, as it counts only if all of these
-      // reserves pay the treasury the same share
-      const weight = interest || Number.EPSILON;
-      const toTreasury = weight * (reserve.reserveFactor / FULL_FACTOR);
-      newToTreasury += toTreasury;
-      newToSuppliers += weight - toTreasury;
-    }
+    // Nobody had borrowed from it before its last event, so it booked nothing
+    if (reserve.lifetimeSuppliersInterestEarned === 0) continue;
+
+    newFactors.add(reserve.reserveFactor);
+    isRepaid ||= interest === 0;
+    // Without loans any weight will do, as it counts only if all of these
+    // reserves pay the treasury the same share
+    const weight = interest || Number.EPSILON;
+    const toTreasury = weight * (reserve.reserveFactor / FULL_FACTOR);
+    newToTreasury += toTreasury;
+    newToSuppliers += weight - toTreasury;
   }
   if (isRepaid && newFactors.size > 1) return null;
 
@@ -249,14 +249,16 @@ export function nextShown(
   nowMs: number,
 ): ShownRevenue {
   const total = revenueAt(revenue, nowMs);
-  const elapsed = Math.max(0, nowMs - last.at) / 1000;
+  // The pace may be new, and says nothing about the time before its answer
+  const start = Math.max(last.at / 1000, revenue.updatedAt);
+  const elapsed = Math.max(0, nowMs / 1000 - start);
   const limit = total * 1.01;
   // Not past the limit after a long pause, or it would drop the next time
   const slowed = Math.min(
     last.amount + (revenue.perSecond * elapsed) / 2,
     limit,
   );
-  const isAhead = slowed > total && last.amount <= limit;
+  const isAhead = last.amount > total && last.amount <= limit;
   return { amount: isAhead ? slowed : total, at: nowMs };
 }
 

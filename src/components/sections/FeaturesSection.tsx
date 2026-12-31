@@ -90,11 +90,12 @@ const ShrinkingLoan = () => (
   </svg>
 );
 
+/** For stablecoins in the main market. Keep them equal to its limits on chain. */
 const BORROW_LIMITS = [
-  { label: 'Standard', limit: '80%', className: 'bg-[#5b2aa8]' },
+  { label: 'Standard', limit: '85%', className: 'bg-[#5b2aa8]' },
   {
     label: 'E-Mode',
-    limit: '95%',
+    limit: '93%',
     className:
       'bg-linear-to-r from-[#5b21e8] to-[#c02fd0] shadow-[0_0_26px_rgba(192,47,208,0.7)]',
   },
@@ -103,7 +104,7 @@ const BORROW_LIMITS = [
 const BorrowLimits = () => (
   <div
     role='img'
-    aria-label='Stablecoins borrow up to 80 percent normally and 95 percent in E-Mode'
+    aria-label='Stablecoins borrow up to 85 percent normally and 93 percent in E-Mode'
     className='flex flex-col gap-3.5 text-base font-bold'
   >
     {BORROW_LIMITS.map(({ label, limit, className }) => (

@@ -138,9 +138,9 @@ export default function SecuritySection() {
             flipFrame
             symbol={<ClockFace />}
           >
-            Governance changes to the main market wait on chain for at least 24
-            hours before they take effect. That minimum is written into the
-            contract.
+            In the main market, governance changes wait at least 24h before they
+            take effect. Risk settings, such as caps and interest rates, wait at
+            least 1h.
           </SecurityCard>
         </div>
       </FadeInWhenVisible>

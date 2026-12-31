@@ -133,16 +133,6 @@ it('waits for the API when it is unclear how much a repaid loan has paid', () =>
   expect(revenue?.total).toBeCloseTo(1180);
 });
 
-it('waits for it as well when the other news is a first loan', () => {
-  const firstLoan = {
-    ...reserve(1, 1030),
-    lifetimeSuppliersInterestEarned: '0',
-    reserveFactor: '5000',
-  };
-  const Reserve = [reserve(0, 1030), firstLoan];
-  expect(parseRevenue(api, { ...mixedNews, Reserve }, 1_030_000)).toBeNull();
-});
-
 const allToTreasury = {
   lifetimeSuppliersInterestEarned: '0',
   reserveFactor: '10000',
@@ -175,21 +165,23 @@ it('needs no such wait when the reserves pay the treasury the same share', () =>
   expect(revenue?.total).toBeCloseTo(1030 + 120 + 130 / 3);
 });
 
-it('needs no such wait for a deposit where nobody has ever borrowed', () => {
-  const unused = {
-    ...reserve(0, 1030),
+it.each([
+  ['a deposit where nobody has ever borrowed', 0],
+  ['a first loan, which has booked nothing yet', 100],
+])('needs no such wait for %s', (_name, pace) => {
+  const news = {
+    ...reserve(pace, 1030),
     lifetimeSuppliersInterestEarned: '0',
     reserveFactor: '5000',
   };
   // Whether the reserve that has booked the interest still has loans or not
   for (const perSecond of [8, 0]) {
-    const Reserve = [reserve(perSecond, 1030), reserve(1, 990), unused];
-    const news = {
+    const answer = {
       ...indexer,
       ProtocolStats_by_pk: stats(100, 990, 1030),
-      Reserve,
+      Reserve: [reserve(perSecond, 1030), reserve(1, 990), news],
     };
-    expect(parseRevenue(api, news, 1_030_000)?.total).toBeCloseTo(1180);
+    expect(parseRevenue(api, answer, 1_030_000)?.total).toBeCloseTo(1180);
   }
 });
 
@@ -334,15 +326,25 @@ it('drops a number that is over 1% ahead', () => {
   expect(next(1011)).toBe(1000);
 });
 
+it('counts at a new pace only from its answer on, not for a pause before', () => {
+  // Off screen for five minutes, in which the pace rose to 2 dollars
+  const revenue = { total: 1030, perSecond: 2, updatedAt: 400 };
+  const next = (amount: number, now: number) =>
+    nextShown({ amount, at: 100_000 }, revenue, now).amount;
+  expect(next(1000, 400_000)).toBe(1030);
+  expect(next(1035, 400_000)).toBe(1035);
+  expect(next(1035, 402_000)).toBe(1037);
+});
+
 it('does not run over 1% ahead by its own count, where it would drop next', () => {
-  const revenue = { total: 1000, perSecond: 0.04, updatedAt: 400 };
-  // Half the pace for five minutes would add 6 dollars
-  let shown = { amount: 1005, at: 100_000 };
-  for (const now of [400_000, 400_016, 700_000]) {
+  const revenue = { total: 1000, perSecond: 2, updatedAt: 100 };
+  // After three seconds the limit is 1016.06, and half the pace makes 1018
+  let shown = { amount: 1015, at: 100_000 };
+  for (const now of [103_000, 103_016, 110_000]) {
     const next = nextShown(shown, revenue, now);
     expect(next.amount).toBeGreaterThanOrEqual(shown.amount);
     expect(next.amount).toBeLessThanOrEqual(revenueAt(revenue, now) * 1.01);
     shown = next;
   }
-  expect(shown.amount).toBeGreaterThan(1010);
+  expect(shown.amount).toBe(1020);
 });

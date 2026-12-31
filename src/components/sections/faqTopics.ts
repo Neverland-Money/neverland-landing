@@ -62,7 +62,7 @@ export const FAQ_TOPICS: { name: string; items: FAQItem[] }[] = [
       {
         question: 'What is veDUST?',
         answer:
-          'DUST you have locked, held as an NFT with a character on it. It carries your voting power and your share of revenue, and you can trade it.',
+          'DUST you have locked, held as a collectible NFT with a character on it. It carries your voting power and your share of revenue, and you can trade it.',
       },
       {
         question: 'What is a self-repaying loan?',
@@ -72,7 +72,7 @@ export const FAQ_TOPICS: { name: string; items: FAQItem[] }[] = [
       {
         question: 'What are Pearls and Tides?',
         answer:
-          'Pearls are points for supplying, borrowing, holding veDUST and providing liquidity. A Tide runs from one full moon to the next, and 100 winners are drawn when it ends.',
+          'Pearls are your points on the leaderboard, for supplying, borrowing, holding veDUST and providing liquidity. A Tide runs from one full moon to the next, and 100 winners are drawn when it ends.',
       },
     ],
   },

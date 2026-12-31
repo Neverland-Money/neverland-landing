@@ -36,13 +36,14 @@ function nearestStar() {
     const { x, y } = middle(star);
     return Math.hypot(x - special.x, y - special.y);
   });
+  // Without any stars, none would be near either
+  expect(distances.length).toBeGreaterThan(500);
   return Math.min(...distances);
 }
 
 it('keeps the stars away from an element, also in a resized window', async () => {
   await page.viewport(1000, 900);
   render(<Sky />);
-  expect(document.querySelectorAll('circle').length).toBeGreaterThan(500);
   expect(nearestStar()).toBeGreaterThan(80);
 
   await page.viewport(600, 900);
