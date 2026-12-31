@@ -178,7 +178,7 @@ export default function PrivacyPolicy() {
                 <strong>Wallet Address:</strong> We may collect the wallet
                 address you use to connect to the Interface to block wallets
                 that are associated with certain legally prohibited conduct from
-                Interface. Separately, we may collect your wallet address as
+                the Interface. Separately, we may collect your wallet address as
                 part of &quot;Usage Information&quot; (as described below) to
                 improve the Interface and user experience of the Services.
               </p>
@@ -224,7 +224,7 @@ export default function PrivacyPolicy() {
                 otherwise in pursuance of our legitimate interests or those of a
                 third party to whom your personal data is disclosed. In
                 particular, our business purposes for collecting and using
-                information includes, but is not limited to:
+                information include, but are not limited to:
               </p>
               <p>
                 <strong>Operating and managing the Services:</strong> To make
@@ -234,7 +234,7 @@ export default function PrivacyPolicy() {
                 technical notices, updates, security alerts, information
                 regarding changes to our policies, and support, administrative
                 messages; detecting, preventing, and addressing fraud, breach of
-                Terms, and threats, or harm; and compliance with legal and
+                Terms, and threats or harm; and compliance with legal and
                 regulatory requirements.
               </p>
               <p>
@@ -338,9 +338,9 @@ export default function PrivacyPolicy() {
                 A. Do we use cookies?
               </h3>
               <p>
-                We do not use cookies. If we were, we would use cookies and
-                other technologies to understand how you use our Interface so we
-                can improve its design and functionality.
+                We do not use cookies. If we did, we would use cookies and other
+                technologies to understand how you use our Interface so we can
+                improve its design and functionality.
               </p>
               <h3 className='text-xl font-semibold text-white'>
                 B. What types of cookies might we use?
