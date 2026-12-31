@@ -1,4 +1,4 @@
-import Image, { ImageProps } from 'next/image';
+import Image, { type ImageProps } from 'next/image';
 
 export const StarIcon = ({
   width = 26,
@@ -7,10 +7,10 @@ export const StarIcon = ({
 }: Omit<ImageProps, 'src' | 'alt'>) => (
   <Image
     src='/assets/images/star.svg'
-    alt='Star'
+    alt=''
     width={width}
     height={height}
-    className={`h-${height === 26 ? '6' : `[${height}px]`} w-${width === 26 ? '6' : `[${width}px]`}`}
+    className={`${height === 26 ? 'h-6' : ''} ${width === 26 ? 'w-6' : ''}`}
     {...props}
   />
 );

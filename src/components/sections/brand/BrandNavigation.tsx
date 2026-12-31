@@ -7,7 +7,6 @@ import { useScrollContext } from '@/components/SmoothScroll';
 interface NavigationItem {
   id: string;
   label: string;
-  icon?: string;
 }
 
 const navigationItems: NavigationItem[] = [
@@ -18,24 +17,26 @@ const navigationItems: NavigationItem[] = [
   { id: 'downloads', label: 'Asset Downloads' },
 ];
 
+// A section becomes active once its top is this close to the top of the screen
+const HEADER_LINE = 200;
+
 export function BrandNavigation() {
   const [activeSection, setActiveSection] = useState('logo-assets');
   const { lenis } = useScrollContext();
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = navigationItems.map((item) =>
-        document.getElementById(item.id),
-      );
-      const scrollPosition = window.scrollY + 200; // Offset for header
+      // At the page end the last section is active, even if it is too short to
+      // reach the header line
+      const isPageEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 2;
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(navigationItems[i].id);
-          break;
-        }
-      }
+      const active = navigationItems.findLast(({ id }) => {
+        const top = document.getElementById(id)?.getBoundingClientRect().top;
+        return isPageEnd || (top !== undefined && top <= HEADER_LINE);
+      });
+      setActiveSection((active ?? navigationItems[0]).id);
     };
 
     window.addEventListener('scroll', handleScroll);
@@ -58,17 +59,19 @@ export function BrandNavigation() {
   };
 
   return (
-    <nav className='w-full'>
+    <nav aria-label='Brand sections' className='w-full'>
       {/* Mobile: Horizontal scrollable layout */}
       <div className='lg:hidden'>
-        <div className='scrollbar-hide flex gap-2 overflow-x-auto pb-2'>
+        <div className='flex scrollbar-none gap-2 overflow-x-auto pb-2'>
           {navigationItems.map((item) => (
             <button
+              type='button'
               key={item.id}
               onClick={() => scrollToSection(item.id)}
-              className={`flex-shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+              aria-current={activeSection === item.id ? 'location' : undefined}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                 activeSection === item.id
-                  ? 'bg-gradient-to-r from-purple-400 to-pink-400 text-white'
+                  ? 'bg-linear-to-r from-purple-400 to-pink-400 text-white'
                   : 'bg-gray-800/50 text-gray-400 hover:bg-gray-700/50 hover:text-gray-300'
               }`}
             >
@@ -82,17 +85,10 @@ export function BrandNavigation() {
       <ul className='hidden space-y-4 lg:block'>
         {navigationItems.map((item, index) => (
           <li key={item.id}>
-            <div
+            <button
+              type='button'
               onClick={() => scrollToSection(item.id)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  scrollToSection(item.id);
-                }
-              }}
-              tabIndex={0}
-              role='button'
-              aria-label={`Navigate to ${item.label} section`}
+              aria-current={activeSection === item.id ? 'location' : undefined}
               className={`block w-full cursor-pointer px-4 py-3 text-left text-base font-medium transition-all duration-200 ${
                 activeSection === item.id
                   ? 'text-white'
@@ -100,9 +96,9 @@ export function BrandNavigation() {
               }`}
             >
               {item.label}
-            </div>
+            </button>
             {index < navigationItems.length - 1 && (
-              <div className='mt-4 h-px w-full bg-gradient-to-r from-purple-400 to-pink-400' />
+              <div className='mt-4 h-px w-full bg-linear-to-r from-purple-400 to-pink-400' />
             )}
           </li>
         ))}

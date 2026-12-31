@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import StatsCard from './StatsCard';
 
@@ -61,13 +61,13 @@ describe('StatsCard Component', () => {
         title='Total Deposits'
         value='100M'
         tooltipContent='Total value of deposited assets'
-        isMobile={true}
+        isMobile
       />,
     );
 
     // Mobile version splits the title into separate spans
-    expect(screen.getByText('{ TOTAL')).toBeInTheDocument();
-    expect(screen.getByText('VALUE LOCKED }')).toBeInTheDocument();
+    expect(screen.getByText('{ Total')).toBeInTheDocument();
+    expect(screen.getByText('Deposits }')).toBeInTheDocument();
 
     // Check that value is passed to BlurredLoadingText
     const valueElement = screen.getByTestId('mocked-blurred-text');

@@ -1,15 +1,92 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import Image from 'next/image';
 
 import { BlurredLoadingText } from '@/components/ui/BlurredLoadingText';
 import { formatTvl } from '@/lib/TvlContext';
 import {
+  formatNumber,
   hasStatValue,
   useUserbaseContext,
-  formatNumber,
 } from '@/lib/UserbaseContext';
+
+const MOON_OVERLAY_STYLE = {
+  background:
+    'linear-gradient(295deg, rgba(1, 7, 67, 0.50) 5.29%, rgba(49, 0, 99, 0.50) 45.85%, rgba(105, 11, 124, 0.50) 90.24%)',
+  mixBlendMode: 'color',
+} as const;
+
+const MOON_GLOW_STYLE = {
+  flexShrink: 0,
+  borderRadius: '999px',
+  background: '#862FE2',
+  filter: 'blur(140px)',
+};
+
+// How far each ring slides out from the center: up and down on phones, sideways from md up
+const PHONE_RINGS = [
+  { offset: '- 300px', delay: 0.1 },
+  { offset: '- 200px', delay: 0.3 },
+  { offset: '- 100px', delay: 0.5 },
+  { offset: '+ 100px', delay: 0.5 },
+  { offset: '+ 200px', delay: 0.3 },
+  { offset: '+ 300px', delay: 0.1 },
+];
+
+const OUTER = {
+  duration: 1.5,
+  delay: 0.1,
+  opacity: 0.8,
+  className: 'size-100 border-dashed',
+};
+const MIDDLE = {
+  duration: 1.3,
+  delay: 0.3,
+  opacity: 0.7,
+  className: 'size-100 border-dashed',
+};
+const INNER = {
+  duration: 1.1,
+  delay: 0.5,
+  opacity: 0.8,
+  className: 'size-100 border-solid',
+};
+const DESKTOP_RINGS = [
+  { offset: '- 805px', ...OUTER },
+  { offset: '+ 805px', ...OUTER },
+  { offset: '- 520px', ...MIDDLE },
+  { offset: '+ 520px', ...MIDDLE },
+  { offset: '- 274px', ...INNER },
+  { offset: '+ 274px', ...INNER },
+];
+
+function Ring({
+  transform,
+  className,
+  delay,
+  duration = 1.5,
+  opacity = 0.8,
+}: {
+  transform: string;
+  className: string;
+  delay: number;
+  duration?: number;
+  opacity?: number;
+}) {
+  return (
+    <motion.div
+      initial={{ scale: 0, opacity: 0 }}
+      whileInView={{ scale: 1, opacity, transform }}
+      viewport={{ once: true, amount: 1 }}
+      // Keep `scale: { duration: 0 }`: without it, motion 14.10+ shrinks the
+      // rings and makes them jump while they fade in
+      transition={{ duration, delay, ease: 'easeOut', scale: { duration: 0 } }}
+      className={`absolute rounded-full border border-[#5415a2] ${className}`}
+      style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)' }}
+    />
+  );
+}
 
 export default function LunarCircleSection() {
   const { data, loading } = useUserbaseContext();
@@ -35,18 +112,15 @@ export default function LunarCircleSection() {
     ? `$${formatTvl(totalRevenueUsd)}`
     : '$00.0M';
   return (
-    <section
-      id='stats'
-      className='relative h-[968px] overflow-hidden md:min-h-screen'
-    >
+    <section className='relative h-242 overflow-hidden md:min-h-screen'>
       {/* Background image */}
       <div className='absolute inset-0'>
         <Image
           src='/assets/images/lunar/background.webp'
-          alt='Lunar background'
+          alt=''
           fill
           className='object-cover'
-          priority
+          preload
         />
       </div>
       {/* Shadow overlay with radial gradient */}
@@ -58,11 +132,11 @@ export default function LunarCircleSection() {
         }}
       />
       <div className='relative z-10 flex h-full items-center justify-center px-4 py-20 md:min-h-screen'>
-        <div className='w-full max-w-[1440px]'>
+        <div className='w-full max-w-360'>
           {/* Mobile: Stats above and below moon layout */}
-          <div className='flex h-[800px] flex-col items-center justify-between md:hidden'>
+          <div className='flex h-200 flex-col items-center justify-between md:hidden'>
             {/* Stats above moon - each on own row */}
-            <div className='relative z-50 flex w-full max-w-[600px] flex-col items-center gap-6 pt-16'>
+            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6 pt-16'>
               {/* Total Deposits - Left aligned */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -106,108 +180,14 @@ export default function LunarCircleSection() {
             <div className='relative flex items-center justify-center'>
               {/* Circular rings around moon - Mobile: vertical expansion */}
               <div className='absolute inset-0 flex items-center justify-center'>
-                {/* Mobile rings - expand vertically */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% - 300px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.1, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% - 200px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.3, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% - 100px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.5, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% + 100px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.5, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% + 200px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.3, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(-50%, calc(-50% + 300px))',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.1, ease: 'easeOut' }}
-                  className='absolute h-[300px] w-[300px] rounded-full border border-dashed border-[#5415a2] md:hidden'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
+                {PHONE_RINGS.map(({ offset, delay }) => (
+                  <Ring
+                    key={offset}
+                    transform={`translate(-50%, calc(-50% ${offset}))`}
+                    className='size-75 border-dashed'
+                    delay={delay}
+                  />
+                ))}
               </div>
 
               {/* Moon container */}
@@ -216,10 +196,10 @@ export default function LunarCircleSection() {
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={{ once: true, amount: 1 }}
                 transition={{ duration: 1, delay: 0.1 }}
-                className='relative z-20 flex h-[280px] w-[280px] items-center justify-center overflow-hidden rounded-full'
+                className='relative z-20 flex size-70 items-center justify-center overflow-hidden rounded-full'
               >
                 <div
-                  className='absolute h-[280px] w-[280px] overflow-hidden rounded-full'
+                  className='absolute size-70 overflow-hidden rounded-full'
                   style={{
                     flexShrink: 0,
                     aspectRatio: '1/1',
@@ -242,10 +222,7 @@ export default function LunarCircleSection() {
 
                   <div
                     className='absolute inset-0'
-                    style={{
-                      background: `linear-gradient(295deg, rgba(1, 7, 67, 0.50) 5.29%, rgba(49, 0, 99, 0.50) 45.85%, rgba(105, 11, 124, 0.50) 90.24%)`,
-                      mixBlendMode: 'color',
-                    }}
+                    style={MOON_OVERLAY_STYLE}
                   />
                 </div>
               </motion.div>
@@ -256,28 +233,23 @@ export default function LunarCircleSection() {
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={{ once: true, amount: 1 }}
                 transition={{ duration: 1, delay: 0.9 }}
-                className='absolute z-25 flex h-[243.6px] w-[243.6px] items-center justify-center'
-                style={{
-                  flexShrink: 0,
-                  borderRadius: '999px',
-                  background: '#862FE2',
-                  filter: 'blur(140px)',
-                }}
+                className='absolute z-25 flex size-[243.6px] items-center justify-center'
+                style={MOON_GLOW_STYLE}
               />
 
               {/* Flying silhouettes */}
               <div className='absolute inset-0 z-30 flex items-center justify-center'>
-                <div className='relative h-[280px] w-[280px]'>
+                <div className='relative size-70'>
                   {/* Peter Pan */}
                   <motion.div
                     initial={{ x: 100, opacity: 0 }}
                     whileInView={{ x: 0, opacity: 1 }}
                     transition={{ duration: 1.5, delay: 1 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    className='absolute bottom-[-60px] h-[133px] w-[238px]'
+                    className='absolute -bottom-15 h-33.25 w-59.5'
                   >
                     <div
-                      className='h-full w-full'
+                      className='size-full'
                       style={{
                         background: `url('/assets/images/lunar/peter.png') 50% / cover no-repeat`,
                         flexShrink: 0,
@@ -292,10 +264,10 @@ export default function LunarCircleSection() {
                     whileInView={{ x: 0, y: 0, opacity: 1 }}
                     transition={{ duration: 1.5, delay: 1 }}
                     viewport={{ once: true, amount: 1 }}
-                    className='absolute bottom-[15px] left-[120px] h-[41px] w-[62px]'
+                    className='absolute bottom-3.75 left-30 h-10.25 w-15.5'
                   >
                     <div
-                      className='h-full w-full'
+                      className='size-full'
                       style={{
                         background: `url('/assets/images/lunar/tinker.png') 50% / cover no-repeat`,
                         flexShrink: 0,
@@ -314,16 +286,16 @@ export default function LunarCircleSection() {
                 transition={{ duration: 0.8, delay: 1.0 }}
                 className='absolute inset-0 z-40 flex items-center justify-center'
               >
-                <div className='font-cinzel relative bottom-10 flex min-w-[300px] flex-col gap-1 text-3xl leading-[110%] font-normal tracking-[2px] text-white'>
-                  <div className='text-left'>EXPLORE</div>
-                  <div className='text-right'>NEVERLAND&apos;S</div>
-                  <div className='relative right-8 text-right'>STATS</div>
-                </div>
+                <h2 className='font-cinzel relative bottom-10 flex min-w-75 flex-col gap-1 text-3xl leading-[110%] font-normal tracking-[2px] text-white'>
+                  <span className='text-left'>EXPLORE</span>{' '}
+                  <span className='text-right'>NEVERLAND&apos;S</span>{' '}
+                  <span className='relative right-8 text-right'>STATS</span>
+                </h2>
               </motion.div>
             </div>
 
             {/* Stats below moon - each on own row */}
-            <div className='relative z-50 flex w-full max-w-[600px] flex-col items-center gap-6 pb-16'>
+            <div className='relative z-50 flex w-full max-w-150 flex-col items-center gap-6 pb-16'>
               {/* Active Users - Left aligned */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -367,118 +339,16 @@ export default function LunarCircleSection() {
           {/* Desktop: Original layout - hidden on mobile */}
           <div className='hidden md:block'>
             {/* Central moon and circles layout */}
-            <div className='relative flex min-h-[400px] items-center justify-center md:min-h-[400px]'>
+            <div className='relative flex min-h-100 items-center justify-center'>
               {/* Circular rings around moon - all starting from center and expanding */}
               <div className='absolute inset-0 flex items-center justify-center'>
-                {/* All rings start at center and animate outward */}
-
-                {/* Desktop: Left outermost ring / Mobile: Top outermost ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(calc(-50% - 805px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.1, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-dashed border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                {/* Desktop: Right outermost ring / Mobile: Bottom outermost ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(calc(-50% + 805px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.5, delay: 0.1, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-dashed border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                {/* Desktop: Left second ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.7,
-                    transform: 'translate(calc(-50% - 520px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.3, delay: 0.3, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-dashed border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                {/* Desktop: Right second ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.7,
-                    transform: 'translate(calc(-50% + 520px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.3, delay: 0.3, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-dashed border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                {/* Desktop: Left inner ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(calc(-50% - 274px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.1, delay: 0.5, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-solid border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
-
-                {/* Desktop: Right inner ring */}
-                <motion.div
-                  initial={{ scale: 0, opacity: 0 }}
-                  whileInView={{
-                    scale: 1,
-                    opacity: 0.8,
-                    transform: 'translate(calc(-50% + 274px), -50%)',
-                  }}
-                  viewport={{ once: true, amount: 1 }}
-                  transition={{ duration: 1.1, delay: 0.5, ease: 'easeOut' }}
-                  className='absolute hidden h-[400px] w-[400px] rounded-full border border-solid border-[#5415a2] md:block'
-                  style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                  }}
-                />
+                {DESKTOP_RINGS.map(({ offset, ...ring }) => (
+                  <Ring
+                    key={offset}
+                    transform={`translate(calc(-50% ${offset}), -50%)`}
+                    {...ring}
+                  />
+                ))}
               </div>
 
               {/* Moon container with centering */}
@@ -487,11 +357,11 @@ export default function LunarCircleSection() {
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={{ once: true, amount: 1 }}
                 transition={{ duration: 1, delay: 0.1 }}
-                className='relative z-20 flex h-[280px] w-[280px] items-center justify-center overflow-hidden rounded-full md:h-[400px] md:w-[400px]'
+                className='relative z-20 flex size-100 items-center justify-center overflow-hidden rounded-full'
               >
                 {/* Moon with integrated glow */}
                 <div
-                  className='absolute h-[280px] w-[280px] overflow-hidden rounded-full md:h-[400px] md:w-[400px]'
+                  className='absolute size-100 overflow-hidden rounded-full'
                   style={{
                     flexShrink: 0,
                     aspectRatio: '1/1',
@@ -499,7 +369,7 @@ export default function LunarCircleSection() {
                 >
                   {/* Moon image positioned with specific scaling */}
                   <div
-                    className='absolute top-[-160.3px] left-[-187.752px] md:top-[-229px] md:left-[-267.932px]'
+                    className='absolute -top-57.25 left-[-267.932px]'
                     style={{
                       width: '233.966%',
                       height: '212.879%',
@@ -517,45 +387,34 @@ export default function LunarCircleSection() {
                   {/* Gradient overlay for purple accent */}
                   <div
                     className='absolute inset-0'
-                    style={{
-                      background: `linear-gradient(295deg, rgba(1, 7, 67, 0.50) 5.29%, rgba(49, 0, 99, 0.50) 45.85%, rgba(105, 11, 124, 0.50) 90.24%)`,
-                      mixBlendMode: 'color',
-                    }}
+                    style={MOON_OVERLAY_STYLE}
                   />
                 </div>
               </motion.div>
 
-              {/* Purple glow effect - responsive sizing */}
+              {/* Purple glow effect */}
               <motion.div
                 initial={{ scale: 0, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}
                 viewport={{ once: true, amount: 1 }}
                 transition={{ duration: 1, delay: 0.9 }}
-                className='absolute z-25 flex h-[243.6px] w-[243.6px] items-center justify-center md:h-[348px] md:w-[348px]'
-                style={{
-                  flexShrink: 0,
-                  borderRadius: '999px',
-                  background: '#862FE2',
-                  filter: 'blur(140px)',
-                }}
+                className='absolute z-25 flex size-87 items-center justify-center'
+                style={MOON_GLOW_STYLE}
               />
 
-              {/* Flying silhouettes - responsive positioning and sizing */}
+              {/* Flying silhouettes */}
               <div className='absolute inset-0 z-30 flex items-center justify-center'>
-                <div className='relative h-[280px] w-[280px] md:h-[400px] md:w-[400px]'>
-                  {/* Peter Pan with responsive styling */}
+                <div className='relative size-100'>
+                  {/* Peter Pan */}
                   <motion.div
                     initial={{ x: 100, opacity: 0 }}
                     whileInView={{ x: 0, opacity: 1 }}
                     transition={{ duration: 1.5, delay: 1 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    className='absolute bottom-[-75px] left-[80px] h-[133px] w-[238px]'
-                    style={{
-                      transform: 'rotate(-179.937deg)',
-                    }}
+                    className='absolute -bottom-18.75 left-20 h-33.25 w-59.5'
                   >
                     <div
-                      className='h-full w-full'
+                      className='size-full'
                       style={{
                         background: `url('/assets/images/lunar/peter.png') 50% / cover no-repeat`,
                         flexShrink: 0,
@@ -564,16 +423,16 @@ export default function LunarCircleSection() {
                     />
                   </motion.div>
 
-                  {/* Tinker Bell with responsive styling */}
+                  {/* Tinker Bell */}
                   <motion.div
                     initial={{ x: 100, y: -50, opacity: 0 }}
                     whileInView={{ x: 0, y: 0, opacity: 1 }}
                     transition={{ duration: 1.5, delay: 1 }}
                     viewport={{ once: true, amount: 1 }}
-                    className='absolute bottom-[5px] left-[200px] h-[41px] w-[62px]'
+                    className='absolute bottom-1.25 left-50 h-10.25 w-15.5'
                   >
                     <div
-                      className='h-full w-full'
+                      className='size-full'
                       style={{
                         background: `url('/assets/images/lunar/tinker.png') 50% / cover no-repeat`,
                         flexShrink: 0,
@@ -584,7 +443,7 @@ export default function LunarCircleSection() {
                 </div>
               </div>
 
-              {/* Heading positioned over the moon - responsive */}
+              {/* Heading positioned over the moon */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -592,102 +451,100 @@ export default function LunarCircleSection() {
                 viewport={{ once: true, amount: 0.9 }}
                 className='absolute inset-0 z-40 flex items-center justify-center'
               >
-                <div className='font-cinzel relative bottom-10 flex min-w-[300px] flex-col gap-1 text-3xl leading-[110%] font-normal tracking-[2px] text-white md:bottom-14 md:min-w-[512px] md:text-6xl'>
-                  <div className='text-left'>EXPLORE</div>
-                  <div className='text-right'>NEVERLAND&apos;S</div>
-                  <div className='relative right-8 text-right md:right-32'>
-                    STATS
-                  </div>
-                </div>
+                <h2 className='font-cinzel relative bottom-14 flex min-w-lg flex-col gap-1 text-6xl leading-[110%] font-normal tracking-[2px] text-white'>
+                  <span className='text-left'>EXPLORE</span>{' '}
+                  <span className='text-right'>NEVERLAND&apos;S</span>{' '}
+                  <span className='relative right-32 text-right'>STATS</span>
+                </h2>
               </motion.div>
             </div>
 
-            {/* Stats section - Same layout as desktop but responsive */}
-            <div className='relative z-50 mx-auto w-full max-w-[1280px] px-4 md:-mt-70 md:px-8'>
-              {/* First Row Stats - Responsive spacing */}
+            {/* Stats section */}
+            <div className='relative z-50 mx-auto -mt-70 w-full max-w-7xl px-8'>
+              {/* First row of stats */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 1.2 }}
                 viewport={{ once: true, amount: 1 }}
-                className='mx-auto mb-8 flex w-full max-w-[600px] items-start justify-between md:mb-16 md:max-w-[1280px]'
+                className='mx-auto mb-16 flex w-full max-w-7xl items-start justify-between'
               >
                 {/* Total Deposits */}
-                <div className='flex w-[120px] flex-col items-center gap-2 md:w-[158px] md:items-start md:gap-3'>
-                  <div className='font-cinzel mt-[-1px] text-3xl leading-[110%] font-normal text-white md:w-[158px] md:text-left md:text-5xl'>
+                <div className='flex w-39.5 flex-col items-start gap-3'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={tvlValue}
                       isLoading={loading || !hasTvl}
                     />
                   </div>
-                  <div className='relative h-8 w-full md:h-10'>
-                    <div className='font-cinzel absolute top-0 left-0 h-[16px] w-full text-lg leading-[110%] font-normal text-white/60 uppercase md:h-[18px]'>
+                  <div className='relative h-10 w-full'>
+                    <div className='font-cinzel absolute top-0 left-0 h-4.5 w-full text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; TOTAL VALUE
                     </div>
-                    <div className='font-cinzel absolute top-[16px] left-[60px] h-[16px] w-[158px] text-lg leading-[110%] font-normal text-white/60 uppercase md:top-[18px] md:left-[79px] md:h-[18px]'>
+                    <div className='font-cinzel absolute top-4.5 left-19.75 h-4.5 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       LOCKED &#125;
                     </div>
                   </div>
                 </div>
 
                 {/* All Time Transactions */}
-                <div className='flex w-[120px] flex-col items-center gap-2 md:w-[158px] md:items-start md:gap-3'>
-                  <div className='font-cinzel mt-[-1px] text-3xl leading-[110%] font-normal text-white md:w-[158px] md:text-left md:text-5xl'>
+                <div className='flex w-39.5 flex-col items-start gap-3'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={allTimeTransactions}
                       isLoading={loading || !hasTotalTransactions}
                     />
                   </div>
-                  <div className='relative h-8 w-full px-0.5 md:h-10'>
-                    <div className='font-cinzel absolute top-0 left-0.5 h-4 w-[114px] text-lg leading-[110%] font-normal text-white/60 uppercase md:h-5 md:w-[158px]'>
+                  <div className='relative h-10 w-full px-0.5'>
+                    <div className='font-cinzel absolute top-0 left-0.5 h-5 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; TRANSACTIONS
                     </div>
-                    <div className='font-cinzel absolute top-4 left-2.5 h-4 w-[105px] text-right text-lg leading-[110%] font-normal text-white/60 uppercase md:top-5 md:left-3.5 md:h-5 md:w-[158px]'>
+                    <div className='font-cinzel absolute top-5 left-3.5 h-5 w-39.5 text-right text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       ALL TIME &#125;
                     </div>
                   </div>
                 </div>
               </motion.div>
 
-              {/* Second Row Stats - Responsive spacing */}
+              {/* Second row of stats */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 1.2 }}
                 viewport={{ once: true, amount: 1 }}
-                className='mx-auto flex w-full max-w-[460px] items-center justify-between md:max-w-[766px] md:items-start'
+                className='mx-auto flex w-full max-w-191.5 items-start justify-between'
               >
                 {/* Total Revenue */}
-                <div className='flex w-[120px] flex-col items-center gap-2 md:w-[158px] md:items-start md:gap-3'>
-                  <div className='font-cinzel mt-[-1px] text-3xl leading-[110%] font-normal text-white md:w-[158px] md:text-left md:text-5xl'>
+                <div className='flex w-39.5 flex-col items-start gap-3'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={totalRevenueValue}
                       isLoading={loading || !hasTotalRevenue}
                     />
                   </div>
-                  <div className='flex flex-col items-center gap-0 md:relative md:h-10 md:w-full md:items-start'>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-0 md:left-0 md:h-[16px] md:w-[158px]'>
+                  <div className='relative h-10 w-full'>
+                    <div className='font-cinzel absolute top-0 left-0 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; TOTAL
                     </div>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-[16px] md:left-[60px] md:h-[16px] md:w-[158px]'>
+                    <div className='font-cinzel absolute top-4 left-15 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       REVENUE &#125;
                     </div>
                   </div>
                 </div>
 
                 {/* Active Users */}
-                <div className='flex w-[120px] flex-col items-center gap-2 md:w-[158px] md:items-start md:gap-3'>
-                  <div className='font-cinzel mt-[-1px] text-3xl leading-[110%] font-normal text-white md:w-[158px] md:text-left md:text-5xl'>
+                <div className='flex w-39.5 flex-col items-start gap-3'>
+                  <div className='font-cinzel -mt-px w-39.5 text-left text-5xl leading-[110%] font-normal text-white'>
                     <BlurredLoadingText
                       text={activeUsers}
                       isLoading={loading || !hasUniqueUsers}
                     />
                   </div>
-                  <div className='flex flex-col items-center gap-0 md:relative md:h-10 md:w-full md:items-start'>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-0 md:left-0 md:h-[16px] md:w-full'>
+                  <div className='relative h-10 w-full'>
+                    <div className='font-cinzel absolute top-0 left-0 h-4 w-full text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       &#123; ACTIVE
                     </div>
-                    <div className='font-cinzel text-lg leading-[110%] font-normal text-white/60 uppercase md:absolute md:top-[16px] md:left-[60px] md:h-[16px] md:w-[158px]'>
+                    <div className='font-cinzel absolute top-4 left-15 h-4 w-39.5 text-lg leading-[110%] font-normal text-white/60 uppercase'>
                       USERS &#125;
                     </div>
                   </div>
@@ -697,10 +554,10 @@ export default function LunarCircleSection() {
           </div>
         </div>
       </div>
-      {/* Bottom shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute right-0 bottom-0 left-0 h-48 from-[#040211] to-transparent md:bg-gradient-to-t' />
-      {/* Top shadow overlay */} {/* Mobile: vertical gradient */}
-      <div className='pointer-events-none absolute top-0 right-0 left-0 h-48 from-[#040211] to-transparent md:bg-gradient-to-b' />
+      {/* Bottom shadow overlay: gradient from md up */}
+      <div className='pointer-events-none absolute inset-x-0 bottom-0 h-48 from-[#040211] to-transparent md:bg-linear-to-t' />
+      {/* Top shadow overlay: gradient from md up */}
+      <div className='pointer-events-none absolute inset-x-0 top-0 h-48 from-[#040211] to-transparent md:bg-linear-to-b' />
     </section>
   );
 }

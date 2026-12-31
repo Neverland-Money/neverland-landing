@@ -25,7 +25,7 @@ const meta: Meta<typeof StarIcon> = {
   },
   decorators: [
     (Story) => (
-      <div className='flex items-center justify-center bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950 p-10'>
+      <div className='flex items-center justify-center bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950 p-10'>
         <Story />
       </div>
     ),

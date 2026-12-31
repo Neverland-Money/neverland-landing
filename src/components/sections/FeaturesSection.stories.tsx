@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import FeaturesSection from './FeaturesSection';
+import { containerDecorator } from './storyDecorators';
 
 const meta: Meta<typeof FeaturesSection> = {
   title: 'Sections/FeaturesSection',
@@ -31,37 +32,19 @@ export const WithCustomBackground: Story = {
 };
 
 export const InContainer: Story = {
-  decorators: [
-    (Story) => (
-      <div className='mx-auto max-w-7xl px-4'>
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [containerDecorator],
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const DesktopView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'desktop',
-    },
-  },
+  globals: { viewport: { value: 'desktop' } },
 };
 
 export const ScrollableDemo: Story = {

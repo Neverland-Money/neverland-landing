@@ -45,15 +45,16 @@ export const Default: Story = {
 export const Scrolled: Story = {
   decorators: [
     (Story) => (
-      <div>
+      <div style={{ minHeight: '250vh' }}>
         <MockProviders>
-          <div style={{ transform: 'translateY(100vh)' }}>
-            <Story />
-          </div>
+          <Story />
         </MockProviders>
       </div>
     ),
   ],
+  // Past the hero section the phone menu button gets a blurred background
+  globals: { viewport: { value: 'mobile1' } },
+  play: () => window.scrollTo(0, window.innerHeight),
 };
 
 export const WithBackground: Story = {
@@ -96,11 +97,6 @@ export const WithBackground: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
   decorators: [
     (Story) => (
       <MockProviders>
@@ -108,14 +104,10 @@ export const MobileView: Story = {
       </MockProviders>
     ),
   ],
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
   decorators: [
     (Story) => (
       <MockProviders>
@@ -123,11 +115,12 @@ export const TabletView: Story = {
       </MockProviders>
     ),
   ],
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const ComponentBreakdown: Story = {
   render: () => (
-    <div className='min-h-screen bg-gray-50 p-6'>
+    <div className='min-h-screen bg-gray-50 p-6 text-gray-900'>
       <div className='mx-auto max-w-4xl space-y-6'>
         <div>
           <h2 className='mb-4 text-2xl font-bold'>
@@ -168,12 +161,12 @@ export const ComponentBreakdown: Story = {
             <div className='rounded-lg border bg-white p-4'>
               <h3 className='mb-3 font-semibold'>Navigation Links</h3>
               <ul className='space-y-2 text-sm'>
-                <li>• Home / Hero section</li>
-                <li>• Features overview</li>
-                <li>• How It Works process</li>
-                <li>• Partners showcase</li>
-                <li>• FAQ section</li>
-                <li>• Contact information</li>
+                <li>• About</li>
+                <li>• Features</li>
+                <li>• Explore</li>
+                <li>• Stats</li>
+                <li>• FAQ</li>
+                <li>• Contact</li>
               </ul>
             </div>
           </div>
@@ -219,10 +212,8 @@ export const ComponentBreakdown: Story = {
           </p>
           <ul className='space-y-1 text-sm text-gray-700'>
             <li>
-              • <strong>Desktop:</strong> Full navigation menu with logo
-            </li>
-            <li>
-              • <strong>Tablet:</strong> Condensed menu with hamburger toggle
+              • <strong>Desktop and tablet (768px and up):</strong> Desktop menu
+              with logo
             </li>
             <li>
               • <strong>Mobile:</strong> Collapsible menu with mobile-optimized

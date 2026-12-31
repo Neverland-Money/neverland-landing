@@ -1,10 +1,17 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 import { useScrollContext } from '@/components/SmoothScroll';
-import { trackEvent, EventNames } from '@/utils/analytics';
+import {
+  BUTTON_GRADIENT,
+  BUTTON_SHADOW,
+  BUTTON_SHADOW_ACTIVE,
+  BUTTON_SPRING,
+} from '@/components/ui/buttonStyles';
+import { EventNames, trackEvent } from '@/utils/analytics';
+import { scrollToEasing } from '@/utils/scrollEasing';
 
 export default function ScrollToTopButton() {
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -18,6 +25,7 @@ export default function ScrollToTopButton() {
     };
 
     window.addEventListener('scroll', handleScroll);
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -27,7 +35,7 @@ export default function ScrollToTopButton() {
       try {
         lenis.scrollTo('top', {
           duration: 1.5,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          easing: scrollToEasing,
         });
       } catch {
         try {
@@ -56,38 +64,37 @@ export default function ScrollToTopButton() {
     }, 1200);
   };
 
+  const isShown = showScrollButton && !isScrolling;
+
   return (
     <motion.button
+      type='button'
       onClick={scrollToTop}
-      className='fixed right-6 bottom-6 z-50 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full'
+      inert={!isShown}
+      className='fixed right-6 bottom-6 z-50 flex size-10 cursor-pointer items-center justify-center rounded-full'
       aria-label='Scroll to top'
       initial={{ opacity: 0, scale: 0 }}
       animate={{
-        opacity: showScrollButton && !isScrolling ? 1 : 0,
-        scale: showScrollButton && !isScrolling ? 1 : 0,
+        opacity: isShown ? 1 : 0,
+        scale: isShown ? 1 : 0,
       }}
       whileHover={{
         scale: 1.05,
-        boxShadow: '0px 0px 18px #7200d6',
+        boxShadow: BUTTON_SHADOW_ACTIVE,
       }}
       whileTap={{
         scale: 0.95,
-        boxShadow: '0px 0px 18px #7200d6',
+        boxShadow: BUTTON_SHADOW_ACTIVE,
       }}
-      transition={{
-        type: 'spring',
-        stiffness: 500,
-        damping: 15,
-      }}
+      transition={BUTTON_SPRING}
       style={{
-        background: 'linear-gradient(0deg, #d132e0 -31%, #530ee3 111.63%)',
-        boxShadow: '0px 0px 36px #7200d6',
-        pointerEvents: showScrollButton && !isScrolling ? 'auto' : 'none',
-        scale: showScrollButton && !isScrolling ? 1 : 0,
+        background: BUTTON_GRADIENT,
+        boxShadow: BUTTON_SHADOW,
+        scale: isShown ? 1 : 0,
       }}
     >
       <svg
-        className='h-6 w-6 text-white'
+        className='size-6 text-white'
         fill='none'
         stroke='currentColor'
         viewBox='0 0 24 24'

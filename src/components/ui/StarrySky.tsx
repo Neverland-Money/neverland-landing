@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 interface Star {
@@ -18,7 +18,7 @@ interface ShootingStar {
 }
 
 export interface StarrySkyProps {
-  /** Number of stars to render. Scales based on screen width with this value as maximum for 4K screens. Defaults to responsive values: 100 on mobile, 500 on desktop */
+  /** Number of stars to render, used as given. Default: 500 scaled by screen width / 2560 (minimum 50) */
   starCount?: number;
   /** Number of shooting stars to render. Set to 0 to disable shooting stars. Defaults to responsive values: 3 on mobile, 5 on desktop */
   shootingStarCount?: number;
@@ -41,88 +41,35 @@ export default function StarrySky({
   const [shootingStars, setShootingStars] = useState<ShootingStar[]>([]);
   const [mounted, setMounted] = useState(false);
 
-  const [isMobile, setIsMobile] = useState(false);
   const [documentHeight, setDocumentHeight] = useState(0);
 
   useEffect(() => {
     setMounted(true);
+    if (!fullPage) return;
 
-    const calculateDocumentHeight = () => {
-      if (fullPage) {
-        // Wait for content to render
-        setTimeout(() => {
-          const bodyHeight = document.body.scrollHeight; // Use scrollHeight for full content
-          const documentElementHeight = document.documentElement.scrollHeight;
-          const windowHeight = window.innerHeight;
-          const maxHeight = Math.max(
-            bodyHeight,
-            documentElementHeight,
-            windowHeight,
-          );
-          setDocumentHeight(maxHeight);
-        }, 100); // Small delay to allow content rendering
-      }
+    let timeout: NodeJS.Timeout | undefined;
+    const measureHeight = () => {
+      clearTimeout(timeout);
+      // Small delay to allow content rendering
+      timeout = setTimeout(() => {
+        // Not scrollHeight: that includes this sky, so the page could never shrink
+        setDocumentHeight(
+          Math.max(document.body.offsetHeight, window.innerHeight),
+        );
+      }, 100);
     };
 
-    const updateDimensions = () => {
-      calculateDocumentHeight();
-
-      // More comprehensive mobile detection including Samsung devices
-      const userAgent =
-        navigator.userAgent ||
-        navigator.vendor ||
-        (window as typeof window & { opera?: string }).opera ||
-        '';
-      const hasTouchScreen =
-        'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0 ||
-        ((navigator as typeof navigator & { msMaxTouchPoints?: number })
-          .msMaxTouchPoints || 0) > 0;
-      const isSamsungBrowser = /SamsungBrowser/i.test(userAgent);
-      const isAndroid = /Android/i.test(userAgent);
-      const isSmallScreen = window.innerWidth <= 1024; // More generous width for foldables
-
-      setIsMobile(
-        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|silk/i.test(
-          userAgent,
-        ) ||
-          hasTouchScreen ||
-          isSamsungBrowser ||
-          isAndroid ||
-          isSmallScreen,
-      );
-    };
-
-    updateDimensions();
-
-    // Set up ResizeObserver for dynamic height changes
-    let resizeObserver: ResizeObserver | null = null;
-    if (fullPage && typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        calculateDocumentHeight();
-      });
-      // Observe both body and documentElement for height changes
-      resizeObserver.observe(document.body);
-      resizeObserver.observe(document.documentElement);
-    }
-
-    // Additional timeout for late-loading content
-    const lateUpdateTimeout = setTimeout(() => {
-      calculateDocumentHeight();
-    }, 1000);
-
-    // We don't need a touchstart handler as we only want to respond to touch movement
-
-    window.addEventListener('resize', updateDimensions);
+    // Reports once right away, then on every change of the content's height
+    const resizeObserver = new ResizeObserver(measureHeight);
+    resizeObserver.observe(document.body);
+    window.addEventListener('resize', measureHeight);
 
     return () => {
-      window.removeEventListener('resize', updateDimensions);
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-      }
-      clearTimeout(lateUpdateTimeout);
+      clearTimeout(timeout);
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', measureHeight);
     };
-  }, [isMobile, starCount, shootingStarCount, fullPage]);
+  }, [fullPage]);
 
   // Separate effect for star generation that runs when documentHeight changes
   useEffect(() => {
@@ -134,34 +81,27 @@ export default function StarrySky({
 
     // Scale star count based on screen width - only for default responsive behavior
     const getScaledStarCount = () => {
-      if (starCount) {
-        // Use the provided starCount exactly as given
-        return starCount;
-      } else {
-        // Scale default responsive behavior based on screen width
-        const width = window.innerWidth;
-        const maxWidth = 2560; // 4K width
-        const minWidth = 0; // Minimum mobile width
-        const baseStarCount = 500;
+      // Scale default responsive behavior based on screen width
+      const width = window.innerWidth;
+      const maxWidth = 2560; // 4K width
+      const minWidth = 0; // Minimum mobile width
+      const baseStarCount = 500;
 
-        const scaleFactor = Math.max(
-          0.1,
-          Math.min(1, (width - minWidth) / (maxWidth - minWidth)),
-        );
-        const scaledStarCount = Math.floor(baseStarCount * scaleFactor);
+      const scaleFactor = Math.max(
+        0.1,
+        Math.min(1, (width - minWidth) / (maxWidth - minWidth)),
+      );
+      const scaledStarCount = Math.floor(baseStarCount * scaleFactor);
 
-        return scaledStarCount;
-      }
+      return scaledStarCount;
     };
 
-    const responsiveStarCount = getScaledStarCount();
+    const responsiveStarCount = starCount ?? getScaledStarCount();
     const responsiveShootingStarCount =
       shootingStarCount ?? (window.innerWidth < 768 ? 3 : 5);
-    const starCountValue = responsiveStarCount;
-    const shootingStarCountValue = responsiveShootingStarCount;
 
     // Generate random stars data
-    const newStars: Star[] = [...Array(starCountValue)].map(() => ({
+    const newStars: Star[] = [...Array(responsiveStarCount)].map(() => ({
       cx: Math.floor(Math.random() * window.innerWidth),
       cy: Math.floor(Math.random() * effectiveHeight),
       r: Math.random() * 0.7 + 0.1,
@@ -171,9 +111,9 @@ export default function StarrySky({
     setStars(newStars);
 
     // Generate random shooting stars data
-    if (shootingStarCountValue > 0) {
+    if (responsiveShootingStarCount > 0) {
       const newShootingStars: ShootingStar[] = [
-        ...Array(shootingStarCountValue),
+        ...Array(responsiveShootingStarCount),
       ].map(() => {
         const direction = Math.random() > 0.5 ? 1 : -1;
         const buffer = 300;
@@ -208,7 +148,7 @@ export default function StarrySky({
 
   return (
     <div id='App'>
-      <motion.svg
+      <svg
         id='sky'
         width='100%'
         height={fullPage ? `${documentHeight}px` : '100%'}
@@ -218,11 +158,6 @@ export default function StarrySky({
           left: 0,
           pointerEvents: 'none',
           zIndex,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 200,
-          damping: 50,
         }}
       >
         <defs>
@@ -235,7 +170,7 @@ export default function StarrySky({
           </radialGradient>
         </defs>
         {stars.map((star, i) => {
-          // Calculate opacity based on position - stars less visible towards bottom (brighter area)
+          // Calculate opacity based on position - stars less visible toward the bottom (brighter area)
           const baseOpacity = Math.max(
             0.4,
             1 -
@@ -262,7 +197,7 @@ export default function StarrySky({
                   }}
                   transition={{
                     duration: 2.4,
-                    repeat: Infinity,
+                    repeat: Number.POSITIVE_INFINITY,
                     delay: (window.innerWidth < 768 ? 80 : 20) * i * 0.001,
                     ease: 'linear',
                   }}
@@ -281,7 +216,7 @@ export default function StarrySky({
                 }}
                 transition={{
                   duration: 2.4,
-                  repeat: Infinity,
+                  repeat: Number.POSITIVE_INFINITY,
                   delay: (window.innerWidth < 768 ? 80 : 20) * i * 0.001,
                   ease: 'linear',
                 }}
@@ -289,7 +224,7 @@ export default function StarrySky({
             </g>
           );
         })}
-      </motion.svg>
+      </svg>
 
       {shootingStars.length > 0 && (
         <motion.div
@@ -332,7 +267,7 @@ export default function StarrySky({
               }}
               transition={{
                 duration: star.duration,
-                repeat: Infinity,
+                repeat: Number.POSITIVE_INFINITY,
                 delay: star.delay,
                 repeatDelay: Math.random() * 10 + 5, // 5-15s pause between repetitions
                 ease: 'linear',

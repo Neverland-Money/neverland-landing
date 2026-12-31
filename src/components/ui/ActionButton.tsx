@@ -1,6 +1,12 @@
-import { motion } from 'framer-motion';
-import { ReactNode } from 'react';
+import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 
+import {
+  BUTTON_GRADIENT,
+  BUTTON_SHADOW,
+  BUTTON_SHADOW_ACTIVE,
+  BUTTON_SPRING,
+} from '@/components/ui/buttonStyles';
 import { StardustEffect } from '@/components/ui/StardustEffect';
 import { StarIcon } from '@/components/ui/StarIcon';
 import { EventNames, trackEvent } from '@/utils/analytics';
@@ -63,8 +69,8 @@ export default function ActionButton({
   buttonLocation = 'hero_section',
   showStars = true,
   showStardust = true,
-  customBackground = 'linear-gradient(0deg, #d132e0 -31%, #530ee3 111.63%)',
-  customBoxShadow = '0px 0px 36px #7200d6',
+  customBackground = BUTTON_GRADIENT,
+  customBoxShadow = BUTTON_SHADOW,
   className = '',
   onClick,
   children,
@@ -94,7 +100,7 @@ export default function ActionButton({
       {showStardust && <StardustEffect />}
 
       <motion.div
-        className='group relative mx-auto flex cursor-pointer items-center justify-center gap-3 rounded-full px-6 py-4'
+        className='relative mx-auto flex cursor-pointer items-center justify-center gap-3 rounded-full px-6 py-4'
         style={{
           background: customBackground,
           boxShadow: customBoxShadow,
@@ -102,13 +108,9 @@ export default function ActionButton({
         whileTap={{
           scale: 0.95,
           y: 4,
-          boxShadow: '0px 0px 18px #7200d6',
+          boxShadow: BUTTON_SHADOW_ACTIVE,
         }}
-        transition={{
-          type: 'spring',
-          stiffness: 500,
-          damping: 15,
-        }}
+        transition={BUTTON_SPRING}
         onClick={handleClick}
       >
         {/* Star 1 */}

@@ -1,9 +1,9 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
-import React from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import type React from 'react';
 
-import { trackEvent, EventNames } from '@/utils/analytics';
+import { EventNames, trackEvent } from '@/utils/analytics';
 
 export interface FAQItem {
   id: number;
@@ -18,7 +18,7 @@ const StarIcon = ({ isOpen }: { isOpen: boolean }) => (
     viewBox='0 0 34 34'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
-    className='h-[25px] w-[25px] flex-shrink-0 md:h-[34px] md:w-[34px]'
+    className='size-6.25 shrink-0 md:size-8.5'
     animate={{ rotate: isOpen ? 45 : 0 }}
     transition={{ duration: 0.3, ease: 'easeInOut' }}
   >
@@ -145,30 +145,33 @@ export default function AccordionItem({
         background: 'rgba(50, 2, 99, 0.6)',
       }}
     >
-      <button
-        onClick={() => {
-          onToggle();
-          trackEvent(EventNames.BUTTON_CLICK, {
-            element_type: 'accordion',
-            action: isOpen ? 'collapse' : 'expand',
-            item_id: `faq-${item.id}`,
-            item_question: item.question,
-          });
-        }}
-        className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 transition-all duration-200 md:px-8 md:py-6 ${
-          isOpen ? 'cursor-default' : 'cursor-pointer'
-        }`}
-        aria-expanded={isOpen}
-        aria-controls={`faq-answer-${item.id}`}
-      >
-        <div className='font-cinzel flex-shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
-          {item.id}
-        </div>
-        <h3 className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
-          {item.question}
-        </h3>
-        <StarIcon isOpen={isOpen} />
-      </button>
+      <h3>
+        <button
+          type='button'
+          onClick={() => {
+            onToggle();
+            trackEvent(EventNames.BUTTON_CLICK, {
+              element_type: 'accordion',
+              action: isOpen ? 'collapse' : 'expand',
+              item_id: `faq-${item.id}`,
+              item_question: item.question,
+            });
+          }}
+          className={`flex w-full items-center justify-between gap-3 rounded-2xl p-4 transition-all duration-200 md:px-8 md:py-6 ${
+            isOpen ? 'cursor-default' : 'cursor-pointer'
+          }`}
+          aria-expanded={isOpen}
+          aria-controls={`faq-answer-${item.id}`}
+        >
+          <span className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+            {item.id}
+          </span>
+          <span className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+            {item.question}
+          </span>
+          <StarIcon isOpen={isOpen} />
+        </button>
+      </h3>
 
       <AnimatePresence>
         {isOpen && item.answer && (
@@ -182,7 +185,7 @@ export default function AccordionItem({
           >
             <div className='px-4 pb-4 md:px-8 md:pb-6'>
               <div className='flex items-center justify-center'>
-                <div className='font-quicksand max-w-[364px] text-sm leading-[140%] whitespace-pre-line text-white md:max-w-[600px] md:text-base'>
+                <div className='font-quicksand max-w-91 text-sm leading-[140%] whitespace-pre-line text-white md:max-w-150 md:text-base'>
                   {parseMarkdown(item.answer)}
                 </div>
               </div>

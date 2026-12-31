@@ -3,13 +3,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import Header from '@/components/layout/Header';
+import PageBackground from '@/components/PageBackground';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
-import StarrySky from '@/components/ui/StarrySky';
+import { SITE_URL } from '@/utils/links';
+
+const title = 'Terms of Service | Neverland Money';
+const description =
+  'Neverland Money Terms of Service - Last updated: July 20, 2025';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Neverland Money',
-  description: 'Neverland Money Terms of Service - Last updated: July 20, 2025',
-  metadataBase: new URL('https://neverland.money'),
+  title,
+  description,
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/terms-of-service',
   },
@@ -18,10 +23,9 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Terms of Service | Neverland Money',
-    description:
-      'Neverland Money Terms of Service - Last updated: July 20, 2025',
-    url: 'https://neverland.money/terms-of-service',
+    title,
+    description,
+    url: `${SITE_URL}/terms-of-service`,
     siteName: 'Neverland Money',
     images: [
       {
@@ -36,9 +40,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Terms of Service | Neverland Money',
-    description:
-      'Neverland Money Terms of Service - Last updated: July 20, 2025',
+    title,
+    description,
     images: ['/assets/images/tos-page.webp'],
   },
   keywords: [
@@ -53,20 +56,7 @@ export const metadata: Metadata = {
 export default function TermsOfService() {
   return (
     <main className='min-h-screen bg-[#01020D] py-16'>
-      <StarrySky
-        starCount={300}
-        shootingStarCount={0}
-        glowPercentage={0}
-        fullPage={true}
-        zIndex={1}
-      />
-      {/* Unified Background Layer */}
-      <div className='fixed inset-0 z-0'>
-        {/* Base gradient */}
-        <div className='absolute inset-0 bg-gradient-to-br from-[#0b0414] via-[#2d1b69]/30 to-[#090016]' />
-        {/* Subtle radial overlay */}
-        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent' />
-      </div>
+      <PageBackground />
 
       {/* Content */}
       <div className='relative z-10'>
@@ -75,14 +65,17 @@ export default function TermsOfService() {
         <section>
           <div className='font-lexend mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-36'>
             {/* Breadcrumb Navigation */}
-            <nav className='mb-8 flex items-center space-x-2 text-sm text-gray-400'>
+            <nav
+              aria-label='Breadcrumb'
+              className='mb-8 flex items-center space-x-2 text-sm text-gray-400'
+            >
               <Link
                 href='/'
                 className='transition-colors duration-200 hover:text-white'
               >
                 Home
               </Link>
-              <ChevronRight className='h-4 w-4' />
+              <ChevronRight className='size-4' />
               <span className='text-white'>Terms of Service</span>
             </nav>
 
@@ -110,7 +103,7 @@ export default function TermsOfService() {
                 These Terms of Use (&quot;Terms&quot;) govern your access to and
                 use of both the neverland.money website (referred to as
                 &quot;neverland.money&quot;) and our DeFi interface (referred to
-                as the &quot;Interface&quot;) collectively referred to as the
+                as the &quot;Interface&quot;), collectively referred to as the
                 &quot;Services.&quot; The Services are brought to you by
                 Neverland Foundation, incorporated in the Cayman Islands
                 (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
@@ -166,13 +159,13 @@ export default function TermsOfService() {
                 Foreign Assets Control (OFAC).
               </p>
               <p>
-                To use Services, you must be at least 18 years old and have full
-                legal capacity to enter into binding agreements. If you are
+                To use the Services, you must be at least 18 years old and have
+                full legal capacity to enter into binding agreements. If you are
                 under the age of 18 or lack the legal capacity, use the Services
                 with the explicit permission and supervision of your parent or
                 legal guardian. In such cases, your parent or legal guardian
                 must read and agree to these Terms on your behalf and will be
-                responsible for all activities conducted through Services.
+                responsible for all activities conducted through the Services.
               </p>
               <p>
                 If you are a parent or legal guardian permitting a minor or
@@ -184,7 +177,7 @@ export default function TermsOfService() {
                 If you are accepting these Terms on behalf of a company or other
                 legal entity, you represent and warrant that you have the legal
                 authority to bind such entity to these Terms. In such cases, the
-                terms &quot;User&quot; &quot;you&quot; and &quot;your&quot;
+                terms &quot;User,&quot; &quot;you,&quot; and &quot;your&quot;
                 shall refer to both you as an individual and the entity you
                 represent.
               </p>
@@ -215,7 +208,7 @@ export default function TermsOfService() {
                 information is at your sole risk.
               </p>
               <p>
-                <strong>Non Custodial Service.</strong> We do not hold, possess,
+                <strong>Non-Custodial Service.</strong> We do not hold, possess,
                 custody, or control any crypto assets, fiat currency, or other
                 digital or tangible assets belonging to you or any other user.
               </p>
@@ -228,8 +221,8 @@ export default function TermsOfService() {
                 counterparty to any such transactions.
               </p>
               <p>
-                <strong>Self Custodial Wallets.</strong> To use the Interface,
-                you must connect a self custodial wallet supported by the
+                <strong>Self-Custodial Wallets.</strong> To use the Interface,
+                you must connect a self-custodial wallet supported by the
                 Neverland protocol. All wallet software or hardware is developed
                 and maintained by third parties.
               </p>
@@ -237,7 +230,7 @@ export default function TermsOfService() {
                 <strong>Separate Terms.</strong> Your use of any Wallet is
                 subject to the separate terms, privacy policies, and risk
                 disclosures of the wallet provider. We do not endorse,
-                guarantee, or warrant any third party wallet, and we shall not
+                guarantee, or warrant any third-party wallet, and we shall not
                 be liable for any failure or compromise of such wallet.
               </p>
               <p>
@@ -258,7 +251,7 @@ export default function TermsOfService() {
                 is not registered with any financial regulatory authority in any
                 jurisdiction and is not intended to constitute an offer of
                 securities or investment services. The Information provided
-                through the neverland.money and Interface does not constitute
+                through neverland.money and the Interface does not constitute
                 financial, investment, tax, legal, or other professional advice,
                 and you should not rely on it as such. Users should consult
                 independent advisors before engaging with the Protocol. Rewards,
@@ -279,7 +272,7 @@ export default function TermsOfService() {
             </h2>
             <div className='space-y-4 leading-relaxed'>
               <p>
-                By accessing or using the neverland.money, you expressly
+                By accessing or using neverland.money, you expressly
                 acknowledge, accept, and assume all risks associated with
                 blockchain technology, smart contracts and digital assets,
                 including but not limited to:
@@ -287,7 +280,7 @@ export default function TermsOfService() {
               <ul className='ml-6 list-disc space-y-2'>
                 <li>
                   <strong>Cryptocurrency Volatility:</strong> The value of
-                  tokens, and other digital items is inherently subjective and
+                  tokens and other digital items is inherently subjective and
                   volatile, and you may lose financial value permanently.
                 </li>
                 <li>
@@ -297,9 +290,9 @@ export default function TermsOfService() {
                 </li>
                 <li>
                   <strong>Regulatory Uncertainty:</strong> Laws governing
-                  cryptocurrencies, and blockchain technologies are unsettled
-                  and may adversely impact the neverland.money&apos;s operations
-                  or your assets.
+                  cryptocurrencies and blockchain technologies are unsettled and
+                  may adversely impact neverland.money&apos;s operations or your
+                  assets.
                 </li>
                 <li>
                   <strong>Internet and Security Risks:</strong> Use of the
@@ -307,28 +300,28 @@ export default function TermsOfService() {
                   to your wallet or internet disruptions.
                 </li>
                 <li>
-                  <strong>Third-Party Dependencies:</strong> The neverland.money
+                  <strong>Third-Party Dependencies:</strong> neverland.money
                   relies on third-party services, and disruptions to these
                   services may impair functionality.
                 </li>
                 <li>
                   <strong>Smart Contract Administration:</strong> All
-                  transactions are governed entirely by smart contracts
+                  transactions are governed entirely by smart contract
                   technology. Once the predetermined conditions for collateral
                   liquidation are met, liquidation will occur automatically and
                   cannot be halted or reversed.
                 </li>
               </ul>
               <p>
-                WE ARE NOT RESPONSIBLE FOR THE CONTENT OR SERVICES OF ANY
-                THIRD-PARTY, INCLUDING ANY NETWORK OR APPS LIKE DISCORD OR
-                METAMASK, AND WE MAKE NO REPRESENTATIONS REGARDING THE CONTENT
-                OR ACCURACY OF ANY THIRD-PARTY SERVICES OR MATERIALS.
+                WE ARE NOT RESPONSIBLE FOR THE CONTENT OR SERVICES OF ANY THIRD
+                PARTY, INCLUDING ANY NETWORK OR APPS LIKE DISCORD OR METAMASK,
+                AND WE MAKE NO REPRESENTATIONS REGARDING THE CONTENT OR ACCURACY
+                OF ANY THIRD-PARTY SERVICES OR MATERIALS.
               </p>
               <p>
                 <strong>User Responsibility.</strong> You are solely responsible
-                for keeping your self custodial wallet and all associated
-                private keys, seed phrases, passwords, and credentials, secure.
+                for keeping your self-custodial wallet and all associated
+                private keys, seed phrases, passwords, and credentials secure.
                 You agree that you alone bear all risk of loss or theft of your
                 crypto assets resulting from unauthorized access to your wallet.
               </p>
@@ -348,7 +341,7 @@ export default function TermsOfService() {
                   Storing private keys offline in hardware wallets or other cold
                   storage solutions;
                 </li>
-                <li>Enabling multi factor authentication where supported;</li>
+                <li>Enabling multi-factor authentication where supported;</li>
                 <li>Regularly updating and patching your wallet software;</li>
                 <li>
                   Keeping backups of seed phrases in secure, geographically
@@ -468,24 +461,24 @@ export default function TermsOfService() {
                 <strong>We make no representations or warranties.</strong>
               </p>
               <p>
-                <strong>Service Provided &quot;AS IS.&quot;</strong> The
+                <strong>Service Provided &quot;AS IS.&quot;</strong>{' '}
                 neverland.money and its services are provided on an &quot;as
                 is&quot; and &quot;as available&quot; basis, without any express
                 or implied warranties of any kind. We expressly disclaim all
                 warranties, whether express, implied, statutory, or otherwise,
                 including but not limited to any warranties of merchantability,
                 fitness for a particular purpose, non-infringement, title, or
-                that the neverland.money&apos;s content or services will be
+                that neverland.money&apos;s content or services will be
                 accurate, error-free, uninterrupted, secure, or free of harmful
                 components. Users are solely responsible for verifying any
-                information obtained through the neverland.money before relying
-                on it for any purpose. We do not warrant that the
-                neverland.money will be continuous, error-free, secure, or free
-                of viruses, malware, or other harmful components.
+                information obtained through neverland.money before relying on
+                it for any purpose. We do not warrant that neverland.money will
+                be continuous, error-free, secure, or free of viruses, malware,
+                or other harmful components.
               </p>
               <p>
                 <strong>Limitation of Liability.</strong> To the maximum extent
-                permitted by law, in no event shall the we, our affiliates,
+                permitted by law, in no event shall we, our affiliates,
                 officers, directors, employees, contractors, licensors, or
                 agents be liable for any direct, indirect, incidental, special,
                 consequential, exemplary, or punitive damages, including but not
@@ -495,20 +488,20 @@ export default function TermsOfService() {
               </p>
               <ul className='ml-6 list-disc space-y-2'>
                 <li>
-                  The use of, inability to use, or reliance on the
-                  neverland.money or its content;
+                  The use of, inability to use, or reliance on neverland.money
+                  or its content;
                 </li>
                 <li>
-                  Any inaccuracies, errors, or omissions in the
+                  Any inaccuracies, errors, or omissions in
                   neverland.money&apos;s content;
                 </li>
                 <li>
-                  Any third-party actions, services displayed on the
+                  Any third-party actions, services displayed on
                   neverland.money; or
                 </li>
                 <li>
                   Any modifications, discontinuation, suspension, or termination
-                  of the neverland.money or its services.
+                  of neverland.money or its services.
                 </li>
               </ul>
               <p>
@@ -519,9 +512,9 @@ export default function TermsOfService() {
               </p>
               <p>
                 If, notwithstanding the foregoing, we are found liable for any
-                claims arising from or related to the use of the
-                neverland.money, our aggregate liability shall in no event
-                exceed the amount of $1,000 (one thousand US dollars).
+                claims arising from or related to the use of neverland.money,
+                our aggregate liability shall in no event exceed the amount of
+                $1,000 (one thousand US dollars).
               </p>
               <p>
                 Some jurisdictions may not permit the exclusion or limitation of
@@ -578,7 +571,7 @@ export default function TermsOfService() {
               <p>
                 <strong>Initial Negotiations.</strong> In the event of any
                 dispute or claim arising out of or relating to these Terms or
-                your use of the neverland.money, both parties (i.e., you and the
+                your use of neverland.money, both parties (i.e., you and the
                 Company) agree to first attempt to resolve the matter through
                 good faith negotiations. We encourage open communication and a
                 mutual effort to settle any issues before proceeding further.
@@ -616,7 +609,7 @@ export default function TermsOfService() {
               </p>
               <p>
                 <strong>Time Limit for Claims.</strong> Any claim or cause of
-                action arising from or relating to these Terms or the use of the
+                action arising from or relating to these Terms or the use of
                 neverland.money must be initiated within one (1) year from the
                 date the cause of action arises. If a claim is not brought
                 within this timeframe, it will be deemed waived and barred.

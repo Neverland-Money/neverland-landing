@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { UserbaseContext } from '@/lib/UserbaseContext';
+
 import LunarCircleSection from './LunarCircleSection';
+import { withStats } from './withStats';
 
 const meta: Meta<typeof LunarCircleSection> = {
   title: 'Sections/LunarCircleSection',
@@ -8,6 +11,7 @@ const meta: Meta<typeof LunarCircleSection> = {
   parameters: {
     layout: 'fullscreen',
   },
+  decorators: [withStats],
   tags: ['autodocs'],
 };
 
@@ -41,27 +45,15 @@ export const InContainer: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const DesktopView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'desktop',
-    },
-  },
+  globals: { viewport: { value: 'desktop' } },
 };
 
 export const FullHeightDemo: Story = {
@@ -94,7 +86,7 @@ export const FullHeightDemo: Story = {
         >
           <p className='text-gray-300'>
             The section includes blurred loading text animations and responsive
-            layouts that showcase platform statistics in an visually appealing
+            layouts that showcase platform statistics in a visually appealing
             way.
           </p>
         </div>
@@ -106,18 +98,21 @@ export const FullHeightDemo: Story = {
 export const AnimationFocus: Story = {
   decorators: [
     (Story) => (
-      <div style={{ padding: '2rem', backgroundColor: '#050212' }}>
-        <div className='mb-8 text-center'>
-          <h2 className='mb-4 text-2xl font-bold text-white'>
-            Animation Showcase
-          </h2>
-          <p className='text-gray-300'>
-            Focus on the entrance animations and blurred loading text effects.
-            Refresh the page to see the animations trigger again.
-          </p>
+      // Never finishes loading, so the figures stay blurred
+      <UserbaseContext value={{ data: null, loading: true, error: null }}>
+        <div style={{ padding: '2rem', backgroundColor: '#050212' }}>
+          <div className='mb-8 text-center'>
+            <h2 className='mb-4 text-2xl font-bold text-white'>
+              Animation Showcase
+            </h2>
+            <p className='text-gray-300'>
+              Focus on the entrance animations and blurred loading text effects.
+              Refresh the page to see the animations trigger again.
+            </p>
+          </div>
+          <Story />
         </div>
-        <Story />
-      </div>
+      </UserbaseContext>
     ),
   ],
 };

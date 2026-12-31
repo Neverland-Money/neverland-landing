@@ -3,13 +3,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import Header from '@/components/layout/Header';
+import PageBackground from '@/components/PageBackground';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
-import StarrySky from '@/components/ui/StarrySky';
+import { SITE_URL } from '@/utils/links';
+
+const title = 'Privacy Policy | Neverland Money';
+const description =
+  'Neverland Money Privacy Policy - Last updated: June 30, 2025';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Neverland Money',
-  description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-  metadataBase: new URL('https://neverland.money'),
+  title,
+  description,
+  metadataBase: new URL(SITE_URL),
   alternates: {
     canonical: '/privacy-policy',
   },
@@ -18,13 +23,13 @@ export const metadata: Metadata = {
     follow: true,
   },
   openGraph: {
-    title: 'Privacy Policy | Neverland Money',
-    description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-    url: 'https://neverland.money/privacy-policy',
+    title,
+    description,
+    url: `${SITE_URL}/privacy-policy`,
     siteName: 'Neverland Money',
     images: [
       {
-        url: '/assets/images/pp-page.webp',
+        url: '/assets/images/pp-pages.webp',
         width: 1200,
         height: 675,
         alt: 'Privacy Policy | Neverland Money',
@@ -35,9 +40,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Privacy Policy | Neverland Money',
-    description: 'Neverland Money Privacy Policy - Last updated: June 30, 2025',
-    images: ['/assets/images/pp-page.webp'],
+    title,
+    description,
+    images: ['/assets/images/pp-pages.webp'],
   },
   keywords: [
     'decentralized finance',
@@ -53,20 +58,7 @@ export default function PrivacyPolicy() {
 
   return (
     <main className='min-h-screen bg-[#01020D] py-16'>
-      <StarrySky
-        starCount={300}
-        shootingStarCount={0}
-        glowPercentage={0}
-        fullPage={true}
-        zIndex={1}
-      />
-      {/* Unified Background Layer */}
-      <div className='fixed inset-0 z-0'>
-        {/* Base gradient */}
-        <div className='absolute inset-0 bg-gradient-to-br from-[#0b0414] via-[#2d1b69]/30 to-[#090016]' />
-        {/* Subtle radial overlay */}
-        <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-purple-900/10 via-transparent to-transparent' />
-      </div>
+      <PageBackground />
 
       {/* Content */}
       <div className='relative z-10'>
@@ -77,14 +69,17 @@ export default function PrivacyPolicy() {
         <section>
           <div className='font-lexend mx-auto w-full max-w-7xl px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-36'>
             {/* Breadcrumb Navigation */}
-            <nav className='mb-8 flex items-center space-x-2 text-sm text-gray-400'>
+            <nav
+              aria-label='Breadcrumb'
+              className='mb-8 flex items-center space-x-2 text-sm text-gray-400'
+            >
               <Link
                 href='/'
                 className='transition-colors duration-200 hover:text-white'
               >
                 Home
               </Link>
-              <ChevronRight className='h-4 w-4' />
+              <ChevronRight className='size-4' />
               <span className='text-white'>Privacy Policy</span>
             </nav>
 
@@ -98,6 +93,7 @@ export default function PrivacyPolicy() {
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
+                  timeZone: 'UTC',
                 })}
               </p>
               <p className='font-lexend mt-4 font-light text-gray-300'>
@@ -111,7 +107,7 @@ export default function PrivacyPolicy() {
         {/* Content Area */}
         <article className='mx-auto max-w-7xl px-6 pb-16'>
           {/* Content Sections */}
-          <section id='information-collection' className='mb-12'>
+          <section className='mb-12'>
             <h2 className='font-cinzel mb-6 border-b border-gray-700 pb-3 text-2xl font-bold text-white'>
               1. Privacy Policy and Related Services
             </h2>
@@ -153,7 +149,7 @@ export default function PrivacyPolicy() {
             </div>
           </section>
 
-          <section className='mb-12'>
+          <section id='information-collection' className='mb-12'>
             <h2 className='font-cinzel mb-6 border-b border-gray-700 pb-3 text-2xl font-bold text-white'>
               2. Information Collection
             </h2>
@@ -186,7 +182,7 @@ export default function PrivacyPolicy() {
                 <strong>Wallet Address:</strong> We may collect the wallet
                 address you use to connect to the Interface to block wallets
                 that are associated with certain legally prohibited conduct from
-                Interface. Separately, we may collect your wallet address as
+                the Interface. Separately, we may collect your wallet address as
                 part of &quot;Usage Information&quot; (as described below) to
                 improve the Interface and user experience of the Services.
               </p>
@@ -232,7 +228,7 @@ export default function PrivacyPolicy() {
                 otherwise in pursuance of our legitimate interests or those of a
                 third party to whom your personal data is disclosed. In
                 particular, our business purposes for collecting and using
-                information includes, but is not limited to:
+                information include, but are not limited to:
               </p>
               <p>
                 <strong>Operating and managing the Services:</strong> To make
@@ -242,7 +238,7 @@ export default function PrivacyPolicy() {
                 technical notices, updates, security alerts, information
                 regarding changes to our policies, and support, administrative
                 messages; detecting, preventing, and addressing fraud, breach of
-                Terms, and threats, or harm; and compliance with legal and
+                Terms, and threats or harm; and compliance with legal and
                 regulatory requirements.
               </p>
               <p>
@@ -346,9 +342,9 @@ export default function PrivacyPolicy() {
                 A. Do we use cookies?
               </h3>
               <p>
-                We do not use cookies. If we were, we would use cookies and
-                other technologies to understand how you use our Interface so we
-                can improve its design and functionality.
+                We do not use cookies. If we did, we would use cookies and other
+                technologies to understand how you use our Interface so we can
+                improve its design and functionality.
               </p>
               <h3 className='text-xl font-semibold text-white'>
                 B. What types of cookies might we use?
