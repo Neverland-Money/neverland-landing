@@ -306,7 +306,11 @@ it('shows the total as long as it is not below the last number', () => {
 it('goes on at half the pace until a lower total has caught up', () => {
   const revenue = { total: 1000, perSecond: 2, updatedAt: 100 };
   const last = { amount: 1010, at: 100_000 };
-  expect(nextShown(last, revenue, 104_000).amount).toBe(1014);
+  const soon = nextShown(last, revenue, 104_000);
+  expect(soon.amount).toBe(1014);
+  expect(nextShown(soon, revenue, 106_000).amount).toBe(1016);
+  // The same without a step in between, as after a pause in the background
+  expect(nextShown(last, revenue, 106_000).amount).toBe(1016);
   expect(nextShown(last, revenue, 110_000).amount).toBe(1020);
   expect(nextShown(last, revenue, 111_000).amount).toBe(1022);
 });
@@ -340,11 +344,12 @@ it('does not run over 1% ahead by its own count, where it would drop next', () =
   const revenue = { total: 1000, perSecond: 2, updatedAt: 100 };
   // After three seconds the limit is 1016.06, and half the pace makes 1018
   let shown = { amount: 1015, at: 100_000 };
-  for (const now of [103_000, 103_016, 110_000]) {
+  for (const now of [103_000, 103_016, 120_000]) {
     const next = nextShown(shown, revenue, now);
     expect(next.amount).toBeGreaterThanOrEqual(shown.amount);
     expect(next.amount).toBeLessThanOrEqual(revenueAt(revenue, now) * 1.01);
     shown = next;
   }
-  expect(shown.amount).toBe(1020);
+  // By then the total has caught up
+  expect(shown.amount).toBe(1040);
 });

@@ -18,7 +18,7 @@ vi.mock('@/components/hooks/useReducedMotion', () => ({
 const WIDTH = 600;
 
 /** A picture with a sky, green by default, over a blue sea with light stripes */
-async function show(sky = '#00ff00', width = 300) {
+async function show(sky = '#00ff00', width = 300, top = '0') {
   const source = document.createElement('canvas');
   source.width = width;
   source.height = 200;
@@ -36,7 +36,7 @@ async function show(sky = '#00ff00', width = 300) {
     <div
       style={{
         position: 'fixed',
-        inset: '0 auto auto 0',
+        inset: `${top} auto auto 0`,
         width: WIDTH,
         height: 400,
       }}
@@ -65,7 +65,10 @@ const pixels = (canvas: HTMLCanvasElement) => {
 /** The canvas right after it was drawn, before the browser clears it again */
 const frame = async (canvas: HTMLCanvasElement) => {
   let data: ArrayLike<number> = [];
+  // Not by performance.now(), which some tests hold still
+  const end = Date.now() + 10_000;
   while (!data[3]) {
+    if (Date.now() > end) throw new Error('The sea was never drawn');
     // Between two frames, so that the sea has asked for the next one before
     await new Promise((done) => setTimeout(done, 5));
     await new Promise(requestAnimationFrame);
@@ -219,8 +222,22 @@ const isBusy = async () => {
 const loadAgain = () =>
   document.querySelector('img')?.dispatchEvent(new Event('load'));
 
+it('takes nothing from the graphics card before it comes into view', async () => {
+  const ask = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+  const canvas = await show(undefined, undefined, '100vh');
+  if (!canvas) throw new Error('No sea');
+  await new Promise((seen) => new IntersectionObserver(seen).observe(canvas));
+  expect(ask).not.toHaveBeenCalledWith('webgl', expect.anything());
+
+  if (canvas.parentElement) canvas.parentElement.style.top = '0';
+  await frame(canvas);
+});
+
 it('goes by the latest news of whether it is in view, until it leaves', async () => {
-  let tell: (...views: boolean[]) => void = vi.fn();
+  const canvas = await show();
+  if (!canvas) throw new Error('No sea');
+  // Only for the observer that the sea gets once it has come into view
+  let tell: ((...views: boolean[]) => void) | undefined;
   vi.stubGlobal(
     'IntersectionObserver',
     class {
@@ -232,14 +249,13 @@ it('goes by the latest news of whether it is in view, until it leaves', async ()
       disconnect = vi.fn();
     },
   );
-  const canvas = await show();
-  if (!canvas) throw new Error('No sea');
-  tell(false, true);
+  await vi.waitFor(() => expect(tell).toBeDefined());
+  tell?.(false, true);
   await frame(canvas);
   expect(await isBusy()).toBe(true);
 
   cleanup();
-  tell(true); // This was still on its way
+  tell?.(true); // This was still on its way
   expect(await isBusy()).toBe(false);
 });
 

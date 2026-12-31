@@ -1,6 +1,6 @@
 import { queryIndexer } from '@/utils/queryIndexer';
 
-import { fetchRevenue, type LiveRevenue } from './liveRevenue';
+import { fetchRevenue, type LiveRevenue, readFigures } from './liveRevenue';
 
 /** Made-up figures for stories and local development. Never real ones. */
 export const SAMPLE_STATS = {
@@ -54,8 +54,12 @@ export async function fetchSampleRevenue(
     fetchRevenue(),
     queryIndexer(START_QUERY),
   ]);
-  const start = Number(data?.ProtocolStatsSnapshot?.[0]?.totalRevenueUsd);
-  // Without it, the real total would end up on screen
-  if (!(start > 0)) throw new Error('The indexer has no total to start from');
+  const start = readFigures(
+    data?.ProtocolStatsSnapshot?.[0],
+    'totalRevenueUsd',
+  )?.totalRevenueUsd;
+  // Without it, or with a zero from an indexer that starts over, the real total
+  // would end up on screen
+  if (!start) throw new Error('The indexer has no total to start from');
   return { ...revenue, total: Number(sampleTotal) + revenue.total - start };
 }

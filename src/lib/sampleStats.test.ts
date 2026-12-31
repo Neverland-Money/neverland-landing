@@ -10,7 +10,8 @@ import {
 
 // A test browser has no process, which Next.js replaces while it builds.
 vi.hoisted(() => Object.assign(globalThis, { process: { env: {} } }));
-vi.mock('./liveRevenue', () => ({
+vi.mock('./liveRevenue', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./liveRevenue')>()),
   fetchRevenue: async () => ({ total: 500, perSecond: 2, updatedAt: 1000 }),
 }));
 vi.mock('@/utils/queryIndexer', () => ({ queryIndexer: vi.fn() }));
@@ -48,6 +49,18 @@ it.each([
   ['nothing', null],
   ['no earlier total', { ProtocolStatsSnapshot: [] }],
   ['a null one', { ProtocolStatsSnapshot: [{ totalRevenueUsd: null }] }],
+  [
+    'zero, as it starts over',
+    { ProtocolStatsSnapshot: [{ totalRevenueUsd: 0 }] },
+  ],
+  [
+    'one without end',
+    { ProtocolStatsSnapshot: [{ totalRevenueUsd: '1e309' }] },
+  ],
+  [
+    'one that is no number',
+    { ProtocolStatsSnapshot: [{ totalRevenueUsd: true }] },
+  ],
 ])(
   'never shows the real total when the indexer has %s',
   async (_name, data) => {

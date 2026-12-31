@@ -16,9 +16,13 @@ interface TidesResponse {
   LeaderboardEpoch?: { endTime?: unknown; scheduledEndTime?: unknown }[];
 }
 
-/** When the latest Tides end or ended, in milliseconds. */
+/**
+ * When the latest Tides end or ended, in milliseconds. Throws without a list of
+ * them, so that an incomplete answer never replaces the Tides already known.
+ */
 export function parseTideEnds(data: unknown): number[] {
-  const tides = (data as TidesResponse | null)?.LeaderboardEpoch ?? [];
+  const tides = (data as TidesResponse | null)?.LeaderboardEpoch;
+  if (!Array.isArray(tides)) throw new Error('The answer has no Tides');
   return tides
     .map(
       ({ endTime, scheduledEndTime }) =>

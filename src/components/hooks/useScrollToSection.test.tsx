@@ -51,6 +51,12 @@ it.each([
   );
 });
 
+it('moves the focus to the section, so that Tab goes on from there', () => {
+  render(<SectionLink />);
+  fireEvent.click(screen.getByText('Go there'));
+  expect(document.activeElement).toBe(document.getElementById('there'));
+});
+
 it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])(
   'leaves a click with %s to the browser',
   (key) => {
@@ -62,7 +68,7 @@ it.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'])(
   },
 );
 
-it('puts the section at the top of the window despite its scroll margin', async () => {
+it('keeps the scroll margin of the section, which the header needs', async () => {
   render(
     <>
       <SectionLink />
@@ -75,7 +81,7 @@ it('puts the section at the top of the window despite its scroll margin', async 
 
   const section = document.getElementById('there');
   await vi.waitFor(
-    () => expect(section?.getBoundingClientRect().top).toBeCloseTo(0, 0),
+    () => expect(section?.getBoundingClientRect().top).toBeCloseTo(80, 0),
     { timeout: 3000 },
   );
 });

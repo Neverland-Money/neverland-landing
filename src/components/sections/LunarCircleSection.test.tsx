@@ -33,7 +33,9 @@ it('fades the rings in at their full size', async () => {
 
   // Every frame until the last ring is in, but no ring that is too faint to see
   let change = 0;
+  const end = performance.now() + 10_000;
   do {
+    if (performance.now() > end) throw new Error('The rings never came in');
     await new Promise(requestAnimationFrame);
     for (const ring of rings.filter((ring) => opacityOf(ring) > 0.01)) {
       const { width } = ring.getBoundingClientRect();

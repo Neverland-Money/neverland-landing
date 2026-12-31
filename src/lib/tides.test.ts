@@ -20,10 +20,15 @@ it('reads when Tides end, and when they really ended', () => {
       ],
     }),
   ).toEqual([300_000, 190_000, 100_000]);
-  for (const data of [null, undefined, {}]) {
-    expect(parseTideEnds(data)).toEqual([]);
-  }
+  expect(parseTideEnds({ LeaderboardEpoch: [] })).toEqual([]);
 });
+
+it.each([null, undefined, {}, { LeaderboardEpoch: null }])(
+  'takes %o for a failed answer, not for one without Tides',
+  (data) => {
+    expect(() => parseTideEnds(data)).toThrow();
+  },
+);
 
 it('counts to the end of the current Tide, not to the full moon', () => {
   expect(nextTideEnd([end, end - 30 * DAY], moon - DAY)).toBe(end);

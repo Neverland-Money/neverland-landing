@@ -17,6 +17,7 @@ vi.mock('./sampleStats', async (importOriginal) => ({
 
 let isRevenueDown = false;
 let areTidesDown = false;
+let areTidesMissing = false;
 let areDepositsStuck = false;
 
 const revenueStats = () => ({
@@ -60,6 +61,7 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     });
   }
   if (String(init?.body).includes('LeaderboardEpoch')) {
+    if (areTidesMissing) return Response.json({ data: null });
     return areTidesDown
       ? new Response(null, { status: 500 })
       : Response.json({
@@ -119,6 +121,7 @@ beforeEach(() => {
 afterEach(() => {
   isRevenueDown = false;
   areTidesDown = false;
+  areTidesMissing = false;
   areDepositsStuck = false;
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -219,6 +222,25 @@ it('leaves the Tides empty, not unknown, when their request fails', async () => 
   await vi.waitFor(() =>
     expect(screen.getByTestId('stats').dataset.tides).toBe(''),
   );
+});
+
+it('keeps the Tides it knows when a later answer fails or lacks them', async () => {
+  vi.useFakeTimers();
+  vi.mocked(getDevelopmentStats).mockReturnValue(null);
+  vi.spyOn(console, 'error').mockReturnValue();
+  const hoursLater = (hours: number) =>
+    act(() => vi.advanceTimersByTimeAsync(hours * 3_600_000));
+  const tides = () => screen.getByTestId('stats').dataset.tides;
+  renderStats();
+  await hoursLater(0);
+  expect(tides()).toBe('60000');
+
+  areTidesDown = true;
+  await hoursLater(1);
+  expect(tides()).toBe('60000');
+  areTidesMissing = true;
+  await hoursLater(1);
+  expect(tides()).toBe('60000');
 });
 
 it.each([

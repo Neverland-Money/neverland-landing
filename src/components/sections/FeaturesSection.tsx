@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 
+import { BlurredLoadingText } from '@/components/ui/BlurredLoadingText';
 import FadeInWhenVisible from '@/components/ui/FadeInWhenVisible';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import {
@@ -15,7 +16,7 @@ interface FeatureCardProps {
   title: string;
   description: string;
   /** A line of proof under the description. */
-  note?: string;
+  note: ReactNode;
   flipFrame?: boolean;
   children: ReactNode;
 }
@@ -48,9 +49,7 @@ function FeatureCard({
         <p className='mt-2.5 text-lg leading-normal text-pretty text-[#e9e1f8]'>
           {description}
         </p>
-        {note && (
-          <p className='mt-4.5 text-lg leading-[1.4] font-bold'>{note}</p>
-        )}
+        <p className='mt-4.5 text-lg leading-[1.4] font-bold'>{note}</p>
       </div>
     </article>
   );
@@ -104,7 +103,7 @@ const BORROW_LIMITS = [
 const BorrowLimits = () => (
   <div
     role='img'
-    aria-label='Stablecoins borrow up to 85 percent normally and 93 percent in E-Mode'
+    aria-label='In the main market, stablecoins borrow up to 85 percent normally and 93 percent in E-Mode'
     className='flex flex-col gap-3.5 text-base font-bold'
   >
     {BORROW_LIMITS.map(({ label, limit, className }) => (
@@ -122,8 +121,9 @@ const BorrowLimits = () => (
 );
 
 export default function FeaturesSection() {
-  const { data } = useUserbaseContext();
+  const { data, loading } = useUserbaseContext();
   const repayments = data?.totalSelfRepayCount;
+  const hasRepayments = hasStatValue(repayments);
 
   return (
     <section className='relative overflow-hidden'>
@@ -150,9 +150,15 @@ export default function FeaturesSection() {
               title='Self-Repaying Loans'
               description='Point some or all of your weekly USDC rewards at your debt and watch it shrink without lifting a finger.'
               note={
-                hasStatValue(repayments)
-                  ? `${formatNumber(Number(repayments))} repayments so far`
-                  : undefined
+                <>
+                  <BlurredLoadingText
+                    text={
+                      hasRepayments ? formatNumber(Number(repayments)) : '0,000'
+                    }
+                    isLoading={loading || !hasRepayments}
+                  />{' '}
+                  repayments so far
+                </>
               }
             >
               <ShrinkingLoan />
@@ -160,7 +166,7 @@ export default function FeaturesSection() {
             <FeatureCard
               title='Efficiency Mode'
               description='Borrow more when your collateral and your loan move together, like one stablecoin against another.'
-              note='Several modes to choose from'
+              note='Several modes in the main market'
               flipFrame
             >
               <BorrowLimits />

@@ -66,7 +66,8 @@ export function SectionTracker({
   }, [inView, sectionId, sectionName]);
 
   return (
-    <div ref={ref} id={sectionId} className='scroll-mt-20'>
+    // Without this margin, the header would cover the heading on small screens
+    <div ref={ref} id={sectionId} className='scroll-mt-10 lg:scroll-mt-0'>
       {children}
     </div>
   );

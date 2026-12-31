@@ -58,7 +58,7 @@ export function epochStart(nowMs: number) {
  * Reads figures, which can arrive as strings. Null if any of them is missing,
  * malformed or negative.
  */
-function readFigures<Key extends string>(row: unknown, ...keys: Key[]) {
+export function readFigures<Key extends string>(row: unknown, ...keys: Key[]) {
   const figures = {} as Record<Key, number>;
   for (const key of keys) {
     const value = (row as Record<string, unknown> | null | undefined)?.[key];
@@ -249,17 +249,18 @@ export function nextShown(
   nowMs: number,
 ): ShownRevenue {
   const total = revenueAt(revenue, nowMs);
+  const limit = total * 1.01;
+  if (last.amount > limit) return { amount: total, at: nowMs };
+
   // The pace may be new, and says nothing about the time before its answer
   const start = Math.max(last.at / 1000, revenue.updatedAt);
   const elapsed = Math.max(0, nowMs / 1000 - start);
-  const limit = total * 1.01;
   // Not past the limit after a long pause, or it would drop the next time
   const slowed = Math.min(
     last.amount + (revenue.perSecond * elapsed) / 2,
     limit,
   );
-  const isAhead = last.amount > total && last.amount <= limit;
-  return { amount: isAhead ? slowed : total, at: nowMs };
+  return { amount: Math.max(total, slowed), at: nowMs };
 }
 
 export async function fetchRevenue(): Promise<LiveRevenue> {

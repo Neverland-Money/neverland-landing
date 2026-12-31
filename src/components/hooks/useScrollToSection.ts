@@ -12,7 +12,11 @@ export function useScrollToSection() {
     event.preventDefault();
     const section = document.getElementById(sectionId);
     if (!section) return;
-    // Past its scroll margin, so the section fills the screen
-    scrollPage(window.scrollY + section.getBoundingClientRect().top);
+    const { top } = section.getBoundingClientRect();
+    const margin = Number.parseFloat(getComputedStyle(section).scrollMarginTop);
+    scrollPage(window.scrollY + top - margin);
+    // As after a jump by the browser itself, Tab goes on from there
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
   };
 }

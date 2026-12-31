@@ -50,26 +50,28 @@ it('meets every character once before the first one returns', () => {
 });
 
 it.each([
-  ['shows the number of repayments', 1234, '1,234 repayments so far'],
-  ['hides the line without a number', undefined, null],
-  ['hides the line at zero', 0, null],
-])('%s', (_name, totalSelfRepayCount, line) => {
+  ['shows the number of repayments', 1234, false, true],
+  ['keeps it blurred while it loads', 1234, true, false],
+  ['keeps it blurred without a number', undefined, false, false],
+  ['keeps it blurred at zero', 0, false, false],
+])('%s', (_name, totalSelfRepayCount, loading, isShown) => {
   render(
     <UserbaseContext
       value={{
         data: { ...SAMPLE_STATS, totalSelfRepayCount },
         revenue: null,
         tideEnds: null,
-        loading: false,
+        loading,
         error: null,
       }}
     >
       <FeaturesSection />
     </UserbaseContext>,
   );
-  expect(screen.queryByText(/repayments so far/)?.textContent ?? null).toBe(
-    line,
-  );
+  const line = screen.getByText(/repayments so far/);
+  const hidden = line.querySelector('[aria-hidden="true"]');
+  expect(hidden === null).toBe(isShown);
+  expect(line.textContent?.includes('1,234 repayments so far')).toBe(isShown);
 });
 
 it('moves through the steps until someone picks one', () => {

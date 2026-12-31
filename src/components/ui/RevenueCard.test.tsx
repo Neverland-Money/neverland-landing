@@ -37,6 +37,15 @@ it('shows a blurred placeholder, and no number, without a figure', () => {
   expect(spoken()).not.toMatch(/\d/);
 });
 
+it.each([0, -5, Number.NaN, Number.NEGATIVE_INFINITY])(
+  'keeps a total of %d blurred',
+  (total) => {
+    render(<RevenueCard revenue={revenueNow(total)} />);
+    expect(screen.getByText('$0,000,000.0000')).toBeTruthy();
+    expect(spoken()).not.toMatch(/\d/);
+  },
+);
+
 it('counts up with four decimals while it is in view', async () => {
   render(<RevenueCard revenue={revenueNow(1_234_567, 1000)} />);
   expect(shown()).toMatch(/^\$\d,\d{3},\d{3}\.\d{4}$/);

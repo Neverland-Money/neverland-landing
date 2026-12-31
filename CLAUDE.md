@@ -51,7 +51,7 @@ Rules for displaying a figure:
 
 **Moving water and pixie dust.** `Sea` redraws the sea of the hero's picture in WebGL: its waves roll by themselves and mirror the sky, and the pointer stirs them (`src/lib/ripples.ts` simulates that). It must line up with `background.webp`, which stays in sight under reduced motion and without a graphics card. `PixieDust`, in the root layout, trails the mouse as in the app. `NeverlandStars` are the logo's two stars, which light up when the mouse comes near; `StarrySky` keeps its own stars away from them. Keep such effects light: they rest when nothing moves or shows, and take no memory before they are needed.
 
-**Next full moon.** The leaderboard countdown runs to the end of the current Tide, which `UserbaseContext` reads from the indexer every hour, in `pnpm dev` too (`src/lib/tides.ts`). When the indexer fails or no Tide is scheduled, it counts to the next date in `src/lib/fullMoon.ts`, which lists full moons through December 2027 and estimates later ones. Add the next year's dates before then.
+**Next full moon.** The leaderboard countdown runs to the end of the current Tide, which `UserbaseContext` reads from the indexer every hour, in `pnpm dev` too (`src/lib/tides.ts`). When a refresh fails, it keeps the Tides it knows. Without one that is still to end, it counts to the next date in `src/lib/fullMoon.ts`, which lists full moons through December 2027 and estimates later ones. Add the next year's dates before then.
 
 **Styling.** Tailwind v4: the theme is the `@theme inline` block in `src/app/globals.css`. Fonts are declared with `next/font` in `src/app/fonts.ts`, which the layout and Storybook share, and mapped to utilities in `@theme`; a new font needs both.
 

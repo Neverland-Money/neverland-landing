@@ -1,6 +1,7 @@
 'use client';
 
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { useInView } from 'react-intersection-observer';
 
 import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import {
@@ -346,18 +347,27 @@ export function Sea({
 }: {
   picture: RefObject<HTMLImageElement | null>;
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const canvas = useRef<HTMLCanvasElement | null>(null);
   const isStill = useReducedMotion();
+  // Who opens the page further down needs no sea in the graphics card yet
+  const { ref: seenRef, inView: isSeen } = useInView({ triggerOnce: true });
+  const ref = useCallback(
+    (node: HTMLCanvasElement | null) => {
+      canvas.current = node;
+      seenRef(node);
+    },
+    [seenRef],
+  );
 
   useEffect(() => {
-    if (isStill || !canvas.current || !picture.current) return;
+    if (isStill || !isSeen || !canvas.current || !picture.current) return;
     return letItFlow(canvas.current, picture.current);
-  }, [isStill, picture]);
+  }, [isStill, isSeen, picture]);
 
   if (isStill) return null;
   return (
     <canvas
-      ref={canvas}
+      ref={ref}
       aria-hidden='true'
       className='pointer-events-none absolute bottom-0 left-0 w-full'
       style={{

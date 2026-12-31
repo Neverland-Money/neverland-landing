@@ -11,6 +11,7 @@ import {
   nextShown,
   type ShownRevenue,
 } from '@/lib/liveRevenue';
+import { hasStatValue } from '@/lib/UserbaseContext';
 
 /** Keeps the amount for this tab, so that a reload never shows less. */
 const SHOWN_KEY = 'neverland-revenue:shown';
@@ -144,10 +145,10 @@ export function RevenueCard({ revenue }: { revenue: LiveRevenue | null }) {
         Total Revenue
       </p>
       <p className='font-cinzel mt-3.5 text-[clamp(28px,8.4vw,33px)] leading-none whitespace-nowrap text-white md:text-[clamp(33px,4.4vw,58px)]'>
-        {revenue ? (
+        {revenue && hasStatValue(revenue.total) ? (
           <RevenueTicker revenue={revenue} />
         ) : (
-          <BlurredLoadingText text='$0,000,000.0000' />
+          <BlurredLoadingText isLoading text='$0,000,000.0000' />
         )}
       </p>
       <p className='mt-3 text-base leading-[1.4] text-pretty text-[#ead5ff]'>

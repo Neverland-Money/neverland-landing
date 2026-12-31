@@ -88,6 +88,10 @@ body::-webkit-scrollbar {
     outline: 3px solid #e9c8ff;
     outline-offset: 3px;
   }
+  /* A section that a link leads to, which is nothing to operate */
+  [tabindex='-1']:focus-visible {
+    outline: none;
+  }
 }
 
 /* Text Selection styling */

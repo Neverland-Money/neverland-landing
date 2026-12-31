@@ -126,7 +126,7 @@ export default function InfoGridSection() {
   return (
     <section
       id='about'
-      className='mx-auto w-full max-w-7xl px-5 py-14 md:pt-32.5 md:pb-37.5'
+      className='mx-auto w-full max-w-7xl scroll-mt-10 px-5 py-14 md:pt-32.5 md:pb-37.5 lg:scroll-mt-0'
     >
       <FadeInWhenVisible y={20}>
         <div className='flex items-center justify-center gap-4.5'>
