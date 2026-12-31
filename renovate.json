@@ -1,0 +1,42 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "baseBranchPatterns": ["staging"],
+  "timezone": "Etc/UTC",
+  "schedule": ["* * 1-7 * 5"],
+  "updateNotScheduled": false,
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "7 days",
+  "semanticCommits": "enabled",
+  "labels": ["dependencies"],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["dependencies", "security"]
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * 1-7 * 5"]
+  },
+  "packageRules": [
+    {
+      "description": "Major upgrades wait for approval on the Dependency Dashboard.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "npm minor and patch updates ship as one group.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "minor and patch"
+    },
+    {
+      "description": "GitHub Actions, pinned to commit digests, ship as one group.",
+      "matchManagers": ["github-actions"],
+      "groupName": "actions"
+    }
+  ]
+}
