@@ -32,6 +32,7 @@ function FeatureCard({
 
   return (
     <div
+      data-snow-ledge
       className='relative flex h-62.5 w-93.75 flex-col items-center gap-2 rounded-2xl border border-white/20 px-11.25 py-18.75 backdrop-blur-[6px] transition-all duration-300 hover:border-white/30 lg:size-92.5 lg:py-30.5'
       style={
         {

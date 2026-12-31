@@ -46,3 +46,8 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
+
+/* While snow falls, leave sideways swipes to it: a finger can brush it too */
+body:has([data-snowing]) [data-snow-ledge] {
+  touch-action: pan-y pinch-zoom;
+}

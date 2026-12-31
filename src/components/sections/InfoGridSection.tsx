@@ -32,11 +32,15 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
       transitionSpeed={1500}
     >
       <div
+        data-snow-ledge
         className='relative flex h-60 flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-black bg-cover bg-center bg-no-repeat p-5'
         style={{
           backgroundImage: `url('${backgroundImage}')`,
         }}
       >
+        {/* The ends of the top edge, so the snow on it can tilt along */}
+        <span data-snow-corner className='absolute -top-px -left-px' />
+        <span data-snow-corner className='absolute -top-px -right-px' />
         <div className='relative z-10 flex h-full -scale-x-100 flex-col items-center justify-start gap-2'>
           <h3 className='font-cinzel text-center text-lg leading-[110%] font-normal text-white uppercase'>
             {title}

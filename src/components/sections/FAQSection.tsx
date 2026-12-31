@@ -70,8 +70,8 @@ export default function FAQSection() {
                 Frequently Asked{' '}
                 <span className='relative inline-block'>
                   Questions
-                  <span className='absolute top-[35%] left-[7%] size-4 -translate-1/2 transform md:top-[45%] md:left-[7.5%] md:size-6'>
-                    <StarIcon />
+                  <span className='absolute top-[45%] left-[7%] size-4 -translate-1/2 transform md:left-[7.5%] md:size-6'>
+                    <StarIcon className='size-4 md:size-6' />
                   </span>
                 </span>
               </h2>

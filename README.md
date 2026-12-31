@@ -95,7 +95,7 @@ pnpm install
 pnpm dev
 ```
 
-The development server uses Turbopack at `http://localhost:3000`. No environment variables are required. To read the stats from other endpoints, copy [`.env.example`](./.env.example) to `.env` and set the overrides above. On Windows, use WSL.
+The development server uses Turbopack at `http://localhost:3000`. No environment variables are required. It shows made-up stats and requests nothing; to load live ones, copy [`.env.example`](./.env.example) to `.env` and set either override above. On Windows, use WSL.
 
 ## Development
 

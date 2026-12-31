@@ -8,6 +8,8 @@ import {
   useState,
 } from 'react';
 
+import { getDevelopmentStats } from './sampleStats';
+
 const TVL_ENDPOINT =
   process.env.NEXT_PUBLIC_TVL_ENDPOINT ||
   'https://app.neverland.money/api/neverland/tvl';
@@ -95,6 +97,13 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchData = async () => {
+    const developmentStats = getDevelopmentStats();
+    if (developmentStats) {
+      setData(developmentStats);
+      setLoading(false);
+      return;
+    }
+
     // Settled rather than all: one failing source must only cost its own
     // stats, never drag the figures that did arrive back behind the blur.
     const [tvlResult, statsResult] = await Promise.allSettled([
