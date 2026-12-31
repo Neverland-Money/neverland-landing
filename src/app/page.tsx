@@ -1,12 +1,12 @@
 import Header from '@/components/layout/Header';
-import ContactSection from '@/components/sections/ContactSection';
 import FAQSection from '@/components/sections/FAQSection';
 import FeaturesSection from '@/components/sections/FeaturesSection';
 import HeroSection from '@/components/sections/HeroSection';
 import HowItWorksSection from '@/components/sections/HowItWorksSection';
 import InfoGridSection from '@/components/sections/InfoGridSection';
+import LeaderboardSection from '@/components/sections/LeaderboardSection';
 import LunarCircleSection from '@/components/sections/LunarCircleSection';
-import PartnersSection from '@/components/sections/PartnersSection';
+import ProfilesSection from '@/components/sections/ProfilesSection';
 import SecuritySection from '@/components/sections/SecuritySection';
 import { FloatingEnterAppButton } from '@/components/ui/FloatingEnterAppButton';
 import ScrollToTopButton from '@/components/ui/ScrollToTopButton';
@@ -16,7 +16,7 @@ import { SectionTracker } from '@/utils/sectionTracker';
 
 export default function Home() {
   return (
-    <main>
+    <main className='relative'>
       <Header />
       <SectionTracker sectionId='hero' sectionName='Hero Section'>
         <HeroSection />
@@ -39,11 +39,11 @@ export default function Home() {
       <SectionTracker sectionId='faq' sectionName='FAQ Section'>
         <FAQSection />
       </SectionTracker>
-      <SectionTracker sectionId='partners' sectionName='Partners Section'>
-        <PartnersSection />
+      <SectionTracker sectionId='profiles' sectionName='Profiles Section'>
+        <ProfilesSection />
       </SectionTracker>
-      <SectionTracker sectionId='contact' sectionName='Contact Section'>
-        <ContactSection />
+      <SectionTracker sectionId='leaderboard' sectionName='Leaderboard Section'>
+        <LeaderboardSection />
       </SectionTracker>
       <FloatingEnterAppButton />
       <ScrollToTopButton />

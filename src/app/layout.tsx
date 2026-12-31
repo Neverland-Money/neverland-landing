@@ -11,7 +11,7 @@ import './globals.css';
 
 const title = 'Neverland Money';
 const description =
-  'Neverland is a decentralized lending platform that reimagines DeFi incentives through sustainable veTokenomics, governance rewards, advanced yield strategies, self-repaying loans, and more. Coming soon on Monad!';
+  'Neverland is a decentralized lending platform that reimagines DeFi incentives through sustainable veTokenomics, governance rewards, advanced yield strategies, self-repaying loans, and more.';
 
 export const metadata: Metadata = {
   title,

@@ -166,7 +166,8 @@ export const ComponentBreakdown: Story = {
                 <li>• Explore</li>
                 <li>• Stats</li>
                 <li>• FAQ</li>
-                <li>• Contact</li>
+                <li>• Profiles</li>
+                <li>• Leaderboard</li>
               </ul>
             </div>
           </div>
@@ -212,12 +213,11 @@ export const ComponentBreakdown: Story = {
           </p>
           <ul className='space-y-1 text-sm text-gray-700'>
             <li>
-              • <strong>Desktop and tablet (768px and up):</strong> Desktop menu
-              with logo
+              • <strong>Desktop (1024px and up):</strong> Desktop menu with logo
             </li>
             <li>
-              • <strong>Mobile:</strong> Collapsible menu with mobile-optimized
-              layout
+              • <strong>Tablet and mobile:</strong> Collapsible menu with
+              mobile-optimized layout
             </li>
           </ul>
         </div>

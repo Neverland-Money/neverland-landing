@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { useScrollContext } from '@/components/SmoothScroll';
+import { useScrollToSection } from '@/components/hooks/useScrollToSection';
+import { WinterToggle } from '@/components/ui/WinterToggle';
 import { useWrappedPhase } from '@/lib/wrapped';
 import { EventNames, trackEvent } from '@/utils/analytics';
 import {
@@ -16,7 +17,6 @@ import {
   WRAPPED_URL,
   X_URL,
 } from '@/utils/links';
-import { scrollToEasing } from '@/utils/scrollEasing';
 
 const NAV_ITEMS = [
   { id: 'about', label: 'About' },
@@ -24,7 +24,8 @@ const NAV_ITEMS = [
   { id: 'explore', label: 'Explore' },
   { id: 'stats', label: 'Stats' },
   { id: 'faq', label: 'FAQ' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'profiles', label: 'Profiles' },
+  { id: 'leaderboard', label: 'Leaderboard' },
 ];
 
 type ExternalLink = {
@@ -61,7 +62,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const pathname = usePathname();
   const isMainPage = pathname === '/';
-  const { lenis } = useScrollContext();
+  const scrollToSection = useScrollToSection();
   const hasWrappedLink = useWrappedPhase() === 'answered';
   const externalLinks = hasWrappedLink
     ? [...EXTERNAL_LINKS, WRAPPED_LINK]
@@ -96,33 +97,11 @@ export default function Header() {
     e: React.MouseEvent<HTMLAnchorElement>,
     targetId: string,
   ) => {
-    e.preventDefault();
-    const targetElement = document.getElementById(targetId);
-    if (targetElement) {
-      // Use Lenis for smooth scrolling if available
-      if (lenis) {
-        lenis.scrollTo(targetElement, {
-          // Lenis subtracts scroll-margin-top; add it back so the section fills the screen
-          offset: Number.parseFloat(
-            getComputedStyle(targetElement).scrollMarginTop,
-          ),
-          duration: 1.5, // Smooth transition duration
-          easing: scrollToEasing,
-        });
-      } else {
-        // Fallback to native scrolling
-        targetElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      }
-
-      // Track navigation click
-      trackEvent(EventNames.BUTTON_CLICK, {
-        menu_item: targetId,
-        location: 'header_navigation',
-      });
-    }
+    scrollToSection(e, targetId);
+    trackEvent(EventNames.BUTTON_CLICK, {
+      menu_item: targetId,
+      location: 'header_navigation',
+    });
     // Close mobile menu if open
     if (isMobileMenuOpen) {
       setIsMobileMenuOpen(false);
@@ -175,7 +154,7 @@ export default function Header() {
 
         <div className='mx-auto flex w-full max-w-7xl items-center justify-between'>
           {/* Logo Section - Left */}
-          <Link href='/'>
+          <Link href='/' className='-my-3 py-3'>
             <div className='z-10 flex items-center gap-1'>
               <Image
                 src='/assets/images/header/logo_full.svg'
@@ -190,13 +169,13 @@ export default function Header() {
 
           {/* Center Nav Menu - Desktop */}
           {isMainPage && (
-            <div className='hidden items-center gap-4 md:flex xl:gap-8'>
+            <div className='hidden items-center gap-3.5 lg:flex xl:gap-8'>
               {NAV_ITEMS.map(({ id, label }) => (
                 <Link
                   key={id}
                   href={`#${id}`}
                   onClick={(e) => handleSmoothScroll(e, id)}
-                  className='font-quicksand text-base font-normal text-white transition-colors hover:text-purple-300'
+                  className='font-quicksand -mx-2 -my-2.5 px-2 py-2.5 text-base font-normal text-white transition-colors hover:text-purple-300'
                 >
                   {label}
                 </Link>
@@ -204,72 +183,83 @@ export default function Header() {
             </div>
           )}
 
-          {/* Social Icons - Right (Desktop) */}
           <div
-            className={`hidden items-center md:flex ${hasWrappedLink ? 'gap-1.5 lg:gap-3' : 'gap-3'}`}
+            className={`flex items-center gap-1.5 ${hasWrappedLink ? 'xl:gap-3' : 'md:gap-3'}`}
           >
-            {externalLinks.map(({ label, href, icon, linkName, invert }) => (
-              <Link
-                key={label}
-                href={href}
-                target='_blank'
-                rel='noopener noreferrer'
-                className='flex items-center rounded-full border border-white/20 p-2 transition-colors hover:border-purple-400'
-                onClick={() => {
-                  if (linkName) {
-                    trackEvent(EventNames.EXTERNAL_LINK_CLICK, {
-                      link_name: linkName,
-                      location: 'header_social',
-                      url: href,
-                    });
-                  }
+            {/* Social Icons - Right (Desktop) */}
+            <div
+              className={`hidden ${isMainPage ? 'lg:contents' : 'md:contents'}`}
+            >
+              {externalLinks.map(({ label, href, icon, linkName, invert }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='relative flex items-center rounded-full border border-white/20 p-2 transition-colors after:absolute after:-inset-1 hover:border-purple-400'
+                  onClick={() => {
+                    if (linkName) {
+                      trackEvent(EventNames.EXTERNAL_LINK_CLICK, {
+                        link_name: linkName,
+                        location: 'header_social',
+                        url: href,
+                      });
+                    }
+                  }}
+                >
+                  <Image
+                    loading='eager'
+                    src={`/assets/images/header/${icon}.svg`}
+                    alt={label}
+                    width={0}
+                    height={0}
+                    className={`h-auto w-5 ${invert ? 'invert' : ''}`}
+                  />
+                </Link>
+              ))}
+            </div>
+
+            {/* The home page is the only one with snow */}
+            {isMainPage && <WinterToggle />}
+
+            {/* Mobile Menu Button */}
+            {isMainPage && (
+              <button
+                type='button'
+                className={`-my-1 flex size-11 items-center justify-center rounded-full lg:hidden ${isScrolled ? 'backdrop-blur-sm' : ''}`}
+                onClick={toggleMobileMenu}
+                aria-expanded={isMobileMenuOpen}
+                style={{
+                  transition:
+                    'background-color 0.3s ease, backdrop-filter 0.3s ease',
                 }}
               >
                 <Image
                   loading='eager'
-                  src={`/assets/images/header/${icon}.svg`}
-                  alt={label}
+                  src='/assets/images/header/mobile-menu.svg'
+                  alt='Open Menu'
+                  className={`h-auto w-6 transition-all ${isScrolled ? 'brightness-110' : ''}`}
                   width={0}
                   height={0}
-                  className={`h-auto w-5 ${invert ? 'invert' : ''}`}
                 />
-              </Link>
-            ))}
+              </button>
+            )}
           </div>
-
-          {/* Mobile Menu Button */}
-          {isMainPage && (
-            <button
-              type='button'
-              className={`flex size-10 items-center justify-center rounded-full md:hidden ${isScrolled ? 'backdrop-blur-sm' : ''}`}
-              onClick={toggleMobileMenu}
-              aria-expanded={isMobileMenuOpen}
-              style={{
-                transition:
-                  'background-color 0.3s ease, backdrop-filter 0.3s ease',
-              }}
-            >
-              <Image
-                loading='eager'
-                src='/assets/images/header/mobile-menu.svg'
-                alt='Open Menu'
-                className={`h-auto w-6 transition-all ${isScrolled ? 'brightness-110' : ''}`}
-                width={0}
-                height={0}
-              />
-            </button>
-          )}
         </div>
       </nav>
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className='fixed inset-0 z-60 overflow-y-auto bg-[rgba(5,2,18,0.85)] backdrop-blur-[17px] md:hidden'>
-          <div className='flex size-full flex-col items-start justify-start px-4'>
+        <div className='fixed inset-0 z-60 overflow-y-auto bg-[rgba(5,2,18,0.85)] backdrop-blur-[17px] lg:hidden'>
+          <div className='flex min-h-full flex-col items-start justify-start px-4'>
             {/* Top row with Logo and Close button */}
-            <div className='mb-6 flex h-18 w-full items-center justify-between'>
+            <div className='flex h-18 w-full shrink-0 items-center justify-between'>
               {/* Logo Section - Left */}
-              <Link href='/' onClick={() => setIsMobileMenuOpen(false)}>
+              <Link
+                href='/'
+                className='-my-3 py-3'
+                onClick={() => setIsMobileMenuOpen(false)}
+              >
                 <div className='z-10 flex items-center gap-1'>
                   <Image
                     src='/assets/images/header/logo_full.svg'
@@ -284,7 +274,7 @@ export default function Header() {
               {/* Close button */}
               <button
                 type='button'
-                className='relative right-2'
+                className='flex size-11 items-center justify-center'
                 onClick={toggleMobileMenu}
               >
                 <Image
@@ -299,23 +289,23 @@ export default function Header() {
             </div>
             {/* Mobile Navigation Links */}
             {isMainPage && (
-              <div className='mt-12 flex flex-col gap-5'>
+              <div className='mt-6 flex flex-col gap-2'>
                 {NAV_ITEMS.map(({ id, label }) => (
                   <Link
                     key={id}
                     href={`#${id}`}
                     onClick={(e) => handleSmoothScroll(e, id)}
-                    className='font-cinzel self-stretch text-left text-[56px] leading-[100%] font-normal text-white uppercase hover:text-purple-400'
+                    className='font-cinzel self-stretch py-1.5 text-left text-[32px] leading-[1.1] font-normal text-white uppercase hover:text-purple-400'
                   >
-                    {label.toUpperCase()}
+                    {label}
                   </Link>
                 ))}
               </div>
             )}
 
-            {/* Mobile Social Links - positioned at the bottom and centered */}
+            {/* Mobile Social Links - pushed to the bottom and centered */}
             <div
-              className={`absolute inset-x-0 bottom-12 flex justify-center ${hasWrappedLink ? 'gap-3 px-4' : 'gap-5'}`}
+              className={`mt-auto flex w-full justify-center pt-8 pb-12 ${hasWrappedLink ? 'gap-3' : 'gap-3 min-[400px]:gap-5'}`}
             >
               {externalLinks.map(({ label, href, icon, invert }) => (
                 <Link
@@ -323,7 +313,7 @@ export default function Header() {
                   href={href}
                   target='_blank'
                   rel='noopener noreferrer'
-                  className={`flex aspect-square items-center justify-center rounded-full border-[1.818px] border-[#942ffe] ${hasWrappedLink ? 'max-w-15 flex-1' : 'size-15 shrink-0'}`}
+                  className='flex aspect-square max-w-15 flex-1 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
                 >
                   <Image
                     loading='eager'
