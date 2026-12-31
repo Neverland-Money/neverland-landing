@@ -56,7 +56,7 @@ function LogoPreview({ src, alt, title, className = '' }: LogoPreviewProps) {
           alt={alt}
           width={0}
           height={0}
-          className='h-16 w-auto'
+          className='h-16 w-auto object-contain'
           preload
         />
       </div>
@@ -193,7 +193,7 @@ export function LogoAssets() {
                     alt='Logo'
                     width={0}
                     height={0}
-                    className='w-auto lg:h-125'
+                    className='w-auto object-contain lg:h-125'
                     preload
                   />
                 </div>

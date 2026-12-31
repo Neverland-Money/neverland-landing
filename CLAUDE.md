@@ -37,7 +37,7 @@ CI runs lint, type check and build. It does not run tests.
 
 **Root layout.** `layout.tsx` nests `UserbaseProvider` and `SmoothScroll`. `SmoothScroll` owns the Lenis instance (`useScrollContext`) and draws the custom scrollbar, while `globals.css` hides the native one. Scroll programmatically through Lenis.
 
-**Protocol stats.** `src/lib/UserbaseContext.tsx` fetches two public sources in the browser: total deposits from the app API, and revenue, users and transactions from the indexer's GraphQL (`NEXT_PUBLIC_TVL_ENDPOINT` and `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` override the production defaults). `TvlContext.tsx` holds only the `formatTvl` helper.
+**Protocol stats.** `src/lib/UserbaseContext.tsx` fetches two public sources in the browser: total deposits from the app API, and revenue, users and transactions from the indexer's GraphQL (`NEXT_PUBLIC_TVL_ENDPOINT` and `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` override the production defaults). `pnpm dev` shows the made-up figures in `sampleStats.ts` instead, unless one of those variables is set. `TvlContext.tsx` holds only the `formatTvl` helper.
 
 Rules for displaying a figure:
 

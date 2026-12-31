@@ -10,7 +10,8 @@ export const StarIcon = ({
     alt=''
     width={width}
     height={height}
-    className={`${height === 26 ? 'h-6' : ''} ${width === 26 ? 'w-6' : ''}`}
+    // A box narrower than the star would otherwise squash it.
+    className={`max-w-none ${height === 26 ? 'h-6' : ''} ${width === 26 ? 'w-6' : ''}`}
     {...props}
   />
 );
