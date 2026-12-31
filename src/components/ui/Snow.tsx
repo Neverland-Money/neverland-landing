@@ -10,6 +10,7 @@ import {
   type SnowPile,
   settleSnow,
   surfaceAt,
+  toPile,
 } from '@/lib/snowPile';
 import { useWrappedPhase } from '@/lib/wrapped';
 
@@ -86,11 +87,14 @@ function letItSnow(canvas: HTMLCanvasElement) {
 
   const resize = () => {
     const ratio = Math.min(devicePixelRatio || 1, 2);
+    const isSameWidth = width === innerWidth;
     width = innerWidth;
     height = innerHeight;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    // A phone's address bar only changes the height, so the flakes stay put
+    if (isSameWidth) return;
     const count = Math.round(Math.min(80, Math.max(28, width / 18)));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * width,
@@ -156,9 +160,14 @@ function letItSnow(canvas: HTMLCanvasElement) {
     ledge.rect = new DOMRect(left.left, left.top, across, box.height);
   };
 
+  const onPile = ({ pile, rect }: Ledge, pixels: number) =>
+    toPile(pile, pixels, rect.width);
+
   /** Where the snow's surface is on the screen, along pixels from the left */
-  const surfaceOn = ({ pile, rect, slope }: Ledge, along: number) =>
-    rect.top + slope * along + surfaceAt(pile, along);
+  const surfaceOn = (ledge: Ledge, along: number) =>
+    ledge.rect.top +
+    ledge.slope * along +
+    surfaceAt(ledge.pile, onPile(ledge, along));
 
   const isShown = ({ element, rect }: Ledge) =>
     rect.bottom > 0 &&
@@ -205,7 +214,11 @@ function letItSnow(canvas: HTMLCanvasElement) {
     const along = Math.random() * ledge.rect.width;
     const x = ledge.rect.left + along;
     const y = surfaceOn(ledge, along);
-    const area = brushSnow(ledge.pile, along, between(8, 18));
+    const area = brushSnow(
+      ledge.pile,
+      onPile(ledge, along),
+      onPile(ledge, between(8, 18)),
+    );
     if (area < 4) return;
     const vx = ledge.slope * 1500 + between(-25, 25);
     puff(x, y, 2, vx);
@@ -219,7 +232,7 @@ function letItSnow(canvas: HTMLCanvasElement) {
   /** Brushes one point of the pointer's path; true when it touched snow. */
   const brush = (x: number, y: number, dx: number, dy: number, vx: number) => {
     for (const ledge of ledges) {
-      const { pile, rect } = ledge;
+      const { rect } = ledge;
       const along = x - rect.left;
       if (along < -REACH || along > rect.width + REACH || !isShown(ledge)) {
         continue;
@@ -228,7 +241,11 @@ function letItSnow(canvas: HTMLCanvasElement) {
       if (above < -REACH || above > 22) continue;
       if (!ledge.inFront && isCovered(x, y)) continue;
 
-      const area = brushSnow(pile, along, REACH);
+      const area = brushSnow(
+        ledge.pile,
+        onPile(ledge, along),
+        onPile(ledge, REACH),
+      );
       const isRolling = roll !== null && roll.from === ledge;
       if (area < 1 && !isRolling) continue;
 
@@ -266,6 +283,7 @@ function letItSnow(canvas: HTMLCanvasElement) {
   };
 
   const onPointerMove = (event: PointerEvent) => {
+    if (!event.isPrimary) return; // Only the first finger brushes
     const { clientX: x, clientY: y, timeStamp: time } = event;
     const last = pointer;
     pointer = { x, y, time };
@@ -284,12 +302,25 @@ function letItSnow(canvas: HTMLCanvasElement) {
     if (!touched) drop();
   };
 
-  const land = (x: number, y: number, fall: number) =>
+  /** A new touch starts its own stroke, wherever the last one ended. */
+  const onPointerDown = (event: PointerEvent) => {
+    if (!event.isPrimary) return;
+    pointer = null;
+    drop();
+  };
+
+  /** The ledge that something falling lands on, if the visitor can see it */
+  const land = (x: number, y: number, fall: number, from?: Ledge) =>
     ledges.find((ledge) => {
       const { rect } = ledge;
-      if (x < rect.left || x > rect.right) return false;
+      if (ledge === from || x < rect.left || x > rect.right) return false;
       const surface = surfaceOn(ledge, x - rect.left);
-      return y >= surface && y - fall <= surface + 2;
+      return (
+        y >= surface &&
+        y - fall <= surface + 2 &&
+        isShown(ledge) &&
+        (ledge.inFront || !isCovered(x, y))
+      );
     });
 
   const move = (seconds: number, scrolled: number, now: number) => {
@@ -299,8 +330,12 @@ function letItSnow(canvas: HTMLCanvasElement) {
       flake.x += Math.sin(flake.sway) * flake.r * 6 * seconds;
       flake.y += fall - scrolled * flake.r * 0.2;
       const ledge = land(flake.x, flake.y, fall);
-      if (ledge && isShown(ledge)) {
-        addSnow(ledge.pile, flake.x - ledge.rect.left, flake.r * 9);
+      if (ledge) {
+        addSnow(
+          ledge.pile,
+          onPile(ledge, flake.x - ledge.rect.left),
+          flake.r * 9,
+        );
         flake.y = -5;
         flake.x = Math.random() * width;
       } else if (flake.y > height + 5 || flake.y < -30) {
@@ -338,16 +373,20 @@ function letItSnow(canvas: HTMLCanvasElement) {
     powder = powder.filter(({ life }) => life > 0);
 
     if (roll && now - roll.movedAt > REST) drop();
-    if (roll) roll.y -= scrolled;
+    if (roll && !roll.from.inFront) roll.y -= scrolled;
     balls = balls.filter((ball) => {
       ball.vy += GRAVITY * seconds;
       const fall = ball.vy * seconds;
       ball.x += ball.vx * seconds;
       ball.y += fall - scrolled;
       ball.turn += (ball.vx / ball.r) * seconds;
-      const ledge = fall > 0 && land(ball.x, ball.y + ball.r, fall);
-      if (ledge && ledge !== ball.from && isShown(ledge)) {
-        addSnow(ledge.pile, ball.x - ledge.rect.left, ball.r * ball.r);
+      const ledge = fall > 0 && land(ball.x, ball.y + ball.r, fall, ball.from);
+      if (ledge) {
+        addSnow(
+          ledge.pile,
+          onPile(ledge, ball.x - ledge.rect.left),
+          ball.r * ball.r,
+        );
         burst(ball);
         return false;
       }
@@ -487,13 +526,17 @@ function letItSnow(canvas: HTMLCanvasElement) {
     draw();
   };
 
+  canvas.dataset.snowing = '';
   resize();
   window.addEventListener('resize', resize);
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   frame = requestAnimationFrame(tick);
   return () => {
+    delete canvas.dataset.snowing;
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', resize);
+    window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
     context.clearRect(0, 0, width, height);
   };

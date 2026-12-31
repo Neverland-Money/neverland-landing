@@ -10,8 +10,10 @@ export const SAMPLE_STATS = {
  * What `pnpm dev` shows, so the real figures stay off screen while working on
  * the page. Null in a production build, or once either endpoint is set.
  */
-export function getDevelopmentStats() {
-  return process.env.NODE_ENV === 'development' &&
+export function getDevelopmentStats(mode = process.env.NODE_ENV) {
+  // Spelled out, so that a production build leaves the figures out altogether
+  if (process.env.NODE_ENV === 'production') return null;
+  return mode === 'development' &&
     !process.env.NEXT_PUBLIC_TVL_ENDPOINT &&
     !process.env.NEXT_PUBLIC_ENVIO_GRAPHQL_URL
     ? SAMPLE_STATS

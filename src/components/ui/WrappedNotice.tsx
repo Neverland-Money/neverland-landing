@@ -21,10 +21,11 @@ export function WrappedNotice() {
   if (phase !== 'card') return null;
 
   return (
+    // On a wide window too short for the header and the card, it waits for more room
     <aside
       aria-labelledby='wrapped-notice-title'
       data-snow-ledge
-      className='group fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] left-3 z-40 ml-auto max-w-120 rounded-3xl bg-linear-to-b from-[#370f64] to-[#2a0b51] py-4.5 pr-4.5 pl-38 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_28px_64px_-18px_rgba(4,0,16,0.95)] transition duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none max-[359px]:pl-30.5 md:right-6 md:bottom-6 md:left-auto md:min-h-53 md:w-120 md:rounded-[28px] md:py-6 md:pr-6 md:pl-54 starting:translate-y-7 starting:opacity-0 max-md:[@media(max-height:340px)]:px-4.5 max-md:[@media(max-height:340px)]:py-3.5'
+      className='group fixed right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] left-3 z-40 ml-auto max-w-120 rounded-3xl bg-linear-to-b from-[#370f64] to-[#2a0b51] py-4.5 pr-4.5 pl-38 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_28px_64px_-18px_rgba(4,0,16,0.95)] transition duration-800 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none max-[359px]:pl-30.5 md:right-6 md:bottom-6 md:left-auto md:min-h-53 md:w-120 md:rounded-[28px] md:py-6 md:pr-6 md:pl-54 starting:translate-y-7 starting:opacity-0 md:[@media(max-height:305px)]:hidden max-md:[@media(max-height:340px)]:px-4.5 max-md:[@media(max-height:340px)]:py-3.5 md:[@media(max-height:340px)]:min-h-0 md:[@media(max-height:340px)]:py-3.5'
     >
       {/* Zoomed in this far, the text needs the room more than the art does */}
       <div

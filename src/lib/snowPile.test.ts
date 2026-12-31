@@ -8,6 +8,7 @@ import {
   type SnowPile,
   settleSnow,
   surfaceAt,
+  toPile,
 } from './snowPile';
 
 const total = (pile: SnowPile) =>
@@ -59,4 +60,15 @@ it('softens the steep sides of a gap without losing snow', () => {
 
   expect(total(pile)).toBeCloseTo(before.total, 2);
   expect(steepest(pile)).toBeLessThan(1.8);
+});
+
+it('finds the same snow when its element is shown narrower or wider', () => {
+  const pile = createSnowPile(240, 28);
+  expect(toPile(pile, 114, 228)).toBeCloseTo(120);
+  expect(toPile(pile, 126, 252)).toBeCloseTo(120);
+  expect(toPile(pile, 120, 240)).toBe(120);
+  // A brush that reaches 15 pixels on screen reaches further into the pile
+  expect(toPile(pile, 15, 228)).toBeCloseTo(15.789, 3);
+  // Nothing to scale by while the element has no width
+  expect(toPile(pile, 15, 0)).toBe(15);
 });

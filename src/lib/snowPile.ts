@@ -41,6 +41,13 @@ export function createSnowPile(width: number, radius: number): SnowPile {
   return pile;
 }
 
+/**
+ * Turns pixels on screen into the pile's own, which keep its element's plain
+ * width while the element is shown narrower or wider, as when it tilts.
+ */
+export const toPile = (pile: SnowPile, pixels: number, shownWidth: number) =>
+  pixels * (pile.width / (shownWidth || pile.width));
+
 const columnAt = (pile: SnowPile, x: number) =>
   Math.min(
     pile.depth.length - 1,
