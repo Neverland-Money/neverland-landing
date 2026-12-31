@@ -4,6 +4,12 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
+  // Stop `next dev` from writing AGENTS.md into the repository
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
+
   // Image optimization configuration
   images: {
     remotePatterns: [

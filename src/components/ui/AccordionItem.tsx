@@ -1,9 +1,9 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import React from 'react';
 
-import { trackEvent, EventNames } from '@/utils/analytics';
+import { EventNames, trackEvent } from '@/utils/analytics';
 
 export interface FAQItem {
   id: number;
@@ -18,7 +18,7 @@ const StarIcon = ({ isOpen }: { isOpen: boolean }) => (
     viewBox='0 0 34 34'
     fill='none'
     xmlns='http://www.w3.org/2000/svg'
-    className='h-[25px] w-[25px] flex-shrink-0 md:h-[34px] md:w-[34px]'
+    className='h-6.25 w-6.25 shrink-0 md:h-8.5 md:w-8.5'
     animate={{ rotate: isOpen ? 45 : 0 }}
     transition={{ duration: 0.3, ease: 'easeInOut' }}
   >
@@ -161,7 +161,7 @@ export default function AccordionItem({
         aria-expanded={isOpen}
         aria-controls={`faq-answer-${item.id}`}
       >
-        <div className='font-cinzel flex-shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
+        <div className='font-cinzel shrink-0 text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
           {item.id}
         </div>
         <h3 className='font-cinzel flex-1 text-center text-lg leading-[110%] font-normal text-white uppercase md:text-xl'>
@@ -182,7 +182,7 @@ export default function AccordionItem({
           >
             <div className='px-4 pb-4 md:px-8 md:pb-6'>
               <div className='flex items-center justify-center'>
-                <div className='font-quicksand max-w-[364px] text-sm leading-[140%] whitespace-pre-line text-white md:max-w-[600px] md:text-base'>
+                <div className='font-quicksand max-w-91 text-sm leading-[140%] whitespace-pre-line text-white md:max-w-150 md:text-base'>
                   {parseMarkdown(item.answer)}
                 </div>
               </div>

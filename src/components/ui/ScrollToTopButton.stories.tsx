@@ -8,9 +8,6 @@ const meta = {
   component: ScrollToTopButton,
   parameters: {
     layout: 'fullscreen',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ScrollToTopButton>;
@@ -33,7 +30,7 @@ const ScrollableDecorator = (Story: React.ComponentType) => {
   }, []);
 
   return (
-    <div className='bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+    <div className='bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
       {/* First section to create scrollable height */}
       <div className='flex h-screen items-center justify-center'>
         <div className='text-center text-white'>
@@ -95,7 +92,7 @@ export const WithScrollSimulation = () => {
   }, []);
 
   return (
-    <div className='bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+    <div className='bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
       <div className='flex h-screen items-center justify-center p-4'>
         <div className='rounded-lg border border-white/10 bg-black/30 p-8 text-center text-white backdrop-blur-sm'>
           <h2 className='mb-4 text-2xl font-bold'>Interactive Demo</h2>

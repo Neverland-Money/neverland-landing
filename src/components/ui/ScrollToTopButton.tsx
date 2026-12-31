@@ -1,10 +1,10 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 import { useScrollContext } from '@/components/SmoothScroll';
-import { trackEvent, EventNames } from '@/utils/analytics';
+import { EventNames, trackEvent } from '@/utils/analytics';
 
 export default function ScrollToTopButton() {
   const [showScrollButton, setShowScrollButton] = useState(false);

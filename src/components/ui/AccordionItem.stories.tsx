@@ -8,9 +8,6 @@ const meta: Meta<typeof AccordionItem> = {
   component: AccordionItem,
   parameters: {
     layout: 'centered',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -92,7 +89,7 @@ export const AccordionGroup = () => {
   };
 
   return (
-    <div className='w-[600px] space-y-4 p-8'>
+    <div className='w-150 space-y-4 p-8'>
       {exampleFAQs.map((faq) => (
         <AccordionItem
           key={faq.id}

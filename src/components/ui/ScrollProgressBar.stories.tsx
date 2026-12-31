@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ScrollProgressBar } from './ScrollProgressBar';
 

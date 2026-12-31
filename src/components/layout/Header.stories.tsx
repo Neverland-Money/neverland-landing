@@ -96,11 +96,6 @@ export const WithBackground: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
   decorators: [
     (Story) => (
       <MockProviders>
@@ -108,14 +103,10 @@ export const MobileView: Story = {
       </MockProviders>
     ),
   ],
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
   decorators: [
     (Story) => (
       <MockProviders>
@@ -123,6 +114,7 @@ export const TabletView: Story = {
       </MockProviders>
     ),
   ],
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const ComponentBreakdown: Story = {

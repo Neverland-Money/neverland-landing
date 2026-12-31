@@ -2,12 +2,12 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import React from 'react';
 
 import HeroSection from './HeroSection';
+import { withStats } from './withStats';
 
 // Ensure fonts are loaded properly for Storybook
 const withFonts = (Story: React.ComponentType) => {
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link
         rel='stylesheet'
         href='https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400;1,700;1,900&display=swap'
@@ -24,11 +24,8 @@ const meta: Meta<typeof HeroSection> = {
   component: HeroSection,
   parameters: {
     layout: 'fullscreen',
-    backgrounds: {
-      default: 'dark',
-    },
   },
-  decorators: [withFonts],
+  decorators: [withFonts, withStats],
   tags: ['autodocs'],
 };
 
@@ -38,25 +35,13 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile',
-    },
-  },
+  globals: { viewport: { value: 'mobile' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const DesktopView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'desktop',
-    },
-  },
+  globals: { viewport: { value: 'desktop' } },
 };

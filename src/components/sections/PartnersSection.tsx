@@ -1,11 +1,11 @@
 'use client';
 
 import {
-  animate,
   AnimationPlaybackControls,
+  animate,
   motion,
   useMotionValue,
-} from 'framer-motion';
+} from 'motion/react';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
@@ -226,11 +226,11 @@ export default function PartnersSection() {
   };
 
   return (
-    <section id='partners' className='w-full py-[100px]'>
-      <div className='mx-auto flex max-w-[1540px] flex-col items-center gap-4 px-[50px] md:gap-24'>
+    <section id='partners' className='w-full py-25'>
+      <div className='mx-auto flex max-w-[1540px] flex-col items-center gap-4 px-12.5 md:gap-24'>
         {/* Header Section */}
         <FadeInWhenVisible delay={0} y={20}>
-          <div className='flex w-full max-w-[641px] flex-col items-center gap-3'>
+          <div className='flex w-full max-w-160.25 flex-col items-center gap-3'>
             <h2 className='font-cinzel text-center text-[44px] leading-[110%] font-normal text-white uppercase'>
               <span className='relative inline-block'>
                 O
@@ -240,7 +240,7 @@ export default function PartnersSection() {
               </span>
               ur Foundations
             </h2>
-            <p className='font-quicksand w-full max-w-[493px] text-center text-lg leading-[140%] font-normal text-white'>
+            <p className='font-quicksand w-full max-w-123.25 text-center text-lg leading-[140%] font-normal text-white'>
               We’re building Neverland on the shoulders of giants.
             </p>
           </div>
@@ -249,7 +249,7 @@ export default function PartnersSection() {
         {/* Partners Grid */}
         <div className='relative w-full overflow-hidden'>
           <motion.div
-            className='flex min-h-[300px] items-center gap-20 md:gap-5'
+            className='flex min-h-75 items-center gap-20 md:gap-5'
             style={{ width: 'fit-content', x }}
             onMouseEnter={handleInteractionStart}
             onMouseLeave={handleInteractionEnd}
@@ -312,9 +312,9 @@ export default function PartnersSection() {
             ))}
           </motion.div>
           {/* Left gradient fade */}
-          <div className='pointer-events-none absolute top-0 left-0 z-10 h-full w-32 bg-gradient-to-r from-[#040211] to-transparent md:w-96' />
+          <div className='pointer-events-none absolute top-0 left-0 z-10 h-full w-32 bg-linear-to-r from-[#040211] to-transparent md:w-96' />
           {/* Right gradient fade */}
-          <div className='pointer-events-none absolute top-0 right-0 z-10 h-full w-32 bg-gradient-to-l from-[#040211] to-transparent md:w-96' />
+          <div className='pointer-events-none absolute top-0 right-0 z-10 h-full w-32 bg-linear-to-l from-[#040211] to-transparent md:w-96' />
         </div>
       </div>
     </section>

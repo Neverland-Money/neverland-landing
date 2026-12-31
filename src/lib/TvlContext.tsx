@@ -2,11 +2,11 @@
 
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
-  useState,
-  type ReactNode,
   useRef,
+  useState,
 } from 'react';
 
 const TVL_ENDPOINT =
@@ -70,9 +70,9 @@ export function TvlProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch once, on mount
   useEffect(() => {
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
 import LunarCircleSection from './LunarCircleSection';
+import { withStats } from './withStats';
 
 const meta: Meta<typeof LunarCircleSection> = {
   title: 'Sections/LunarCircleSection',
@@ -8,6 +9,7 @@ const meta: Meta<typeof LunarCircleSection> = {
   parameters: {
     layout: 'fullscreen',
   },
+  decorators: [withStats],
   tags: ['autodocs'],
 };
 
@@ -41,27 +43,15 @@ export const InContainer: Story = {
 };
 
 export const MobileView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const TabletView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'tablet',
-    },
-  },
+  globals: { viewport: { value: 'tablet' } },
 };
 
 export const DesktopView: Story = {
-  parameters: {
-    viewport: {
-      defaultViewport: 'desktop',
-    },
-  },
+  globals: { viewport: { value: 'desktop' } },
 };
 
 export const FullHeightDemo: Story = {

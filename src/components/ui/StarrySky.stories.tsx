@@ -8,9 +8,6 @@ const meta: Meta<StarrySkyProps> = {
   component: StarrySky,
   parameters: {
     layout: 'fullscreen',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -37,7 +34,7 @@ const meta: Meta<StarrySkyProps> = {
   },
   decorators: [
     (Story: ComponentType) => (
-      <div className='relative h-screen w-full bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+      <div className='relative h-screen w-full bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
         <Story />
         <div className='relative z-10 flex h-full items-center justify-center text-white'>
           <div className='text-center'>
@@ -100,7 +97,7 @@ export const FullPageStars: Story = {
   },
   decorators: [
     (Story: ComponentType) => (
-      <div className='relative min-h-[200vh] w-full bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+      <div className='relative min-h-[200vh] w-full bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
         <Story />
         <div className='relative z-10 space-y-96 p-8 text-white'>
           <div className='pt-32 text-center'>
@@ -136,7 +133,7 @@ export const LayeredExample: Story = {
   },
   decorators: [
     (Story: ComponentType) => (
-      <div className='relative h-screen w-full bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950'>
+      <div className='relative h-screen w-full bg-linear-to-b from-purple-950 via-purple-900 to-indigo-950'>
         <Story />
         <div className='pointer-events-none absolute inset-0 z-5 flex items-center justify-center'>
           <div className='rounded-lg border border-white/10 bg-black/20 p-8 text-center text-white backdrop-blur-sm'>

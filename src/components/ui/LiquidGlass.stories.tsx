@@ -8,15 +8,14 @@ const meta: Meta<typeof LiquidGlass> = {
   parameters: {
     layout: 'centered',
     backgrounds: {
-      default: 'dark',
-      values: [
-        { name: 'dark', value: '#1a1a2e' },
-        { name: 'purple', value: '#16213e' },
-        {
+      options: {
+        dark: { name: 'dark', value: '#1a1a2e' },
+        purple: { name: 'purple', value: '#16213e' },
+        gradient: {
           name: 'gradient',
           value: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
         },
-      ],
+      },
     },
   },
   tags: ['autodocs'],

@@ -8,11 +8,10 @@ const meta: Meta<typeof StatsCard> = {
   parameters: {
     layout: 'centered',
     backgrounds: {
-      default: 'dark',
-      values: [
-        { name: 'dark', value: '#1a1a2e' },
-        { name: 'purple', value: '#16213e' },
-      ],
+      options: {
+        dark: { name: 'dark', value: '#1a1a2e' },
+        purple: { name: 'purple', value: '#16213e' },
+      },
     },
   },
   tags: ['autodocs'],

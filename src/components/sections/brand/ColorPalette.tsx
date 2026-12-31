@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, Check } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
 export function ColorPalette() {
@@ -37,7 +37,9 @@ export function ColorPalette() {
 
   const useCopyToClipboard = ({
     copiedDuration = 1000,
-  }: { copiedDuration?: number } = {}) => {
+  }: {
+    copiedDuration?: number;
+  } = {}) => {
     const [isCopied, setIsCopied] = useState(false);
 
     const copyToClipboard = (value: string) => {

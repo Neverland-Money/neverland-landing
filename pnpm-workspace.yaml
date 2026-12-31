@@ -1,19 +1,9 @@
-packages:
-  - '.'
+# Matches minimumReleaseAge in renovate.json: 7 days, in minutes.
+minimumReleaseAge: 10080
 
 allowBuilds:
   '@tailwindcss/oxide': true
   '@vercel/speed-insights': true
   esbuild: true
-  protobufjs: true
   sharp: true
   unrs-resolver: true
-
-onlyBuiltDependencies:
-  - '@tailwindcss/oxide'
-  - '@vercel/speed-insights'
-  - core-js-pure
-  - esbuild
-  - protobufjs
-  - sharp
-  - unrs-resolver

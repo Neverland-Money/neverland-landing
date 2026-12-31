@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -41,7 +41,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
 
   return (
     <div
-      className='relative h-[120px] w-[120px] flex-shrink-0 md:h-60 md:w-60'
+      className='relative h-30 w-30 shrink-0 md:h-60 md:w-60'
       onMouseEnter={handleInteractionStart}
       onMouseLeave={handleInteractionEnd}
       onTouchStart={handleInteractionStart}
@@ -59,7 +59,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
       >
         {/* Top line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -69,7 +69,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Top-right line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -79,7 +79,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Right line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -89,7 +89,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom-right line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -99,7 +99,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -109,7 +109,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom-left line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -119,7 +119,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Left line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -129,7 +129,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Top-left line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -139,7 +139,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom-left diagonal line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -149,7 +149,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom vertical line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -159,7 +159,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Bottom-right diagonal line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -169,7 +169,7 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
         />
         {/* Top-right diagonal line */}
         <div
-          className='absolute h-40 w-0.5 bg-gradient-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
+          className='absolute h-40 w-0.5 bg-linear-to-b from-[#050212] via-[#6f0ec9] to-[#050212] md:h-40 md:w-0.5'
           style={{
             left: '50%',
             top: '0',
@@ -181,11 +181,8 @@ export default function PartnerCard({ icon, name, href }: PartnerCardProps) {
 
       {/* Central Circle */}
       <Link href={href || '#'} target='_blank' rel='noopener noreferrer'>
-        <div className='absolute top-1/2 left-1/2 flex h-[120px] w-[120px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#530ee3] bg-black shadow-[0px_0px_16px_#7200d6_inset,0px_0px_90px_rgba(114,0,214,0.50)] md:h-[160px] md:w-[160px]'>
-          <div
-            className='flex h-10 w-10 items-center justify-center md:h-16 md:w-16'
-            aria-label={name}
-          >
+        <div className='absolute top-1/2 left-1/2 flex h-30 w-30 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#530ee3] bg-black shadow-[0px_0px_16px_#7200d6_inset,0px_0px_90px_rgba(114,0,214,0.50)] md:h-40 md:w-40'>
+          <div className='flex h-10 w-10 items-center justify-center md:h-16 md:w-16'>
             {icon}
           </div>
 

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 
-import { trackEvent, EventNames } from './analytics';
+import { EventNames, trackEvent } from './analytics';
 
 // Minimum time in milliseconds to consider a section as "viewed"
 const MIN_VIEW_TIME = 2000; // 2 seconds

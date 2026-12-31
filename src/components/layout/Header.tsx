@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useScrollContext } from '@/components/SmoothScroll';
-import { trackEvent, EventNames } from '@/utils/analytics';
+import { EventNames, trackEvent } from '@/utils/analytics';
 
 export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,7 +50,8 @@ export default function Header() {
       // Use Lenis for smooth scrolling if available
       if (lenis) {
         lenis.scrollTo(targetElement, {
-          offset: 0, // No offset
+          // Lenis subtracts scroll-margin-top; add it back so the section fills the screen
+          offset: parseFloat(getComputedStyle(targetElement).scrollMarginTop),
           duration: 1.5, // Smooth transition duration
           easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // Same easing as in SmoothScroll
         });
@@ -82,7 +83,7 @@ export default function Header() {
         <div className='liquid-glass-container absolute inset-0 -z-10'></div>
 
         {/* Bottom edge glass effect */}
-        <div className='liquid-glass-edge absolute right-0 -bottom-[2px] left-0 -z-10 h-[2px]'></div>
+        <div className='liquid-glass-edge absolute right-0 -bottom-0.5 left-0 -z-10 h-0.5'></div>
 
         {/* Bottom liquid pooling effect */}
         <div className='liquid-glass-pool absolute right-0 -bottom-2 left-0 -z-10 h-4'></div>
@@ -139,7 +140,7 @@ export default function Header() {
                 alt='Logo'
                 width={0}
                 height={0}
-                className='h-[auto] w-[180px] text-white'
+                className='h-auto w-45 text-white'
                 priority
               />
             </div>
@@ -214,7 +215,7 @@ export default function Header() {
                 alt='X'
                 width={0}
                 height={0}
-                className='h-[auto] w-[20px] text-white'
+                className='h-auto w-5 text-white'
               />
             </Link>
 
@@ -237,7 +238,7 @@ export default function Header() {
                 alt='Discord'
                 width={0}
                 height={0}
-                className='h-[auto] w-[20px] text-white'
+                className='h-auto w-5 text-white'
               />
             </Link>
 
@@ -260,7 +261,7 @@ export default function Header() {
                 alt='Telegram'
                 width={0}
                 height={0}
-                className='h-[auto] w-[20px] text-white'
+                className='h-auto w-5 text-white'
               />
             </Link>
 
@@ -276,7 +277,7 @@ export default function Header() {
                 alt='Medium'
                 width={0}
                 height={0}
-                className='h-[auto] w-[20px] text-white invert'
+                className='h-auto w-5 text-white invert'
               />
             </Link>
 
@@ -292,7 +293,7 @@ export default function Header() {
                 alt='Docs'
                 width={0}
                 height={0}
-                className='h-[auto] w-[20px] text-white invert'
+                className='h-auto w-5 text-white invert'
               />
             </Link>
           </div>
@@ -311,7 +312,7 @@ export default function Header() {
                 loading='eager'
                 src='/assets/images/header/mobile-menu.svg'
                 alt='Open Menu'
-                className={`h-[auto] w-[24px] transition-all ${isScrolled ? 'brightness-110' : ''}`}
+                className={`h-auto w-6 transition-all ${isScrolled ? 'brightness-110' : ''}`}
                 width={0}
                 height={0}
               />
@@ -324,10 +325,10 @@ export default function Header() {
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
-        <div className='fixed inset-0 z-[60] overflow-y-auto bg-[rgba(5,2,18,0.85)] backdrop-blur-[17px] backdrop-filter md:hidden'>
+        <div className='fixed inset-0 z-60 overflow-y-auto bg-[rgba(5,2,18,0.85)] backdrop-blur-[17px] backdrop-filter md:hidden'>
           <div className='flex h-full w-full flex-col items-start justify-start px-4'>
             {/* Top row with Logo and Close button */}
-            <div className='mb-6 flex h-[72px] w-full items-center justify-between'>
+            <div className='mb-6 flex h-18 w-full items-center justify-between'>
               {/* Logo Section - Left */}
               <Link href='/'>
                 <div className='z-10 flex items-center gap-1'>
@@ -336,7 +337,7 @@ export default function Header() {
                     alt='Logo'
                     width={0}
                     height={0}
-                    className='h-[auto] w-[180px] text-white'
+                    className='h-auto w-45 text-white'
                     priority
                   />
                 </div>
@@ -347,7 +348,7 @@ export default function Header() {
                   loading='eager'
                   src='/assets/images/header/close.svg'
                   alt='Close Menu'
-                  className='h-[auto] w-[24px]'
+                  className='h-auto w-6'
                   width={0}
                   height={0}
                 />
@@ -406,7 +407,7 @@ export default function Header() {
               <Link
                 href='https://x.com/neverland_money'
                 target='_blank noreferrer noopener'
-                className='flex aspect-square h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                className='flex aspect-square h-15 w-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
               >
                 <Image
                   loading='eager'
@@ -414,13 +415,13 @@ export default function Header() {
                   alt='X'
                   width={0}
                   height={0}
-                  className='h-[auto] w-[24px] text-white'
+                  className='h-auto w-6 text-white'
                 />
               </Link>
               <Link
                 href='https://discord.com/invite/neverland'
                 target='_blank noreferrer noopener'
-                className='flex aspect-square h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                className='flex aspect-square h-15 w-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
               >
                 <Image
                   loading='eager'
@@ -428,13 +429,13 @@ export default function Header() {
                   alt='Discord'
                   width={0}
                   height={0}
-                  className='h-[auto] w-[24px] text-white'
+                  className='h-auto w-6 text-white'
                 />
               </Link>
               <Link
                 href='https://t.me/neverland_money'
                 target='_blank noreferrer noopener'
-                className='flex aspect-square h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                className='flex aspect-square h-15 w-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
               >
                 <Image
                   loading='eager'
@@ -442,13 +443,13 @@ export default function Header() {
                   alt='Telegram'
                   width={0}
                   height={0}
-                  className='h-[auto] w-[24px] text-white'
+                  className='h-auto w-6 text-white'
                 />
               </Link>
               <Link
                 href='https://news.neverland.money/'
                 target='_blank noreferrer noopener'
-                className='flex aspect-square h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                className='flex aspect-square h-15 w-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
               >
                 <Image
                   loading='eager'
@@ -456,13 +457,13 @@ export default function Header() {
                   alt='Medium'
                   width={0}
                   height={0}
-                  className='h-[auto] w-[24px] text-white invert'
+                  className='h-auto w-6 text-white invert'
                 />
               </Link>
               <Link
                 href='https://docs.neverland.money/'
                 target='_blank noreferrer noopener'
-                className='flex aspect-square h-[60px] w-[60px] flex-shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
+                className='flex aspect-square h-15 w-15 shrink-0 items-center justify-center rounded-full border-[1.818px] border-[#942ffe]'
               >
                 <Image
                   loading='eager'
@@ -470,7 +471,7 @@ export default function Header() {
                   alt='Docs'
                   width={0}
                   height={0}
-                  className='h-[auto] w-[24px] text-white invert'
+                  className='h-auto w-6 text-white invert'
                 />
               </Link>
             </div>

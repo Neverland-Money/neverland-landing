@@ -1,16 +1,38 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import { Button } from './Button';
 import { Tooltip } from './Tooltip';
+
+// Stand-in trigger: the stories only need something to hover, focus or click.
+const variants = {
+  default: 'bg-primary shadow-xs hover:bg-primary/90',
+  outline: 'border bg-background shadow-xs',
+  secondary: 'shadow-xs',
+  ghost: '',
+};
+const sizes = { sm: 'h-8 px-3', md: 'h-9 px-4 py-2', lg: 'h-10 px-6' };
+
+const Trigger = ({
+  variant = 'default',
+  size = 'md',
+  children,
+}: {
+  variant?: keyof typeof variants;
+  size?: keyof typeof sizes;
+  children: React.ReactNode;
+}) => (
+  <button
+    type='button'
+    className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md text-base font-medium whitespace-nowrap ${variants[variant]} ${sizes[size]}`}
+  >
+    {children}
+  </button>
+);
 
 const meta: Meta<typeof Tooltip> = {
   title: 'UI/Tooltip',
   component: Tooltip,
   parameters: {
     layout: 'centered',
-    backgrounds: {
-      default: 'dark',
-    },
   },
   tags: ['autodocs'],
   argTypes: {
@@ -77,7 +99,7 @@ export const Default: Story = {
   args: {
     title: 'Tooltip Title',
     description: 'This is a description of the tooltip functionality',
-    children: <Button>Hover Me</Button>,
+    children: <Trigger>Hover Me</Trigger>,
   },
 };
 
@@ -96,9 +118,9 @@ export const OnlyTitle: Story = {
   args: {
     title: 'Important Information',
     children: (
-      <Button variant='outline' size='sm'>
+      <Trigger variant='outline' size='sm'>
         Help
-      </Button>
+      </Trigger>
     ),
   },
 };
@@ -108,7 +130,7 @@ export const ClickToShow: Story = {
     title: 'Click Tooltip',
     description: 'This tooltip appears when you click the trigger',
     trigger: ['click'],
-    children: <Button variant='secondary'>Click Me</Button>,
+    children: <Trigger variant='secondary'>Click Me</Trigger>,
   },
 };
 
@@ -116,16 +138,16 @@ export const CustomSizes: Story = {
   render: () => (
     <div className='grid grid-cols-2 gap-4'>
       <Tooltip title='Small' size='sm'>
-        <Button size='sm'>Small</Button>
+        <Trigger size='sm'>Small</Trigger>
       </Tooltip>
       <Tooltip title='Medium' size='md'>
-        <Button>Medium</Button>
+        <Trigger>Medium</Trigger>
       </Tooltip>
       <Tooltip title='Large' size='lg'>
-        <Button size='lg'>Large</Button>
+        <Trigger size='lg'>Large</Trigger>
       </Tooltip>
       <Tooltip title='Extra Large' size='xl'>
-        <Button size='lg'>XL</Button>
+        <Trigger size='lg'>XL</Trigger>
       </Tooltip>
     </div>
   ),
@@ -137,7 +159,7 @@ export const DelayedTooltip: Story = {
     description: 'This tooltip appears after a delay',
     delay: 500,
     hideDelay: 200,
-    children: <Button variant='ghost'>Wait for it...</Button>,
+    children: <Trigger variant='ghost'>Wait for it...</Trigger>,
   },
 };
 
@@ -153,7 +175,7 @@ export const CustomContent: Story = {
       </div>
     ),
     size: 'lg',
-    children: <Button variant='outline'>Advanced Tooltip</Button>,
+    children: <Trigger variant='outline'>Advanced Tooltip</Trigger>,
   },
 };
 
@@ -161,16 +183,16 @@ export const Positions: Story = {
   render: () => (
     <div className='grid grid-cols-2 gap-8 p-16'>
       <Tooltip title='Top Position' position='top'>
-        <Button>Top</Button>
+        <Trigger>Top</Trigger>
       </Tooltip>
       <Tooltip title='Right Position' position='right'>
-        <Button>Right</Button>
+        <Trigger>Right</Trigger>
       </Tooltip>
       <Tooltip title='Bottom Position' position='bottom'>
-        <Button>Bottom</Button>
+        <Trigger>Bottom</Trigger>
       </Tooltip>
       <Tooltip title='Left Position' position='left'>
-        <Button>Left</Button>
+        <Trigger>Left</Trigger>
       </Tooltip>
     </div>
   ),

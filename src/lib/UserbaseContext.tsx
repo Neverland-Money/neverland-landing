@@ -2,11 +2,11 @@
 
 import {
   createContext,
+  type ReactNode,
   useContext,
   useEffect,
-  useState,
-  type ReactNode,
   useRef,
+  useState,
 } from 'react';
 
 const TVL_ENDPOINT =
@@ -48,7 +48,7 @@ interface UserbaseContextType {
   refetch: () => Promise<void>;
 }
 
-const UserbaseContext = createContext<UserbaseContextType | undefined>(
+export const UserbaseContext = createContext<UserbaseContextType | undefined>(
   undefined,
 );
 
@@ -148,9 +148,9 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
     setLoading(false);
   };
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetch once, on mount
   useEffect(() => {
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

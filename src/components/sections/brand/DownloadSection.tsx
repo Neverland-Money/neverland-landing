@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, Package, FileText } from 'lucide-react';
+import { Download, FileText, Package } from 'lucide-react';
 
 export function DownloadSection() {
   const downloadPackages = [
