@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 240" width="1280" height="240" role="img" aria-labelledby="contributing-title contributing-desc">
+  <title id="contributing-title">Neverland Landing: Contributing</title>
+  <desc id="contributing-desc">Contributing to Neverland Landing: an issue comes first, then a signed agreement, then a pull request.</desc>
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#862fe2" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#862fe2" stop-opacity="0"/>
+    </radialGradient>
+    <style>
+      .sans { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .kicker { font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: #be8aff; }
+      .title { font-size: 44px; font-weight: 800; letter-spacing: -1px; fill: #f5f5f7; }
+      .tag { font-size: 17px; font-weight: 500; fill: #b9b9c4; }
+      .label { font-size: 13px; font-weight: 600; fill: #f5f5f7; }
+      .edge { fill: none; stroke: #fff; stroke-opacity: 0.15; stroke-width: 1.5; }
+      .icon { fill: none; stroke: #f5f5f7; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .lit { fill: #862fe2; fill-opacity: 0.18; stroke: #862fe2; stroke-width: 2; animation: 7s ease-in-out infinite; }
+      .l1 { animation-name: one; } .l2 { animation-name: two; } .l3 { animation-name: three; }
+      @keyframes one { 0% { opacity: 0; } 6%, 92% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes two { 0%, 30% { opacity: 0; } 36%, 92% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes three { 0%, 62% { opacity: 0; } 68%, 92% { opacity: 1; } 100% { opacity: 0; } }
+      .star { opacity: 0; animation: star 7s ease-in-out infinite; }
+      @keyframes star { 0%, 10% { transform: translateX(0); opacity: 0; } 13% { transform: translateX(0); opacity: 1; } 30% { transform: translateX(62px); opacity: 1; } 33% { transform: translateX(62px); opacity: 0; } 34%, 42% { transform: translateX(130px); opacity: 0; } 45% { transform: translateX(130px); opacity: 1; } 62% { transform: translateX(192px); opacity: 1; } 65%, 100% { transform: translateX(192px); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .lit, .star { animation: none; } }
+    </style>
+  </defs>
+
+  <circle cx="122" cy="120" r="118" fill="url(#glow)"/>
+  <g aria-label="The Neverland stars" fill="#fff" transform="translate(39 37) scale(0.325)">
+    <path d="M127.529 329.63q.283 2.605.788 5.179a63 63 0 0 0 1.219 5.092 62 62 0 0 0 1.651 4.969 62.5 62.5 0 0 0 4.52 9.435 62 62 0 0 0 2.846 4.398 61.6 61.6 0 0 0 6.747 7.996 61 61 0 0 0 3.856 3.545 62 62 0 0 0 4.14 3.202 61 61 0 0 0 4.398 2.843 61.3 61.3 0 0 0 9.435 4.524 61.4 61.4 0 0 0 10.061 2.869q2.57.504 5.175.792c16.836 1.842 38.566 3.034 66.617 3.034-28.051 0-49.781 1.192-66.617 3.038a61.8 61.8 0 0 0-15.236 3.657 63 63 0 0 0-4.815 2.062 62 62 0 0 0-13.158 8.51 61.86 61.86 0 0 0-19.62 30.343 61 61 0 0 0-1.219 5.089 61 61 0 0 0-.788 5.178c-1.846 16.833-3.038 38.562-3.038 66.614 0-28.052-1.195-49.781-3.037-66.614a62 62 0 0 0-2.011-10.267 61.5 61.5 0 0 0-3.709-9.784 62 62 0 0 0-5.305-9.021 62 62 0 0 0-3.205-4.14 63 63 0 0 0-3.541-3.857 63 63 0 0 0-3.857-3.541 61 61 0 0 0-4.143-3.205 62 62 0 0 0-4.398-2.843 61.5 61.5 0 0 0-9.435-4.524 61 61 0 0 0-4.969-1.647 61.5 61.5 0 0 0-10.267-2.01C49.778 388.7 28.048 387.508 0 387.508c28.048 0 49.778-1.192 66.614-3.034a63 63 0 0 0 5.174-.792 63 63 0 0 0 5.093-1.219 62 62 0 0 0 4.97-1.65 61.5 61.5 0 0 0 9.434-4.524 61 61 0 0 0 4.398-2.843 61.3 61.3 0 0 0 8-6.747 62 62 0 0 0 6.746-7.996 62.2 62.2 0 0 0 7.367-13.833 62 62 0 0 0 2.87-10.061q.504-2.574.788-5.179c1.842-16.832 3.037-38.562 3.037-66.613 0 28.051 1.192 49.781 3.038 66.613M329.82 99.922a93 93 0 0 0 3.014 15.401 93 93 0 0 0 2.472 7.456 95 95 0 0 0 3.093 7.219 94 94 0 0 0 3.691 6.932 91 91 0 0 0 4.268 6.596 92.5 92.5 0 0 0 10.12 11.996 93 93 0 0 0 11.993 10.12 93 93 0 0 0 20.75 11.052 92.7 92.7 0 0 0 22.857 5.486c25.25 2.767 57.843 4.555 99.922 4.555-42.079 0-74.672 1.788-99.922 4.555a92 92 0 0 0-7.764 1.182 92 92 0 0 0-7.637 1.835 92 92 0 0 0-14.675 5.565 92 92 0 0 0-6.935 3.692 92.5 92.5 0 0 0-12.805 9.069 93 93 0 0 0-5.784 5.315 92.6 92.6 0 0 0-10.12 11.997 92.5 92.5 0 0 0-7.959 13.527 93 93 0 0 0-7.398 22.312 93 93 0 0 0-1.181 7.764c-2.767 25.25-4.555 57.843-4.555 99.922 0-42.076-1.791-74.672-4.555-99.922a93 93 0 0 0-1.181-7.764 93.1 93.1 0 0 0-11.093-29.243 92 92 0 0 0-4.264-6.596 92.6 92.6 0 0 0-10.12-11.997 93 93 0 0 0-5.784-5.315 93.3 93.3 0 0 0-12.808-9.069 91 91 0 0 0-6.932-3.692 94 94 0 0 0-7.219-3.096 93.5 93.5 0 0 0-15.093-4.304 93 93 0 0 0-7.767-1.182c-25.251-2.767-57.843-4.555-99.919-4.555 42.076 0 74.668-1.788 99.919-4.555a93 93 0 0 0 22.86-5.486 94 94 0 0 0 7.219-3.096 91 91 0 0 0 6.932-3.692 93.3 93.3 0 0 0 12.808-9.068 94 94 0 0 0 5.784-5.316 92 92 0 0 0 5.312-5.784 92.6 92.6 0 0 0 9.072-12.808 92.7 92.7 0 0 0 6.784-14.151 93 93 0 0 0 4.309-15.093 93 93 0 0 0 1.181-7.764c2.764-25.25 4.555-57.843 4.555-99.922 0 42.076 1.788 74.672 4.555 99.922"/>
+  </g>
+
+  <text x="244" y="86" class="mono kicker">NEVERLAND LANDING · CONTRIBUTING</text>
+  <text x="241" y="138" class="sans title">Contributing</text>
+  <text x="244" y="174" class="sans tag">Report a bug or suggest a change. Code starts with an issue.</text>
+
+  <path d="M 943 108 h 68 M 1073 108 h 68" stroke="#fff" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="3 5"/>
+  <g fill="#fff" fill-opacity="0.04" stroke="#fff" stroke-opacity="0.15" stroke-width="1.5">
+    <circle cx="912" cy="108" r="27"/>
+    <circle cx="1042" cy="108" r="27"/>
+    <circle cx="1172" cy="108" r="27"/>
+  </g>
+  <circle cx="912" cy="108" r="27" class="lit l1"/>
+  <circle cx="1042" cy="108" r="27" class="lit l2"/>
+  <circle cx="1172" cy="108" r="27" class="lit l3"/>
+  <g class="icon">
+    <circle cx="912" cy="108" r="10"/>
+    <circle cx="912" cy="108" r="1.5"/>
+    <path d="M 1033 97 h 12 l 6 6 v 17 h -18 z M 1037 113 q 2 -5 4 -1 t 4 0 l 2 -1"/>
+    <circle cx="1165" cy="99" r="3"/>
+    <circle cx="1165" cy="117" r="3"/>
+    <circle cx="1179" cy="117" r="3"/>
+    <path d="M 1165 102 v 12 M 1179 114 v -9 q 0 -5 -5 -5 h -3 m 3 -3 l -3 3 l 3 3"/>
+  </g>
+  <g transform="translate(946 108)"><path d="M0-9C.8-2.7 2.7-.8 9 0 2.7.8.8 2.7 0 9-.8 2.7-2.7.8-9 0-2.7-.8-.8-2.7 0-9Z" fill="#be8aff" class="star"/></g>
+  <g class="mono label" text-anchor="middle">
+    <text x="912" y="160">issue</text>
+    <text x="1042" y="160">agreement</text>
+    <text x="1172" y="160">pull request</text>
+  </g>
+</svg>

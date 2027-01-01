@@ -1,4 +1,18 @@
-# Support
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/support-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/support-light.svg">
+    <img src=".github/assets/support-light.svg" alt="Neverland Landing support: the docs explain the protocol, Discord helps with the app, and issues are for bugs on this website" width="100%">
+  </picture>
+</h1>
+
+<p>
+  <a href="./README.md"><b>README</b></a> ·
+  <a href="./CONTRIBUTING.md"><b>Contributing</b></a> ·
+  <a href="./SUPPORT.md"><b>Support</b></a> ·
+  <a href="./SECURITY.md"><b>Security</b></a> ·
+  <a href="./LICENSE"><b>License</b></a>
+</p>
 
 Neverland's team will never ask for your private key or seed phrase, on any channel.
 

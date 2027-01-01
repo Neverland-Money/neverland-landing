@@ -1,1 +1,150 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" aria-labelledby="hero-title hero-desc" viewBox="0 0 1280 340"><title id="hero-title">Neverland Landing</title><desc id="hero-desc">The Neverland stars. The public website for Neverland on Monad: what the protocol does, live protocol totals and the brand kit. The page panel is a schematic illustration.</desc><defs><radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#862fe2" stop-opacity=".1"/><stop offset="1" stop-color="#862fe2" stop-opacity="0"/></radialGradient><style>.sans{font-family:ui-sans-serif,system-ui,-apple-system,&quot;Segoe UI&quot;,Helvetica,Arial,sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,&quot;Liberation Mono&quot;,monospace}.tag{font-size:18px;font-weight:500;fill:#61616d}</style></defs><circle cx="162" cy="170" r="160" fill="url(#glow)"/><g aria-label="The Neverland stars" transform="matrix(.5 0 0 .5 34 42)"><svg width="512" height="512" fill="#12002c" viewBox="0 0 512 512"><path d="M127.529 329.63q.283 2.605.788 5.179a63 63 0 0 0 1.219 5.092 62 62 0 0 0 1.651 4.969 62.5 62.5 0 0 0 4.52 9.435 62 62 0 0 0 2.846 4.398 61.6 61.6 0 0 0 6.747 7.996 61 61 0 0 0 3.856 3.545 62 62 0 0 0 4.14 3.202 61 61 0 0 0 4.398 2.843 61.3 61.3 0 0 0 9.435 4.524 61.4 61.4 0 0 0 10.061 2.869q2.57.504 5.175.792c16.836 1.842 38.566 3.034 66.617 3.034-28.051 0-49.781 1.192-66.617 3.038a61.8 61.8 0 0 0-15.236 3.657 63 63 0 0 0-4.815 2.062 62 62 0 0 0-13.158 8.51 61.86 61.86 0 0 0-19.62 30.343 61 61 0 0 0-1.219 5.089 61 61 0 0 0-.788 5.178c-1.846 16.833-3.038 38.562-3.038 66.614 0-28.052-1.195-49.781-3.037-66.614a62 62 0 0 0-2.011-10.267 61.5 61.5 0 0 0-3.709-9.784 62 62 0 0 0-5.305-9.021 62 62 0 0 0-3.205-4.14 63 63 0 0 0-3.541-3.857 63 63 0 0 0-3.857-3.541 61 61 0 0 0-4.143-3.205 62 62 0 0 0-4.398-2.843 61.5 61.5 0 0 0-9.435-4.524 61 61 0 0 0-4.969-1.647 61.5 61.5 0 0 0-10.267-2.01C49.778 388.7 28.048 387.508 0 387.508c28.048 0 49.778-1.192 66.614-3.034a63 63 0 0 0 5.174-.792 63 63 0 0 0 5.093-1.219 62 62 0 0 0 4.97-1.65 61.5 61.5 0 0 0 9.434-4.524 61 61 0 0 0 4.398-2.843 61.3 61.3 0 0 0 8-6.747 62 62 0 0 0 6.746-7.996 62.2 62.2 0 0 0 7.367-13.833 62 62 0 0 0 2.87-10.061q.504-2.574.788-5.179c1.842-16.832 3.037-38.562 3.037-66.613 0 28.051 1.192 49.781 3.038 66.613M329.82 99.922a93 93 0 0 0 3.014 15.401 93 93 0 0 0 2.472 7.456 95 95 0 0 0 3.093 7.219 94 94 0 0 0 3.691 6.932 91 91 0 0 0 4.268 6.596 92.5 92.5 0 0 0 10.12 11.996 93 93 0 0 0 11.993 10.12 93 93 0 0 0 20.75 11.052 92.7 92.7 0 0 0 22.857 5.486c25.25 2.767 57.843 4.555 99.922 4.555-42.079 0-74.672 1.788-99.922 4.555a92 92 0 0 0-7.764 1.182 92 92 0 0 0-7.637 1.835 92 92 0 0 0-14.675 5.565 92 92 0 0 0-6.935 3.692 92.5 92.5 0 0 0-12.805 9.069 93 93 0 0 0-5.784 5.315 92.6 92.6 0 0 0-10.12 11.997 92.5 92.5 0 0 0-7.959 13.527 93 93 0 0 0-7.398 22.312 93 93 0 0 0-1.181 7.764c-2.767 25.25-4.555 57.843-4.555 99.922 0-42.076-1.791-74.672-4.555-99.922a93 93 0 0 0-1.181-7.764 93.1 93.1 0 0 0-11.093-29.243 92 92 0 0 0-4.264-6.596 92.6 92.6 0 0 0-10.12-11.997 93 93 0 0 0-5.784-5.315 93.3 93.3 0 0 0-12.808-9.069 91 91 0 0 0-6.932-3.692 94 94 0 0 0-7.219-3.096 93.5 93.5 0 0 0-15.093-4.304 93 93 0 0 0-7.767-1.182c-25.251-2.767-57.843-4.555-99.919-4.555 42.076 0 74.668-1.788 99.919-4.555a93 93 0 0 0 22.86-5.486 94 94 0 0 0 7.219-3.096 91 91 0 0 0 6.932-3.692 93.3 93.3 0 0 0 12.808-9.068 94 94 0 0 0 5.784-5.316 92 92 0 0 0 5.312-5.784 92.6 92.6 0 0 0 9.072-12.808 92.7 92.7 0 0 0 6.784-14.151 93 93 0 0 0 4.309-15.093 93 93 0 0 0 1.181-7.764c2.764-25.25 4.555-57.843 4.555-99.922 0 42.076 1.788 74.672 4.555 99.922"/></svg></g><text x="338" y="112" class="mono" style="font-size:14px;font-weight:700;letter-spacing:4px;fill:#862fe2">THE NEVERLAND WEBSITE ON MONAD</text><text x="334" y="172" class="sans" style="font-size:50px;font-weight:800;letter-spacing:-1px;fill:#12002c">Neverland Landing</text><text x="338" y="212" class="sans tag">What Neverland does on Monad, on one page.</text><text x="338" y="242" class="sans tag">Live protocol totals, the brand kit and the legal pages.</text><text x="338" y="286" class="mono" style="font-size:15px;font-weight:600;letter-spacing:.5px;fill:#862fe2">neverland.money</text><g aria-label="Schematic landing page panel"><rect width="290" height="224" x="930" y="58" fill="#12002c" fill-opacity=".04" stroke="#12002c" stroke-opacity=".15" rx="14"/><text x="950" y="91" fill="#12002c" class="mono" font-size="13">LANDING</text><path stroke="#12002c" stroke-opacity=".12" d="M950 106h250"/><g style="fill:#862fe2;fill-opacity:.45"><rect width="168" height="8" x="950" y="122" rx="4"/><rect width="56" height="8" x="962" y="250" rx="4"/><rect width="72" height="8" x="1095" y="250" rx="4"/></g><g style="fill:#12002c;fill-opacity:.09"><rect width="236" height="6" x="950" y="142" rx="3"/><rect width="184" height="6" x="950" y="156" rx="3"/><rect width="40" height="6" x="962" y="236" rx="3"/><rect width="48" height="6" x="1095" y="236" rx="3"/></g><rect width="117" height="34" x="950" y="176" fill="#862fe2" rx="8"/><text x="1008.5" y="197.5" fill="#fff" class="sans" font-size="13" font-weight="600" text-anchor="middle">Enter App</text><g fill="none" stroke="#12002c" stroke-opacity=".12"><rect width="117" height="42" x="950" y="226" rx="8"/><rect width="117" height="42" x="1083" y="226" rx="8"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">Neverland Landing</title>
+  <desc id="hero-desc">The Neverland stars. The public website for Neverland: what the protocol does, live protocol totals and the brand kit. A schematic landing page scrolls through its sections.</desc>
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#862fe2" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#862fe2" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="view">
+      <path d="M 930 107 h 290 v 161 a 14 14 0 0 1 -14 14 h -262 a 14 14 0 0 1 -14 -14 z"/>
+    </clipPath>
+    <clipPath id="digits">
+      <rect x="962" y="246" width="140" height="13"/>
+    </clipPath>
+    <style>
+      .sans { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      .kicker { font-size: 14px; font-weight: 700; letter-spacing: 4px; fill: #862fe2; }
+      .title { font-size: 50px; font-weight: 800; letter-spacing: -1px; fill: #12002c; }
+      .tag { font-size: 18px; font-weight: 500; fill: #61616d; }
+      .site { font-size: 15px; font-weight: 600; letter-spacing: 0.5px; fill: #862fe2; }
+      .bar { fill: #12002c; fill-opacity: .09; }
+      .part { fill: #862fe2; fill-opacity: .45; }
+      .edge { fill: none; stroke: #12002c; stroke-opacity: 0.15; stroke-width: 1.5; }
+      .pulse { animation: pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+      .roll { animation: roll 4.8s linear infinite; }
+      .r2 { animation-duration: 2.4s; } .r3 { animation-duration: 1.6s; } .r4 { animation-duration: 1.2s; }
+      @keyframes roll { from { transform: translateY(13px); } to { transform: translateY(-5px); } }
+      /* The page and everything on it share one timeline of 16 seconds */
+      .page, .thumb, .left, .right, .walk, .row { animation: 16s ease-in-out infinite; }
+      .page { animation-name: page; }
+      @keyframes page { 0%, 20% { transform: translateY(0); } 27%, 45% { transform: translateY(-175px); } 52%, 71% { transform: translateY(-350px); } 78%, 95% { transform: translateY(-525px); } 100% { transform: translateY(0); } }
+      .thumb { animation-name: thumb; }
+      @keyframes thumb { 0%, 20% { transform: translateY(0); } 27%, 45% { transform: translateY(41px); } 52%, 71% { transform: translateY(82px); } 78%, 95% { transform: translateY(123px); } 100% { transform: translateY(0); } }
+      .left, .right { transform-box: fill-box; transform-origin: 50% 100%; }
+      .left { transform: translate(-68px, 6px) rotate(-11deg); animation-name: left; }
+      @keyframes left { 0%, 24% { transform: none; } 32%, 100% { transform: translate(-68px, 6px) rotate(-11deg); } }
+      .right { transform: translate(68px, 6px) rotate(11deg); animation-name: right; }
+      @keyframes right { 0%, 24% { transform: none; } 32%, 100% { transform: translate(68px, 6px) rotate(11deg); } }
+      .walk { animation-name: walk; }
+      @keyframes walk { 0%, 52% { transform: translate(966px, 566px); } 56% { transform: translate(1020px, 540px); } 60% { transform: translate(1075px, 566px); } 64% { transform: translate(1130px, 540px); } 68%, 100% { transform: translate(1184px, 566px); } }
+      .row { transform-box: fill-box; transform-origin: 0 50%; animation-name: row; }
+      @keyframes row { 0%, 76% { transform: scaleX(0.15); } 84%, 100% { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse, .roll, .page, .thumb, .left, .right, .walk, .row { animation: none; }
+      }
+    </style>
+  </defs>
+
+  <circle cx="162" cy="170" r="160" fill="url(#glow)"/>
+  <g aria-label="The Neverland stars" fill="#12002c" transform="translate(34 42) scale(0.5)">
+    <path d="M127.529 329.63q.283 2.605.788 5.179a63 63 0 0 0 1.219 5.092 62 62 0 0 0 1.651 4.969 62.5 62.5 0 0 0 4.52 9.435 62 62 0 0 0 2.846 4.398 61.6 61.6 0 0 0 6.747 7.996 61 61 0 0 0 3.856 3.545 62 62 0 0 0 4.14 3.202 61 61 0 0 0 4.398 2.843 61.3 61.3 0 0 0 9.435 4.524 61.4 61.4 0 0 0 10.061 2.869q2.57.504 5.175.792c16.836 1.842 38.566 3.034 66.617 3.034-28.051 0-49.781 1.192-66.617 3.038a61.8 61.8 0 0 0-15.236 3.657 63 63 0 0 0-4.815 2.062 62 62 0 0 0-13.158 8.51 61.86 61.86 0 0 0-19.62 30.343 61 61 0 0 0-1.219 5.089 61 61 0 0 0-.788 5.178c-1.846 16.833-3.038 38.562-3.038 66.614 0-28.052-1.195-49.781-3.037-66.614a62 62 0 0 0-2.011-10.267 61.5 61.5 0 0 0-3.709-9.784 62 62 0 0 0-5.305-9.021 62 62 0 0 0-3.205-4.14 63 63 0 0 0-3.541-3.857 63 63 0 0 0-3.857-3.541 61 61 0 0 0-4.143-3.205 62 62 0 0 0-4.398-2.843 61.5 61.5 0 0 0-9.435-4.524 61 61 0 0 0-4.969-1.647 61.5 61.5 0 0 0-10.267-2.01C49.778 388.7 28.048 387.508 0 387.508c28.048 0 49.778-1.192 66.614-3.034a63 63 0 0 0 5.174-.792 63 63 0 0 0 5.093-1.219 62 62 0 0 0 4.97-1.65 61.5 61.5 0 0 0 9.434-4.524 61 61 0 0 0 4.398-2.843 61.3 61.3 0 0 0 8-6.747 62 62 0 0 0 6.746-7.996 62.2 62.2 0 0 0 7.367-13.833 62 62 0 0 0 2.87-10.061q.504-2.574.788-5.179c1.842-16.832 3.037-38.562 3.037-66.613 0 28.051 1.192 49.781 3.038 66.613M329.82 99.922a93 93 0 0 0 3.014 15.401 93 93 0 0 0 2.472 7.456 95 95 0 0 0 3.093 7.219 94 94 0 0 0 3.691 6.932 91 91 0 0 0 4.268 6.596 92.5 92.5 0 0 0 10.12 11.996 93 93 0 0 0 11.993 10.12 93 93 0 0 0 20.75 11.052 92.7 92.7 0 0 0 22.857 5.486c25.25 2.767 57.843 4.555 99.922 4.555-42.079 0-74.672 1.788-99.922 4.555a92 92 0 0 0-7.764 1.182 92 92 0 0 0-7.637 1.835 92 92 0 0 0-14.675 5.565 92 92 0 0 0-6.935 3.692 92.5 92.5 0 0 0-12.805 9.069 93 93 0 0 0-5.784 5.315 92.6 92.6 0 0 0-10.12 11.997 92.5 92.5 0 0 0-7.959 13.527 93 93 0 0 0-7.398 22.312 93 93 0 0 0-1.181 7.764c-2.767 25.25-4.555 57.843-4.555 99.922 0-42.076-1.791-74.672-4.555-99.922a93 93 0 0 0-1.181-7.764 93.1 93.1 0 0 0-11.093-29.243 92 92 0 0 0-4.264-6.596 92.6 92.6 0 0 0-10.12-11.997 93 93 0 0 0-5.784-5.315 93.3 93.3 0 0 0-12.808-9.069 91 91 0 0 0-6.932-3.692 94 94 0 0 0-7.219-3.096 93.5 93.5 0 0 0-15.093-4.304 93 93 0 0 0-7.767-1.182c-25.251-2.767-57.843-4.555-99.919-4.555 42.076 0 74.668-1.788 99.919-4.555a93 93 0 0 0 22.86-5.486 94 94 0 0 0 7.219-3.096 91 91 0 0 0 6.932-3.692 93.3 93.3 0 0 0 12.808-9.068 94 94 0 0 0 5.784-5.316 92 92 0 0 0 5.312-5.784 92.6 92.6 0 0 0 9.072-12.808 92.7 92.7 0 0 0 6.784-14.151 93 93 0 0 0 4.309-15.093 93 93 0 0 0 1.181-7.764c2.764-25.25 4.555-57.843 4.555-99.922 0 42.076 1.788 74.672 4.555 99.922"/>
+  </g>
+
+  <text x="338" y="112" class="mono kicker">THE NEVERLAND WEBSITE</text>
+  <text x="334" y="172" class="sans title">Neverland Landing</text>
+  <text x="338" y="212" class="sans tag">What Neverland does, on one page.</text>
+  <text x="338" y="242" class="sans tag">Live protocol totals, the brand kit and the legal pages.</text>
+  <text x="338" y="286" class="mono site">neverland.money</text>
+
+  <g aria-label="A schematic landing page">
+    <rect x="930" y="58" width="290" height="224" rx="14" fill="#12002c" fill-opacity="0.04"/>
+    <text x="950" y="91" class="mono" font-size="13" fill="#12002c">LANDING</text>
+    <circle cx="1198" cy="87" r="5" fill="#862fe2" class="pulse"/>
+
+    <g clip-path="url(#view)">
+      <g class="page">
+        <!-- The opening, with its number that counts up -->
+        <rect x="950" y="124" width="168" height="8" rx="4" class="part"/>
+        <rect x="950" y="143" width="236" height="6" rx="3" class="bar"/>
+        <rect x="950" y="157" width="184" height="6" rx="3" class="bar"/>
+        <rect x="950" y="176" width="117" height="34" rx="8" fill="#862fe2"/>
+        <text x="1008.5" y="197.5" text-anchor="middle" class="sans" font-size="13" font-weight="600" fill="#fff">Enter App</text>
+        <rect x="950" y="224" width="248" height="46" rx="8" class="edge"/>
+        <rect x="962" y="234" width="52" height="5" rx="2.5" class="bar"/>
+        <g class="bar">
+          <rect x="962" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="975" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="988" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1001" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1014" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1027" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1040" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1053" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1066" y="246" width="9" height="13" rx="2.5"/>
+          <rect x="1079" y="246" width="9" height="13" rx="2.5"/>
+        </g>
+        <g clip-path="url(#digits)" fill="#862fe2">
+          <rect x="1040" y="246" width="9" height="5" rx="2" class="roll"/>
+          <rect x="1053" y="246" width="9" height="5" rx="2" class="roll r2"/>
+          <rect x="1066" y="246" width="9" height="5" rx="2" class="roll r3"/>
+          <rect x="1079" y="246" width="9" height="5" rx="2" class="roll r4"/>
+        </g>
+
+        <!-- The characters -->
+        <rect x="1015" y="302" width="120" height="8" rx="4" class="part"/>
+        <rect x="1035" y="320" width="80" height="6" rx="3" class="bar"/>
+        <g class="left"><rect x="1045" y="348" width="60" height="78" rx="9" class="bar"/><path transform="translate(1075 387)" d="M0-9C.8-2.7 2.7-.8 9 0 2.7.8.8 2.7 0 9-.8 2.7-2.7.8-9 0-2.7-.8-.8-2.7 0-9Z" class="bar"/></g>
+        <g class="right"><rect x="1045" y="348" width="60" height="78" rx="9" class="bar"/><path transform="translate(1075 387)" d="M0-9C.8-2.7 2.7-.8 9 0 2.7.8.8 2.7 0 9-.8 2.7-2.7.8-9 0-2.7-.8-.8-2.7 0-9Z" class="bar"/></g>
+        <rect x="1043" y="342" width="64" height="86" rx="10" fill="#862fe2"/>
+        <path transform="translate(1075 385) scale(1.7)" d="M0-9C.8-2.7 2.7-.8 9 0 2.7.8.8 2.7 0 9-.8 2.7-2.7.8-9 0-2.7-.8-.8-2.7 0-9Z" fill="#fff"/>
+
+        <!-- How it works, in five steps -->
+        <rect x="1025" y="477" width="100" height="8" rx="4" class="part"/>
+        <path d="M 966 566 L 1020 540 L 1075 566 L 1130 540 L 1184 566" class="edge"/>
+        <g fill="#fff" stroke="#12002c" stroke-opacity="0.3" stroke-width="1.5">
+          <circle cx="966" cy="566" r="14"/>
+          <circle cx="1020" cy="540" r="14"/>
+          <circle cx="1075" cy="566" r="14"/>
+          <circle cx="1130" cy="540" r="14"/>
+          <circle cx="1184" cy="566" r="14"/>
+        </g>
+        <g class="bar">
+          <rect x="950" y="592" width="32" height="5" rx="2.5"/>
+          <rect x="1004" y="566" width="32" height="5" rx="2.5"/>
+          <rect x="1059" y="592" width="32" height="5" rx="2.5"/>
+          <rect x="1114" y="566" width="32" height="5" rx="2.5"/>
+          <rect x="1168" y="592" width="32" height="5" rx="2.5"/>
+        </g>
+        <g class="walk"><circle r="14" fill="#862fe2"/><path d="M0-9C.8-2.7 2.7-.8 9 0 2.7.8.8 2.7 0 9-.8 2.7-2.7.8-9 0-2.7-.8-.8-2.7 0-9Z" fill="#fff"/></g>
+
+        <!-- The leaderboard and its moon -->
+        <rect x="1015" y="652" width="120" height="8" rx="4" class="part"/>
+        <circle cx="1000" cy="734" r="58" fill="url(#glow)" class="pulse"/>
+        <circle cx="1000" cy="734" r="36" fill="#e4d4fb"/>
+        <g fill="#862fe2" fill-opacity="0.22">
+          <circle cx="988" cy="722" r="8"/>
+          <circle cx="1012" cy="740" r="6"/>
+          <circle cx="992" cy="751" r="4.5"/>
+          <circle cx="1013" cy="718" r="3.5"/>
+        </g>
+        <g fill="#862fe2">
+          <circle cx="1068" cy="702" r="5"/>
+          <circle cx="1068" cy="723" r="5" fill-opacity="0.75"/>
+          <circle cx="1068" cy="744" r="5" fill-opacity="0.5"/>
+          <circle cx="1068" cy="765" r="5" fill-opacity="0.3"/>
+        </g>
+        <rect x="1084" y="698" width="112" height="8" rx="4" class="part row"/>
+        <rect x="1084" y="719" width="90" height="8" rx="4" class="bar row"/>
+        <rect x="1084" y="740" width="72" height="8" rx="4" class="bar row"/>
+        <rect x="1084" y="761" width="54" height="8" rx="4" class="bar row"/>
+      </g>
+      <rect x="1210" y="113" width="4" height="41" rx="2" class="part thumb"/>
+    </g>
+
+    <path d="M 950 106 h 250" stroke="#12002c" stroke-opacity="0.12"/>
+    <rect x="930" y="58" width="290" height="224" rx="14" class="edge"/>
+  </g>
+</svg>

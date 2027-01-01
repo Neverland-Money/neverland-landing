@@ -1,5 +1,11 @@
-# Matches minimumReleaseAge in renovate.json: 7 days, in minutes.
-minimumReleaseAge: 10080
+# Matches minimumReleaseAge in renovate.json: 1 day, in minutes.
+minimumReleaseAge: 1440
+# Taken on the day of their release. Remove these after January 1, 2027.
+minimumReleaseAgeExclude:
+  - framer-motion@15.1.0
+  - lucide-react@1.98.0
+  - motion@15.1.0
+  - motion-dom@15.1.0
 
 allowBuilds:
   '@tailwindcss/oxide': true

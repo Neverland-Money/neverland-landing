@@ -99,7 +99,15 @@ export const AnimationFocus: Story = {
   decorators: [
     (Story) => (
       // Never finishes loading, so the figures stay blurred
-      <UserbaseContext value={{ data: null, loading: true, error: null }}>
+      <UserbaseContext
+        value={{
+          data: null,
+          revenue: null,
+          tideEnds: null,
+          loading: true,
+          error: null,
+        }}
+      >
         <div style={{ padding: '2rem', backgroundColor: '#050212' }}>
           <div className='mb-8 text-center'>
             <h2 className='mb-4 text-2xl font-bold text-white'>

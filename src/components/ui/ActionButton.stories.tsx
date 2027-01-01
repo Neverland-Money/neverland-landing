@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { APP_URL } from '@/utils/links';
+
 import ActionButton from './ActionButton';
 
 const meta: Meta<typeof ActionButton> = {
@@ -11,6 +13,7 @@ const meta: Meta<typeof ActionButton> = {
   tags: ['autodocs'],
   argTypes: {
     text: { control: 'text' },
+    href: { control: 'text' },
     buttonName: { control: 'text' },
     buttonLocation: { control: 'text' },
     showStars: { control: 'boolean' },
@@ -30,6 +33,13 @@ export const Default: Story = {
     text: 'Enter App',
     showStars: true,
     showStardust: true,
+  },
+};
+
+export const AsLink: Story = {
+  args: {
+    text: 'Enter App',
+    href: APP_URL,
   },
 };
 

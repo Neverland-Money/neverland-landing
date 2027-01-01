@@ -1,4 +1,18 @@
-# Security policy
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/security-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/security-light.svg">
+    <img src=".github/assets/security-light.svg" alt="Neverland Landing security policy: a vulnerability goes to the team by private email, never into a public issue or on Discord" width="100%">
+  </picture>
+</h1>
+
+<p>
+  <a href="./README.md"><b>README</b></a> ·
+  <a href="./CONTRIBUTING.md"><b>Contributing</b></a> ·
+  <a href="./SUPPORT.md"><b>Support</b></a> ·
+  <a href="./SECURITY.md"><b>Security</b></a> ·
+  <a href="./LICENSE"><b>License</b></a>
+</p>
 
 ## Report a vulnerability
 

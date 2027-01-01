@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
+import { UserbaseContext } from '@/lib/UserbaseContext';
+
 import HeroSection from './HeroSection';
 import { withStats } from './withStats';
 
@@ -28,4 +30,23 @@ export const TabletView: Story = {
 
 export const DesktopView: Story = {
   globals: { viewport: { value: 'desktop' } },
+};
+
+/** No answer from the API: the number stays blurred. */
+export const WithoutRevenue: Story = {
+  decorators: [
+    (Story) => (
+      <UserbaseContext
+        value={{
+          data: null,
+          revenue: null,
+          tideEnds: null,
+          loading: true,
+          error: null,
+        }}
+      >
+        <Story />
+      </UserbaseContext>
+    ),
+  ],
 };

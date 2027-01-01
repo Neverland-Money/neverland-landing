@@ -2,7 +2,8 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata } from 'next';
 
-import SmoothScroll from '@/components/SmoothScroll';
+import { CustomScrollIndicator } from '@/components/ui/CustomScrollIndicator';
+import { PixieDust } from '@/components/ui/PixieDust';
 import { UserbaseProvider } from '@/lib/UserbaseContext';
 import { SITE_URL } from '@/utils/links';
 
@@ -11,7 +12,7 @@ import './globals.css';
 
 const title = 'Neverland Money';
 const description =
-  'Neverland is a decentralized lending platform that reimagines DeFi incentives through sustainable veTokenomics, governance rewards, advanced yield strategies, self-repaying loans, and more. Coming soon on Monad!';
+  'Neverland is a decentralized lending platform that reimagines DeFi incentives through sustainable veTokenomics, governance rewards, advanced yield strategies, self-repaying loans, and more.';
 
 export const metadata: Metadata = {
   title,
@@ -65,11 +66,11 @@ export default function RootLayout({
     <html lang='en'>
       <body className={`${fontVariables} bg-black text-white antialiased`}>
         <UserbaseProvider>
-          <SmoothScroll>
-            {children}
-            <SpeedInsights />
-            <Analytics />
-          </SmoothScroll>
+          <div id='scroll-container'>{children}</div>
+          <CustomScrollIndicator />
+          <PixieDust />
+          <SpeedInsights />
+          <Analytics />
         </UserbaseProvider>
       </body>
     </html>

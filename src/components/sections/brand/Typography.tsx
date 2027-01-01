@@ -21,7 +21,7 @@ export function Typography() {
       font: 'Merriweather',
       fontUrl: 'https://fonts.google.com/specimen/Merriweather',
       className: 'text-xl md:text-2xl font-merriweather',
-      example: 'Powered by Monad',
+      example: 'Lending With a Little Magic',
     },
     {
       name: 'Application Text',

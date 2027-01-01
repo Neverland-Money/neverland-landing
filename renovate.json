@@ -10,7 +10,7 @@
   "schedule": ["* * 1-7 * 5"],
   "updateNotScheduled": false,
   "prConcurrentLimit": 5,
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "1 day",
   "semanticCommits": "enabled",
   "labels": ["dependencies"],
   "vulnerabilityAlerts": {
