@@ -3,7 +3,7 @@ export type SnowPile = {
   width: number;
   /** Depth of the snow in each column */
   depth: Float32Array;
-  /** The most each column can hold, less toward rounded corners */
+  /** How high flakes pile up in each column, less toward rounded corners */
   limit: Float32Array;
   /** How far the element's own edge drops below its top in each column */
   edge: Float32Array;
@@ -11,6 +11,8 @@ export type SnowPile = {
 
 const COLUMN = 3;
 const MAX_DEPTH = 10;
+/** How much higher than flakes a heap can get */
+const HEAP = 5;
 /** Neighboring columns slide once one stands this much above the other */
 const STEEPEST = 1.6;
 
@@ -60,6 +62,9 @@ export function surfaceAt(pile: SnowPile, x: number) {
   return pile.edge[i] - pile.depth[i];
 }
 
+export const depthAt = (pile: SnowPile, x: number) =>
+  pile.depth[columnAt(pile, x)];
+
 /** Fills every column to a share of what it can hold. */
 export function fillSnow(pile: SnowPile, share: number) {
   for (let i = 0; i < pile.depth.length; i++) {
@@ -74,11 +79,26 @@ export function addSnow(pile: SnowPile, x: number, area: number) {
   shares.forEach((share, offset) => {
     const i = center + offset - 2;
     if (i < 0 || i >= pile.depth.length) return;
-    pile.depth[i] = Math.min(
-      pile.limit[i],
-      pile.depth[i] + (area * share) / COLUMN,
-    );
+    // A heap is higher than that already, and stays as it is
+    const top = Math.max(pile.limit[i], pile.depth[i]);
+    pile.depth[i] = Math.min(top, pile.depth[i] + (area * share) / COLUMN);
   });
+}
+
+/** Lands a round heap of snow on x, just flat enough not to slide. */
+export function addHeap(pile: SnowPile, x: number, area: number) {
+  const { depth, limit } = pile;
+  const reach = Math.sqrt(area) * 1.72;
+  const center = columnAt(pile, x);
+  const columns = Math.ceil(reach / COLUMN);
+  for (let offset = 1 - columns; offset < columns; offset++) {
+    const i = center + offset;
+    if (i < 0 || i >= depth.length) continue;
+    // Bell-shaped, so its columns add up to the area
+    const share = (1 + Math.cos((offset / columns) * Math.PI)) / (2 * columns);
+    const top = Math.max(limit[i] * HEAP, depth[i]);
+    depth[i] = Math.min(top, depth[i] + (area * share) / COLUMN);
+  }
 }
 
 /** Lets steep spots slide, so a brushed gap gets soft sides. */
@@ -88,7 +108,8 @@ export function settleSnow({ depth, limit }: SnowPile) {
     const excess = Math.abs(step) - STEEPEST;
     if (excess <= 0) continue;
     const [from, to] = step > 0 ? [i, i - 1] : [i - 1, i];
-    const moved = Math.min(excess / 4, Math.max(0, limit[to] - depth[to]));
+    const room = Math.max(0, limit[to] * HEAP - depth[to]);
+    const moved = Math.min(excess / 4, room);
     depth[from] -= moved;
     depth[to] += moved;
   }

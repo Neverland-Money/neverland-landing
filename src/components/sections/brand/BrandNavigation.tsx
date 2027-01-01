@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { useScrollContext } from '@/components/SmoothScroll';
+import { scrollPage } from '@/utils/scrollPage';
 
 interface NavigationItem {
   id: string;
@@ -19,10 +19,10 @@ const navigationItems: NavigationItem[] = [
 
 // A section becomes active once its top is this close to the top of the screen
 const HEADER_LINE = 200;
+const HEADER_HEIGHT = 80;
 
 export function BrandNavigation() {
   const [activeSection, setActiveSection] = useState('logo-assets');
-  const { lenis } = useScrollContext();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -47,15 +47,9 @@ export function BrandNavigation() {
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
-    if (element && lenis) {
-      lenis.scrollTo(element, {
-        duration: 1.2,
-        offset: -80, // Account for header height
-      });
-    } else if (element) {
-      // Fallback for when lenis is not available
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (!element) return;
+    const { top } = element.getBoundingClientRect();
+    scrollPage(window.scrollY + top - HEADER_HEIGHT);
   };
 
   return (

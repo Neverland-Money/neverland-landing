@@ -8,14 +8,25 @@ import {
   useState,
 } from 'react';
 
-import { getDevelopmentStats } from './sampleStats';
+import { fetchJson } from '@/utils/fetchJson';
+import { queryIndexer } from '@/utils/queryIndexer';
+
+import { fetchRevenue, isRecent, type LiveRevenue } from './liveRevenue';
+import { fetchSampleRevenue, getDevelopmentStats } from './sampleStats';
+import { parseTideEnds, TIDES_QUERY } from './tides';
 
 const TVL_ENDPOINT =
   process.env.NEXT_PUBLIC_TVL_ENDPOINT ||
   'https://app.neverland.money/api/neverland/tvl';
-const ENVIO_GRAPHQL_URL =
-  process.env.NEXT_PUBLIC_ENVIO_GRAPHQL_URL ||
-  'https://index.neverland.money/v1/graphql';
+
+const PROTOCOL_STATS_QUERY = `query ProtocolOverview {
+  ProtocolStats_by_pk(id: "1") {
+    totalRevenueUsd
+    totalTransactions
+    uniqueUsers
+    totalSelfRepayCount
+  }
+}`;
 
 interface TvlData {
   // The endpoint answers 200 with nulls when the market totals are
@@ -35,12 +46,21 @@ interface ProtocolStats {
   totalRevenueUsd: string;
   totalTransactions: number;
   uniqueUsers: number;
+  totalSelfRepayCount: number;
 }
 
 type CombinedStats = Partial<TvlData> & Partial<ProtocolStats>;
 
+// How often the count learns about new transactions
+const REVENUE_REFRESH = 5 * 60_000;
+const TIDES_REFRESH = 60 * 60_000;
+
 interface UserbaseContextType {
   data: CombinedStats | null;
+  /** Null until both of its sources have answered. */
+  revenue: LiveRevenue | null;
+  /** When the latest Tides end. Null until the indexer answers or fails. */
+  tideEnds: number[] | null;
   loading: boolean;
   error: Error | null;
 }
@@ -51,48 +71,24 @@ export const UserbaseContext = createContext<UserbaseContextType | undefined>(
 
 export function UserbaseProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<CombinedStats | null>(null);
+  const [revenue, setRevenue] = useState<LiveRevenue | null>(null);
+  const [tideEnds, setTideEnds] = useState<number[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
-  const fetchTvlData = async (): Promise<TvlData> => {
-    const response = await fetch(TVL_ENDPOINT);
-
-    if (!response.ok) {
-      throw new Error(`Failed to fetch TVL data: ${response.statusText}`);
-    }
-
-    const result: TvlData = await response.json();
-    return result;
-  };
+  const fetchTvlData = (): Promise<TvlData> => fetchJson(TVL_ENDPOINT);
 
   const fetchProtocolStats = async (): Promise<ProtocolStats> => {
-    const res = await fetch(ENVIO_GRAPHQL_URL, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-hasura-role': 'public',
-      },
-      body: JSON.stringify({
-        query: `query ProtocolOverview {\n  ProtocolStats_by_pk(id: "1") {\n    totalRevenueUsd\n    totalTransactions\n    uniqueUsers\n  }\n}`,
-      }),
-    });
-
-    if (!res.ok) {
-      throw new Error(`Protocol stats GraphQL error ${res.status}`);
-    }
-
-    const json = await res.json();
-    if (json.errors) {
-      throw new Error(JSON.stringify(json.errors));
-    }
+    const data = await queryIndexer(PROTOCOL_STATS_QUERY);
 
     // Hasura types: totalRevenueUsd is Float (number), totalTransactions is
-    // BigInt (string), uniqueUsers is Int (number); Number() covers all.
-    const stats = json.data?.ProtocolStats_by_pk;
+    // BigInt (string), the counts are Int (number); Number() covers all.
+    const stats = data?.ProtocolStats_by_pk;
     return {
       totalRevenueUsd: String(stats?.totalRevenueUsd ?? '0'),
       totalTransactions: Number(stats?.totalTransactions ?? 0),
       uniqueUsers: Number(stats?.uniqueUsers ?? 0),
+      totalSelfRepayCount: Number(stats?.totalSelfRepayCount ?? 0),
     };
   };
 
@@ -146,8 +142,55 @@ export function UserbaseProvider({ children }: { children: ReactNode }) {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    const sample = getDevelopmentStats();
+    let isMounted = true;
+    const refresh = async () => {
+      try {
+        const latest = await (sample
+          ? fetchSampleRevenue(sample.totalRevenueUsd)
+          : fetchRevenue());
+        if (isMounted) setRevenue(latest);
+      } catch (reason) {
+        console.error('Error fetching revenue:', reason);
+        // The last good answer keeps counting at its pace, but not forever
+        if (isMounted) {
+          setRevenue((last) =>
+            last && isRecent(last, Date.now()) ? last : null,
+          );
+        }
+      }
+    };
+    refresh();
+    const interval = setInterval(refresh, REVENUE_REFRESH);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
+
+  // Not a figure to hide, so `pnpm dev` asks for the real schedule too
+  useEffect(() => {
+    let isMounted = true;
+    const refresh = async () => {
+      try {
+        const latest = parseTideEnds(await queryIndexer(TIDES_QUERY));
+        if (isMounted) setTideEnds(latest);
+      } catch (reason) {
+        console.error('Error fetching the Tides:', reason);
+        if (isMounted) setTideEnds((known) => known ?? []);
+      }
+    };
+    refresh();
+    const interval = setInterval(refresh, TIDES_REFRESH);
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, []);
+
   return (
-    <UserbaseContext value={{ data, loading, error }}>
+    <UserbaseContext value={{ data, revenue, tideEnds, loading, error }}>
       {children}
     </UserbaseContext>
   );

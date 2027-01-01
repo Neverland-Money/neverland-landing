@@ -1,7 +1,10 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+
+// How far the stars stay from the middle of `keepClear`, in pixels
+const CLEARING = 90;
 
 interface Star {
   cx: number;
@@ -28,6 +31,8 @@ export interface StarrySkyProps {
   zIndex?: number;
   /** Percentage of stars that have glow effects (0.0 to 1.0). Defaults to 0.02 (2%) */
   glowPercentage?: number;
+  /** An element on the sky that the stars stay away from. Shooting stars may still pass it */
+  keepClear?: RefObject<HTMLElement | null>;
 }
 
 export default function StarrySky({
@@ -36,12 +41,16 @@ export default function StarrySky({
   fullPage = false,
   zIndex = 2,
   glowPercentage = 0.02,
+  keepClear,
 }: StarrySkyProps = {}) {
   const [stars, setStars] = useState<Star[]>([]);
   const [shootingStars, setShootingStars] = useState<ShootingStar[]>([]);
   const [mounted, setMounted] = useState(false);
 
   const [documentHeight, setDocumentHeight] = useState(0);
+
+  const sky = useRef<SVGSVGElement>(null);
+  const [clearing, setClearing] = useState<{ x: number; y: number }>();
 
   useEffect(() => {
     setMounted(true);
@@ -143,12 +152,40 @@ export default function StarrySky({
     glowPercentage,
   ]);
 
+  // The element can move toward other stars when the window changes
+  useEffect(() => {
+    if (!mounted || !keepClear) return;
+
+    const measure = () => {
+      const origin = sky.current?.getBoundingClientRect();
+      const box = keepClear.current?.getBoundingClientRect();
+      if (!origin || !box) return;
+      setClearing({
+        x: box.left + box.width / 2 - origin.left,
+        y: box.top + box.height / 2 - origin.top,
+      });
+    };
+    measure();
+
+    let timeout: NodeJS.Timeout | undefined;
+    const onResize = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(measure, 100);
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      clearTimeout(timeout);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mounted, keepClear]);
+
   // Prevent SSR/client mismatch
   if (!mounted) return null;
 
   return (
     <div id='App'>
       <svg
+        ref={sky}
         id='sky'
         width='100%'
         height={fullPage ? `${documentHeight}px` : '100%'}
@@ -170,6 +207,12 @@ export default function StarrySky({
           </radialGradient>
         </defs>
         {stars.map((star, i) => {
+          if (
+            clearing &&
+            Math.hypot(star.cx - clearing.x, star.cy - clearing.y) < CLEARING
+          )
+            return null;
+
           // Calculate opacity based on position - stars less visible toward the bottom (brighter area)
           const baseOpacity = Math.max(
             0.4,

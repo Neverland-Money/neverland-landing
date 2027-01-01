@@ -3,12 +3,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Neverland Landing: the public website for Neverland on Monad, with the Neverland stars and a schematic landing page" width="100%">
+    <img src=".github/assets/hero-light.svg" alt="Neverland Landing: the public website for Neverland, with the Neverland stars and a schematic landing page that scrolls through its sections" width="100%">
   </picture>
 </p>
 
 <p>
-  <a href="./README.md"><img src="https://img.shields.io/badge/Neverland%20Landing-v1.1.0%20%C2%B7%20Next.js%2016%20%C2%B7%20React%2019-1C4192?style=for-the-badge&labelColor=4B1F7A" alt="Neverland Landing v1.1.0 · Next.js 16 · React 19"></a>
+  <a href="./README.md"><img src="https://img.shields.io/badge/Neverland%20Landing-v2.0.0%20%C2%B7%20Next.js%2016%20%C2%B7%20React%2019-1C4192?style=for-the-badge&labelColor=4B1F7A" alt="Neverland Landing v2.0.0 · Next.js 16 · React 19"></a>
 </p>
 
 <p>
@@ -32,19 +32,19 @@
   <a href="#license-and-notices"><b>License</b></a>
 </p>
 
-The public website for Neverland on Monad: what the protocol does, live protocol totals, the brand kit and the legal pages.
+The public website for Neverland: what the protocol does, live protocol totals, the brand kit and the legal pages.
 
-This repository contains the Next.js site served at [neverland.money](https://neverland.money). Lending, veDUST locks and wallet connections live in the [Neverland app](https://app.neverland.money). The protocol totals come from the app's public API and the [Neverland indexer](https://github.com/Neverland-Money/neverland-hyperindex).
+This repository contains the Next.js site served at [neverland.money](https://neverland.money). Lending, veDUST locks and wallet connections live in the [Neverland app](https://app.neverland.money). The protocol totals come from the app's public API, the Neverland API and the [Neverland indexer](https://github.com/Neverland-Money/neverland-hyperindex).
 
 ## Explore the site
 
-| Route                                  | What it shows                                                                                               |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `/`                                    | The landing page: hero, about, features, how it works, protocol stats, security, FAQ, partners and contact. |
-| `/brand`                               | The brand kit: logos, colors, typography, usage rules and downloads.                                        |
-| `/privacy-policy`, `/terms-of-service` | The legal pages.                                                                                            |
+| Route                                  | What it shows                                                                                                   |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `/`                                    | The landing page: hero, about, features, how it works, protocol stats, security, FAQ, profiles and leaderboard. |
+| `/brand`                               | The brand kit: logos, colors, typography, usage rules and downloads.                                            |
+| `/privacy-policy`, `/terms-of-service` | The legal pages.                                                                                                |
 
-`/about`, `/features`, `/explore`, `/stats`, `/security`, `/faq`, `/partners` and `/contact` redirect to the matching landing page section.
+`/about`, `/features`, `/explore`, `/stats`, `/security` and `/faq` redirect to the matching landing page section. The older `/partners` and `/contact` lead to the about and leaderboard sections.
 
 > [!TIP]
 > To use the protocol, open the [Neverland app](https://app.neverland.money). To learn how it works, read the [Neverland docs](https://docs.neverland.money).
@@ -54,7 +54,8 @@ This repository contains the Next.js site served at [neverland.money](https://ne
 ```mermaid
 flowchart LR
   app["Neverland app API<br/>total deposits"]
-  index["Neverland indexer<br/>revenue, users, transactions"]
+  index["Neverland indexer<br/>revenue, rates, users, transactions, repayments, Tides"]
+  api["Neverland API<br/>unclaimed revenue"]
   subgraph landing [Landing site, in the browser]
     direction TB
     stats["Stats provider<br/>UserbaseContext"]
@@ -63,23 +64,31 @@ flowchart LR
   vercel["Vercel Analytics<br/>and Speed Insights"]
   app --> stats
   index --> stats
+  api --> stats
   stats --> pages
   pages --> vercel
 
   classDef step fill:#12002C,stroke:#862FE2,stroke-width:2px,color:#F5F5F7
-  class app,index,stats,pages,vercel step
+  class app,index,api,stats,pages,vercel step
   style landing fill:none,stroke:#862FE2,stroke-width:1.5px,stroke-dasharray:4 3,color:#862FE2
   linkStyle default stroke:#862FE2,stroke-width:2px
 ```
 
-The browser reads two public endpoints when a page loads, without credentials:
+The browser reads three public endpoints when a page loads, without credentials:
 
-| Data                                         | Default source                                                            | Override                        |
-| -------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
-| Total deposits                               | `https://app.neverland.money/api/neverland/tvl`                           | `NEXT_PUBLIC_TVL_ENDPOINT`      |
-| Total revenue, unique users and transactions | `ProtocolStats` (`id: "1"`) at `https://index.neverland.money/v1/graphql` | `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` |
+| Data                                                          | Default source                                                            | Override                        |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------- |
+| Total deposits                                                | `https://app.neverland.money/api/neverland/tvl`                           | `NEXT_PUBLIC_TVL_ENDPOINT`      |
+| Total revenue, unique users, transactions and loan repayments | `ProtocolStats` (`id: "1"`) at `https://index.neverland.money/v1/graphql` | `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` |
+| What each reserve earns, for the hero's live revenue          | `Reserve` at `https://index.neverland.money/v1/graphql`                   | `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` |
+| The treasury's unclaimed part of that revenue                 | `https://api.neverland.money/api/protocol/snapshot`                       | `NEXT_PUBLIC_REVENUE_ENDPOINT`  |
+| When the leaderboard's current Tide ends                      | `LeaderboardEpoch` at `https://index.neverland.money/v1/graphql`          | `NEXT_PUBLIC_ENVIO_GRAPHQL_URL` |
 
-The two requests settle independently, so a failed request hides only the figures it carries. Both sources rely on the same indexer, so a long indexer outage can hide total deposits too. A missing, malformed or zero figure stays blurred on the page instead of appearing as a real number.
+The hero's number counts up at the pace at which borrowers pay interest. In the lending pool, that pace only changes when a transaction touches a reserve. So a reserve's debt and rate at its last transaction tell what it has earned since, and the next transaction books just that. A reload shows the same total as a page that stayed open, without anything stored on a server. The page looks for new transactions every five minutes.
+
+The "Next full moon" countdown runs to the scheduled end of the current Tide. Without a schedule it uses the next astronomical full moon.
+
+The requests settle independently, so a failed request hides only the figures it carries. One without an answer after 30 seconds counts as failed. All sources rely on the same indexer, so a long indexer outage can hide every figure. A missing, malformed or zero figure stays blurred or hidden on the page instead of appearing as a real number.
 
 Vercel Analytics records page views, header and button clicks, FAQ toggles and one view event for each section a visitor sees for at least two seconds, which the `SectionTracker` component sends. Speed Insights records page performance.
 
@@ -95,7 +104,7 @@ pnpm install
 pnpm dev
 ```
 
-The development server uses Turbopack at `http://localhost:3000`. No environment variables are required. It shows made-up stats and requests nothing; to load live ones, copy [`.env.example`](./.env.example) to `.env` and set either override above. On Windows, use WSL.
+The development server uses Turbopack at `http://localhost:3000`. No environment variables are required. It shows made-up stats, but the hero's revenue grows at the live pace and the leaderboard's Tide schedule is live. To load live stats, copy [`.env.example`](./.env.example) to `.env` and set any override above. On Windows, use WSL.
 
 ## Development
 
@@ -127,6 +136,7 @@ The tests need Playwright's Chromium; install it once with `pnpm exec playwright
 | `src/utils/`               | Analytics, section tracking, shared links and helpers.      |
 | `public/`                  | Images, icons and the brand kit downloads.                  |
 | `.storybook/`              | Storybook configuration.                                    |
+| `.github/assets/`          | Document banners: change the dark and light file together.  |
 
 Maintainers open pull requests into `staging`; a release is a pull request from `staging` into `main`. Urgent fixes use a `hotfix/*` branch from `main`, open their pull request into `main`, and are then merged back into `staging`. Vercel deploys only `main`, `staging` and `hotfix/*` branches. The Husky pre-commit hook runs Biome on staged files, and CI runs lint, type-checking and the production build.
 

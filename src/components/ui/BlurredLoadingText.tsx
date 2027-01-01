@@ -20,23 +20,28 @@ export const BlurredLoadingText = ({
   }
 
   return (
-    <motion.span
-      className={className}
-      initial={{
-        filter: 'blur(9px)',
-        opacity: 1,
-      }}
-      animate={{
-        filter: ['blur(9px)', 'blur(10px)', 'blur(9px)'],
-        opacity: [0.9, 1, 0.9],
-      }}
-      transition={{
-        duration: duration,
-        repeat: Number.POSITIVE_INFINITY,
-        ease: 'easeInOut',
-      }}
-    >
-      {text}
-    </motion.span>
+    <>
+      {/* Only for the eye: a screen reader would read it as a real figure */}
+      <motion.span
+        aria-hidden='true'
+        className={className}
+        initial={{
+          filter: 'blur(9px)',
+          opacity: 1,
+        }}
+        animate={{
+          filter: ['blur(9px)', 'blur(10px)', 'blur(9px)'],
+          opacity: [0.9, 1, 0.9],
+        }}
+        transition={{
+          duration: duration,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: 'easeInOut',
+        }}
+      >
+        {text}
+      </motion.span>
+      <span className='sr-only'>Not available yet</span>
+    </>
   );
 };

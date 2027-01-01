@@ -2,33 +2,41 @@
 
 import { useEffect, useRef } from 'react';
 
+import { useReducedMotion } from '@/components/hooks/useReducedMotion';
 import {
+  addHeap,
   addSnow,
   brushSnow,
   createSnowPile,
+  depthAt,
   fillSnow,
   type SnowPile,
   settleSnow,
   surfaceAt,
   toPile,
 } from '@/lib/snowPile';
-import { useWrappedPhase } from '@/lib/wrapped';
+import { useWinter } from '@/lib/winter';
 
-/** Snow gathers on every element with this attribute. */
+/** Snow gathers on every element with this attribute, and falls off without it. */
 const LEDGE = '[data-snow-ledge]';
 /** An element that tilts marks both ends of its top edge with this one. */
 const CORNER = '[data-snow-corner]';
+/** Pressing one of these shakes off the snow on it, but not on a card around it. */
+const BUTTON = 'a, button';
 
 const REACH = 15; // Half the width that the pointer brushes clean
 const GRAVITY = 1400;
 const MIN_BALL = 4;
-const MAX_BALL = 17;
-const MAX_POWDER = 260;
+/** Reached only where heaps add to the snow of a wide card */
+const MAX_BALL = 48;
+const MAX_POWDER = 600;
 /** A clump falls off for every so many pixels that tilting moves a corner */
 const SHAKE = 0.7;
 const FADE = 0.8; // Seconds, as long as a card takes to fade in
 /** A ball falls once the pointer has rested this long, in milliseconds */
 const REST = 300;
+/** Milliseconds between two drawings of piles that only grow, flake by flake */
+const GROWTH = 200;
 
 type Ledge = {
   element: Element;
@@ -41,8 +49,10 @@ type Ledge = {
   shaken: number;
   /** Rises from 0 to 1 once the element shows, since cards fade in too */
   opacity: number;
+  /** Where on the page and how it was last drawn */
+  drawn: number[];
   radius: number;
-  /** Fixed on the screen, so it covers the piles on the page behind it */
+  /** Fixed on the screen, in front of the page and the piles on it */
   inFront: boolean;
 };
 type Flake = { x: number; y: number; r: number; sway: number };
@@ -53,6 +63,8 @@ type Powder = {
   vy: number;
   r: number;
   life: number;
+  /** Drawn over the screen, not on the page, like the ledge it came from */
+  inFront: boolean;
 };
 type Ball = {
   x: number;
@@ -67,21 +79,37 @@ type Ball = {
 type Roll = Ball & { area: number; direction: number; movedAt: number };
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
+const ballArea = (radius: number) => Math.PI * radius * radius;
 const ballRadius = (area: number) =>
   Math.min(MAX_BALL, Math.sqrt(area / Math.PI) * 0.9);
 
-/** Runs the snow on a canvas that covers the screen; returns the cleanup. */
-function letItSnow(canvas: HTMLCanvasElement) {
+/**
+ * Runs the snow. What falls or lies on fixed elements is drawn on `canvas`,
+ * which covers the screen. Snow that lies on the page is drawn on `ground`,
+ * which scrolls with it: browsers scroll before scripts run, so on a fixed
+ * canvas the piles would trail behind their cards.
+ *
+ * `stop` clears it at once, and `end` first lets all of it fall off.
+ */
+function letItSnow(canvas: HTMLCanvasElement, ground: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
-  if (!context) return;
+  const groundContext = ground.getContext('2d');
+  if (!context || !groundContext) return;
 
   let width = 0;
   let height = 0;
+  /** How far the ground reaches past the screen, so a fast scroll stays on it */
+  let margin = 0;
+  let groundOffset = 0; // From the top of the page
+  let groundDrawn = 0; // When, or 0 to draw it in the next frame
   let flakes: Flake[] = [];
   let powder: Powder[] = [];
   let balls: Ball[] = [];
   let roll: Roll | null = null;
   let ledges: Ledge[] = [];
+  /** How visible the flakes are: 1, but for a moment at the start and the end */
+  let presence = 0;
+  let isEnding = false;
   let pointer: { x: number; y: number; time: number } | null = null;
   const known = new WeakMap<Element, Ledge>();
 
@@ -90,9 +118,15 @@ function letItSnow(canvas: HTMLCanvasElement) {
     const isSameWidth = width === innerWidth;
     width = innerWidth;
     height = innerHeight;
+    margin = Math.round(height / 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ground.width = canvas.width;
+    ground.height = Math.round((height + margin * 2) * ratio);
+    ground.style.height = `${height + margin * 2}px`;
+    groundContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    groundDrawn = 0;
     // A phone's address bar only changes the height, so the flakes stay put
     if (isSameWidth) return;
     const count = Math.round(Math.min(80, Math.max(28, width / 18)));
@@ -108,16 +142,16 @@ function letItSnow(canvas: HTMLCanvasElement) {
     ledges = [...document.querySelectorAll<HTMLElement>(LEDGE)].flatMap(
       (element) => {
         const rect = element.getBoundingClientRect();
-        // Unlike the box on screen, this stays the same when a button grows on hover
-        const { offsetWidth } = element;
+        // Unlike the box on screen, these stay the same when a button grows
+        const { offsetWidth, offsetHeight } = element;
         if (offsetWidth < 20) return [];
         let ledge = known.get(element);
         if (!ledge || ledge.pile.width !== offsetWidth) {
           const radius = Math.min(
             Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) ||
               0,
-            rect.height / 2,
-            rect.width / 2,
+            offsetHeight / 2,
+            offsetWidth / 2,
           );
           ledge = {
             element,
@@ -127,6 +161,7 @@ function letItSnow(canvas: HTMLCanvasElement) {
             slope: 0,
             shaken: 0,
             opacity: 0,
+            drawn: [],
             radius,
             inFront: element.closest('.fixed') !== null,
           };
@@ -170,8 +205,8 @@ function letItSnow(canvas: HTMLCanvasElement) {
     surfaceAt(ledge.pile, onPile(ledge, along));
 
   const isShown = ({ element, rect }: Ledge) =>
-    rect.bottom > 0 &&
-    rect.top < height &&
+    rect.bottom > -margin &&
+    rect.top < height + margin &&
     element.checkVisibility?.({ opacityProperty: true }) !== false;
 
   /** The outermost elements that hide what is behind them */
@@ -189,7 +224,14 @@ function letItSnow(canvas: HTMLCanvasElement) {
         x > rect.left && x < rect.right && y > rect.top && y < rect.bottom,
     );
 
-  const puff = (x: number, y: number, count: number, push = 0) => {
+  const puff = (
+    x: number,
+    y: number,
+    count: number,
+    inFront: boolean,
+    push = 0,
+  ) => {
+    if (y < 0 || y > height) return; // Out of sight
     for (let i = 0; i < count && powder.length < MAX_POWDER; i++) {
       powder.push({
         x: x + between(-6, 6),
@@ -198,20 +240,20 @@ function letItSnow(canvas: HTMLCanvasElement) {
         vy: between(-130, -10),
         r: between(0.6, 2.1),
         life: between(0.5, 1.1),
+        inFront,
       });
     }
   };
 
   const drop = () => {
     if (!roll) return;
-    if (roll.r < MIN_BALL) puff(roll.x, roll.y, 5, roll.vx);
+    if (roll.r < MIN_BALL) puff(roll.x, roll.y, 5, roll.from.inFront, roll.vx);
     else balls.push({ ...roll, vx: roll.vx * 0.5, vy: -70 });
     roll = null;
   };
 
   /** Lets one clump slide off, toward the side that dips. */
-  const shed = (ledge: Ledge) => {
-    const along = Math.random() * ledge.rect.width;
+  const shed = (ledge: Ledge, along = Math.random() * ledge.rect.width) => {
     const x = ledge.rect.left + along;
     const y = surfaceOn(ledge, along);
     const area = brushSnow(
@@ -219,15 +261,27 @@ function letItSnow(canvas: HTMLCanvasElement) {
       onPile(ledge, along),
       onPile(ledge, between(8, 18)),
     );
-    if (area < 4) return;
+    if (area < 4 || y > height) return; // Too little, or below the screen
     const vx = ledge.slope * 1500 + between(-25, 25);
-    puff(x, y, 2, vx);
+    puff(x, y, 2, ledge.inFront, vx);
     if (area < 30) return;
     const r = ballRadius(area) * between(0.5, 0.8);
     balls.push({ x, y, vx, vy: between(-40, 20), r, turn: x, from: ledge });
   };
 
-  const burst = (ball: Ball) => puff(ball.x, ball.y, Math.round(ball.r * 1.8));
+  /** Lets all of its snow fall off at once. */
+  const shakeOff = (ledge: Ledge) => {
+    if (roll?.from === ledge) drop();
+    if (!ledge.element.isConnected || !isShown(ledge)) return;
+    for (let along = 8; along < ledge.rect.width; along += 14) {
+      puff(ledge.rect.left + along, surfaceOn(ledge, along), 3, ledge.inFront);
+      shed(ledge, along);
+    }
+    fillSnow(ledge.pile, 0); // The clumps leave a little between them
+  };
+
+  const burst = (ball: Ball) =>
+    puff(ball.x, ball.y, Math.round(ball.r * 1.8), ball.from.inFront);
 
   /** Brushes one point of the pointer's path; true when it touched snow. */
   const brush = (x: number, y: number, dx: number, dy: number, vx: number) => {
@@ -238,7 +292,9 @@ function letItSnow(canvas: HTMLCanvasElement) {
         continue;
       }
       const above = y - surfaceOn(ledge, along);
-      if (above < -REACH || above > 22) continue;
+      // Down to the edge under a heap, or a little below it
+      const depth = depthAt(ledge.pile, onPile(ledge, along));
+      if (above < -REACH || above > Math.max(22, depth)) continue;
       if (!ledge.inFront && isCovered(x, y)) continue;
 
       const area = brushSnow(
@@ -251,7 +307,7 @@ function letItSnow(canvas: HTMLCanvasElement) {
 
       const direction = Math.sign(dx);
       if (Math.abs(dx) <= Math.abs(dy) || direction === 0) {
-        puff(x, y, Math.min(4, Math.ceil(area / 25)), vx);
+        puff(x, y, Math.min(4, Math.ceil(area / 25)), ledge.inFront, vx);
         return true;
       }
       if (roll && (!isRolling || roll.direction !== direction)) drop();
@@ -274,8 +330,15 @@ function letItSnow(canvas: HTMLCanvasElement) {
       roll.movedAt = performance.now();
       roll.x = x + direction * (roll.r + 3);
       const under = roll.x - rect.left;
+      // A big ball reaches further ahead than the pointer
+      roll.area += brushSnow(
+        ledge.pile,
+        onPile(ledge, under),
+        onPile(ledge, roll.r),
+      );
+      roll.r = ballRadius(roll.area);
       roll.y = surfaceOn(ledge, under) - roll.r * 0.8;
-      if (area > 12 && Math.random() < 0.3) puff(x, y, 1, vx);
+      if (area > 12 && Math.random() < 0.3) puff(x, y, 1, ledge.inFront, vx);
       if (under < 0 || under > rect.width) drop();
       return true;
     }
@@ -307,6 +370,20 @@ function letItSnow(canvas: HTMLCanvasElement) {
     if (!event.isPrimary) return;
     pointer = null;
     drop();
+    if (event.button === 0) press(event.target);
+  };
+
+  const press = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return;
+    const button = target.closest(BUTTON);
+    for (const ledge of ledges) {
+      if (button?.contains(ledge.element)) shakeOff(ledge);
+    }
+  };
+
+  /** Only for the keyboard: a pointer has shaken the snow off on its way down. */
+  const onClick = ({ target, detail }: MouseEvent) => {
+    if (detail === 0) press(target);
   };
 
   /** The ledge that something falling lands on, if the visitor can see it */
@@ -367,7 +444,7 @@ function letItSnow(canvas: HTMLCanvasElement) {
       grain.vy += 420 * seconds;
       grain.vx *= 1 - 1.5 * seconds;
       grain.x += grain.vx * seconds;
-      grain.y += grain.vy * seconds - scrolled;
+      grain.y += grain.vy * seconds - (grain.inFront ? 0 : scrolled);
       grain.life -= seconds;
     }
     powder = powder.filter(({ life }) => life > 0);
@@ -378,14 +455,14 @@ function letItSnow(canvas: HTMLCanvasElement) {
       ball.vy += GRAVITY * seconds;
       const fall = ball.vy * seconds;
       ball.x += ball.vx * seconds;
-      ball.y += fall - scrolled;
+      ball.y += fall - (ball.from.inFront ? 0 : scrolled);
       ball.turn += (ball.vx / ball.r) * seconds;
       const ledge = fall > 0 && land(ball.x, ball.y + ball.r, fall, ball.from);
       if (ledge) {
-        addSnow(
+        addHeap(
           ledge.pile,
           onPile(ledge, ball.x - ledge.rect.left),
-          ball.r * ball.r,
+          ballArea(ball.r),
         );
         burst(ball);
         return false;
@@ -399,12 +476,18 @@ function letItSnow(canvas: HTMLCanvasElement) {
     });
   };
 
-  const drawPile = ({ pile, rect, slope, opacity }: Ledge) => {
+  const drawPile = (
+    context: CanvasRenderingContext2D,
+    { element, pile, rect, slope, opacity }: Ledge,
+  ) => {
     const { depth, edge } = pile;
     const step = rect.width / (depth.length - 1);
     const at = (i: number) => rect.left + i * step;
+    // What is fixed on the screen comes and goes, and its snow fades along
+    const fixed = element.closest('.fixed');
+    const shown = fixed ? Number(getComputedStyle(fixed).opacity) : 1;
     context.save();
-    context.globalAlpha = opacity;
+    context.globalAlpha = opacity * shown;
     // Slant everything along the top edge, starting at its left end
     context.transform(1, slope, 0, 1, 0, -slope * rect.left);
     context.beginPath();
@@ -432,7 +515,10 @@ function letItSnow(canvas: HTMLCanvasElement) {
     context.restore();
   };
 
-  const drawBall = ({ x, y, r, turn }: Ball) => {
+  const drawBall = (
+    context: CanvasRenderingContext2D,
+    { x, y, r, turn }: Ball,
+  ) => {
     const shade = context.createRadialGradient(
       x - r * 0.35,
       y - r * 0.4,
@@ -467,43 +553,110 @@ function letItSnow(canvas: HTMLCanvasElement) {
     }
   };
 
-  const draw = () => {
-    context.clearRect(0, 0, width, height);
-    const shown = ledges.filter(isShown);
-
-    context.save();
-    context.beginPath();
-    context.rect(0, 0, width, height);
-    for (const { rect, radius } of covers()) {
-      context.roundRect(rect.left, rect.top, rect.width, rect.height, radius);
+  const drawSnow = (context: CanvasRenderingContext2D, inFront: boolean) => {
+    for (const ledge of ledges) {
+      if (ledge.inFront === inFront && isShown(ledge)) drawPile(context, ledge);
     }
-    context.clip('evenodd');
-    for (const ledge of shown) if (!ledge.inFront) drawPile(ledge);
-    context.restore();
-    for (const ledge of shown) if (ledge.inFront) drawPile(ledge);
 
-    context.fillStyle = 'rgba(255, 255, 255, 0.5)';
+    context.fillStyle = '#ffffff';
+    for (const grain of powder) {
+      if (grain.inFront !== inFront) continue;
+      context.globalAlpha = Math.min(1, grain.life * 2);
+      context.beginPath();
+      context.arc(grain.x, grain.y, grain.r, 0, Math.PI * 2);
+      context.fill();
+    }
+    context.globalAlpha = 1;
+
+    for (const ball of balls) {
+      if (ball.from.inFront === inFront) drawBall(context, ball);
+    }
+    if (roll && roll.r >= MIN_BALL && roll.from.inFront === inFront) {
+      drawBall(context, roll);
+    }
+  };
+
+  /** Keeps the screen well inside the ground; returns its top on the screen. */
+  const moveGround = () => {
+    const { top, bottom } = ground.getBoundingClientRect();
+    if (top <= -margin / 2 && bottom >= height + margin / 2) return top;
+    groundOffset -= top + margin;
+    ground.style.translate = `0 ${groundOffset}px`;
+    groundDrawn = 0;
+    return -margin;
+  };
+
+  /** Whether a pile on the page moved, tilted or faded since it was drawn. */
+  const hasChanged = (ledge: Ledge) => {
+    const { rect, slope, drawn } = ledge;
+    const opacity = isShown(ledge) ? ledge.opacity : 0;
+    const now = [rect.left, rect.top + scroll, rect.width];
+    const isSame =
+      drawn[3] === slope &&
+      drawn[4] === opacity &&
+      now.every((value, i) => Math.abs(value - drawn[i]) < 0.5);
+    if (!isSame) ledge.drawn = [...now, slope, opacity];
+    return !isSame;
+  };
+
+  /**
+   * Draws the ground only when its snow changes. Scrolling moves it along with
+   * the page, and a canvas this large is slow to hand to the screen.
+   */
+  const drawGround = (now: number) => {
+    const top = moveGround();
+    const isFalling =
+      powder.some(({ inFront }) => !inFront) ||
+      [...balls, ...(roll ? [roll] : [])].some(({ from }) => !from.inFront);
+    // All of them, since each remembers how it is drawn now
+    const changed = ledges.filter(
+      (ledge) => !ledge.inFront && hasChanged(ledge),
+    );
+    const isDue = now - groundDrawn > GROWTH;
+    if (!isFalling && changed.length === 0 && !isDue) return;
+    // What fell is gone from the next frame on, and has to be wiped off
+    groundDrawn = isFalling ? 0 : now;
+    groundContext.clearRect(0, 0, width, height + margin * 2);
+    groundContext.save();
+    groundContext.translate(0, -top); // From the screen to the ground
+    drawSnow(groundContext, false);
+    groundContext.restore();
+  };
+
+  const draw = (now: number) => {
+    drawGround(now);
+
+    context.clearRect(0, 0, width, height);
+    drawSnow(context, true);
+    context.fillStyle = `rgba(255, 255, 255, ${presence / 2})`;
     context.beginPath();
     for (const { x, y, r } of flakes) {
       context.moveTo(x + r, y);
       context.arc(x, y, r, 0, Math.PI * 2);
     }
     context.fill();
-
-    context.fillStyle = '#ffffff';
-    for (const { x, y, r, life } of powder) {
-      context.globalAlpha = Math.min(1, life * 2);
-      context.beginPath();
-      context.arc(x, y, r, 0, Math.PI * 2);
-      context.fill();
-    }
-    context.globalAlpha = 1;
-
-    for (const ball of balls) drawBall(ball);
-    if (roll && roll.r >= MIN_BALL) drawBall(roll);
   };
 
   let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('click', onClick, { capture: true });
+    window.removeEventListener('pointermove', onPointerMove);
+    delete canvas.dataset.snowing;
+    ground.style.translate = '';
+    // Clears them too, and frees the memory of all those pixels
+    canvas.width = 0;
+    ground.width = 0;
+  };
+
+  const end = () => {
+    if (!canvas.isConnected) stop(); // Nobody would see it fall
+    isEnding = true;
+    delete canvas.dataset.snowing;
+  };
+
   let before = performance.now();
   let searched = 0;
   let scroll = window.scrollY;
@@ -511,8 +664,15 @@ function letItSnow(canvas: HTMLCanvasElement) {
     frame = requestAnimationFrame(tick);
     const seconds = Math.min(0.05, Math.max(0, now - before) / 1000);
     before = now;
+    // Before the search, which would forget these without shaking them off
+    ledges = ledges.filter((ledge) => {
+      if (!isEnding && ledge.element.matches(LEDGE)) return true;
+      known.delete(ledge.element);
+      shakeOff(ledge);
+      return false;
+    });
     // Elements come and go rarely, but they move on every scrolled frame
-    if (now - searched > 400) {
+    if (!isEnding && now - searched > 400) {
       searched = now;
       findLedges();
     }
@@ -522,58 +682,67 @@ function letItSnow(canvas: HTMLCanvasElement) {
     ledges = ledges.filter(({ element }) => element.isConnected);
     const scrolled = window.scrollY - scroll;
     scroll = window.scrollY;
+    const change = seconds / FADE;
+    presence = isEnding
+      ? Math.max(0, presence - change)
+      : Math.min(1, presence + change);
     move(seconds, scrolled, now);
-    draw();
+    draw(now);
+    const isOver = presence === 0 && powder.length + balls.length === 0;
+    if (isEnding && isOver) stop();
   };
 
   canvas.dataset.snowing = '';
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  // Before a click handler can take the button away
+  window.addEventListener('click', onClick, { capture: true });
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   frame = requestAnimationFrame(tick);
-  return () => {
-    delete canvas.dataset.snowing;
-    cancelAnimationFrame(frame);
-    window.removeEventListener('resize', resize);
-    window.removeEventListener('pointerdown', onPointerDown);
-    window.removeEventListener('pointermove', onPointerMove);
-    context.clearRect(0, 0, width, height);
-  };
+  return { stop, end };
 }
 
 /**
- * Snow over the page for as long as Wrapped runs. It gathers on the buttons
- * and cards, where the pointer can brush it off or roll it into snowballs. Visitors who
- * ask for less motion get none.
+ * Snow over the page while the winter theme is on. It gathers on the buttons
+ * and cards, where the pointer can brush it off or roll it into snowballs.
+ * Visitors who ask for less motion get none.
  */
 export function Snow() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const isSeason = useWrappedPhase() !== 'off';
+  const ground = useRef<HTMLCanvasElement>(null);
+  const snow = useRef<ReturnType<typeof letItSnow>>(undefined);
+  const { isSeason, isOn } = useWinter();
+  const isStill = useReducedMotion();
 
   useEffect(() => {
-    if (!isSeason) return;
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let stop: (() => void) | undefined;
-    const update = () => {
-      stop?.();
-      stop =
-        calm.matches || !canvas.current ? undefined : letItSnow(canvas.current);
-    };
-    update();
-    calm.addEventListener('change', update);
-    return () => {
-      calm.removeEventListener('change', update);
-      stop?.();
-    };
-  }, [isSeason]);
+    if (!isOn || isStill || !canvas.current || !ground.current) return;
+    snow.current?.stop(); // It may still be ending
+    snow.current = letItSnow(canvas.current, ground.current);
+    return () => snow.current?.end();
+  }, [isOn, isStill]);
+
+  // Its last snow may still fall when less motion is asked for, or on leaving
+  useEffect(() => {
+    if (isStill) snow.current?.stop();
+    return () => snow.current?.stop();
+  }, [isStill]);
 
   if (!isSeason) return null;
   return (
-    <canvas
-      ref={canvas}
-      aria-hidden='true'
-      className='pointer-events-none fixed inset-0 z-45 size-full'
-    />
+    <>
+      <canvas
+        ref={canvas}
+        aria-hidden='true'
+        className='pointer-events-none fixed inset-0 z-45 size-full'
+      />
+      {/* As tall as the page, and under what is fixed over it */}
+      <div
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-0 z-39 overflow-clip'
+      >
+        <canvas ref={ground} className='absolute inset-x-0 top-0 w-full' />
+      </div>
+    </>
   );
 }

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 
-import SmoothScroll from '../SmoothScroll';
 import { CustomScrollIndicator } from './CustomScrollIndicator';
 
 const meta: Meta<typeof CustomScrollIndicator> = {
@@ -18,36 +17,32 @@ const meta: Meta<typeof CustomScrollIndicator> = {
   },
   decorators: [
     (Story) => (
-      // Supplies the scroll position, without drawing its own scrollbar
-      <SmoothScroll showCustomScrollbar={false}>
-        <div style={{ height: '200vh', padding: '2rem' }}>
-          <div className='mb-8'>
-            <h2 className='mb-4 text-2xl font-bold'>
-              Custom Scroll Indicator Demo
-            </h2>
-            <p className='mb-4 text-gray-300'>
-              Scroll down to see the custom scroll indicator in action. This
-              component provides a visual representation of scroll progress.
-            </p>
-          </div>
-
-          <div className='space-y-8'>
-            {Array.from({ length: 20 }, (_, i) => (
-              <div key={i} className='rounded-lg bg-gray-100 p-6 text-gray-900'>
-                <h3 className='mb-2 text-lg font-semibold'>Section {i + 1}</h3>
-                <p className='text-gray-700'>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris.
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <Story />
+      <div style={{ height: '200vh', padding: '2rem' }}>
+        <div className='mb-8'>
+          <h2 className='mb-4 text-2xl font-bold'>
+            Custom Scroll Indicator Demo
+          </h2>
+          <p className='mb-4 text-gray-300'>
+            Scroll down to see the custom scroll indicator in action. This
+            component provides a visual representation of scroll progress.
+          </p>
         </div>
-      </SmoothScroll>
+
+        <div className='space-y-8'>
+          {Array.from({ length: 20 }, (_, i) => (
+            <div key={i} className='rounded-lg bg-gray-100 p-6 text-gray-900'>
+              <h3 className='mb-2 text-lg font-semibold'>Section {i + 1}</h3>
+              <p className='text-gray-700'>
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do
+                eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
+                enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <Story />
+      </div>
     ),
   ],
 };
